@@ -213,8 +213,10 @@ export const Bg = ({
       // touch falls through to whichever sector's `AnimatedPath` really
       // contains it.
       // While hidden the sector is only faded out, so it must not take
-      // touches either.
+      // touches or be reachable by screen readers either.
       pointerEvents={isVisible ? 'box-none' : 'none'}
+      accessibilityElementsHidden={!isVisible}
+      importantForAccessibility={isVisible ? 'auto' : 'no-hide-descendants'}
       testID={`circle-layout-bg-svg-${index}`}
     >
       <AnimatedPath

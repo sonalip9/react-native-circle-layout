@@ -417,7 +417,11 @@ describe('CircleLayout', () => {
       const { queryAllByTestId } = await render(
         <CircleLayout components={makeComponents(2)} radius={100} ref={null} />
       );
-      expect(queryAllByTestId(/^circle-layout-bg-svg-/)).toHaveLength(0);
+      expect(
+        queryAllByTestId(/^circle-layout-bg-svg-/, {
+          includeHiddenElements: true,
+        })
+      ).toHaveLength(0);
     });
 
     it('renders one background sector per component when bgConfig is provided', async () => {
@@ -429,7 +433,11 @@ describe('CircleLayout', () => {
           ref={null}
         />
       );
-      expect(queryAllByTestId(/^circle-layout-bg-svg-/)).toHaveLength(3);
+      expect(
+        queryAllByTestId(/^circle-layout-bg-svg-/, {
+          includeHiddenElements: true,
+        })
+      ).toHaveLength(3);
     });
 
     it('renders without throwing when color is a per-sector array', async () => {
@@ -522,9 +530,9 @@ describe('CircleLayout', () => {
         />
       );
 
-      const arcRadii = getAllByTestId(/^circle-layout-bg-path-/).map((path) =>
-        Number((path.props.d as string).split(' ')[7])
-      );
+      const arcRadii = getAllByTestId(/^circle-layout-bg-path-/, {
+        includeHiddenElements: true,
+      }).map((path) => Number((path.props.d as string).split(' ')[7]));
 
       expect(arcRadii).toEqual([80, 100, 120]);
     });
@@ -575,7 +583,11 @@ describe('CircleLayout', () => {
         />
       );
 
-      await fireEvent.press(getAllByTestId(/^circle-layout-bg-path-/)[2]!);
+      await fireEvent.press(
+        getAllByTestId(/^circle-layout-bg-path-/, {
+          includeHiddenElements: true,
+        })[2]!
+      );
 
       expect(onSectorPress).not.toHaveBeenCalled();
     });
