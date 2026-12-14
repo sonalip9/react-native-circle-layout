@@ -2,6 +2,7 @@ export {
   getArcPath,
   getDonutSectorPath,
   getSectorPath,
+  normalizeAngle,
   pointOnCircle,
   pointOnCircleAnimated,
   pointOnCircleX,

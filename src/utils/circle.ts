@@ -118,7 +118,7 @@ export function pointOnCircleAnimated<D extends AnimationDriver>({
         driver.interpolate(
           radians,
           (rad) => pointOnCircleX({ radius: 1, radians: rad }),
-          { endValue: 2 * Math.PI }
+          ANIMATED_ANGLE_RANGE
         ),
         radius
       ) as AnimatedNode<D>,
@@ -126,13 +126,36 @@ export function pointOnCircleAnimated<D extends AnimationDriver>({
         driver.interpolate(
           radians,
           (rad) => pointOnCircleY({ radius: 1, radians: rad }),
-          { endValue: 2 * Math.PI }
+          ANIMATED_ANGLE_RANGE
         ),
         radius
       ) as AnimatedNode<D>,
     };
   }
 }
+
+/**
+ * Wraps any angle into `[0, 2π)`. Unlike the `%` operator, a negative angle
+ * comes back positive (e.g. `-π/4` becomes `7π/4`).
+ * @param radians The angle to normalize, in radians.
+ * @returns The equivalent angle in `[0, 2π)`.
+ */
+export function normalizeAngle(radians: number): number {
+  const fullTurn = 2 * Math.PI;
+  return ((radians % fullTurn) + fullTurn) % fullTurn;
+}
+
+/**
+ * The input range used to sample an animated angle. Component angles start at
+ * a normalized `startAngle` in `[0, 2π)` and run at most one full turn from
+ * there (they are not wrapped back below 2π, so CIRCULAR animations always
+ * move forward), so every angle lies in `[0, 4π)`.
+ */
+const ANIMATED_ANGLE_RANGE = {
+  startValue: 0,
+  endValue: 4 * Math.PI,
+  totalIterations: 100,
+};
 
 /**
  * The result of dividing a circle (or arc) into equally-spaced sectors.
