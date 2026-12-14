@@ -132,6 +132,48 @@ describe('useAnimatedSectorPath', () => {
 
       expect(result.current?.constructor.name).toBe('AnimatedInterpolation');
     });
+
+    it.each([
+      ['starts below 0', -Math.PI / 4, -Math.PI / 8],
+      ['sweeps past 2π', 2 * Math.PI, 2 * Math.PI + Math.PI / 3],
+    ])(
+      'follows the arc when the sector %s',
+      async (_label, sectorStart, current) => {
+        const endAngle = new Animated.Value(current);
+        const { result } = await renderHook(() =>
+          useAnimatedSectorPath({
+            driver: rnAnimatedDriver,
+            radius: 40,
+            startAngle: sectorStart,
+            endAngle,
+            center,
+          })
+        );
+
+        const actual = (
+          result.current as unknown as { __getValue: () => string }
+        ).__getValue();
+        const expected = getSectorPath({
+          radius: 40,
+          startAngle: sectorStart,
+          endAngle: current,
+          center,
+        });
+        const commands = (path: string) =>
+          path.split(' ').filter((token) => Number.isNaN(Number(token)));
+        const numbers = (path: string) =>
+          path
+            .split(' ')
+            .map(Number)
+            .filter((n) => !Number.isNaN(n));
+
+        expect(commands(actual)).toEqual(commands(expected));
+        expect(numbers(actual)).toHaveLength(numbers(expected).length);
+        numbers(expected).forEach((n, i) => {
+          expect(numbers(actual)[i]).toBeCloseTo(n, 0);
+        });
+      }
+    );
   });
 
   describe('both radius and endAngle animated', () => {

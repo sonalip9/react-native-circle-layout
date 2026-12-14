@@ -1,9 +1,10 @@
 import { use, useRef } from 'react';
-import { Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import {
   render,
   act,
   fireEvent,
+  isHiddenFromAccessibility,
   renderHook,
 } from '@testing-library/react-native';
 
@@ -124,12 +125,20 @@ describe('validateProps', () => {
       expect(result.startAngle).toBeCloseTo(0);
     });
 
-    it('passes negative startAngle through (JS modulo preserves sign)', () => {
+    it('normalizes negative startAngle into [0, 2π)', () => {
       const result = validateProps({
         ...baseProps,
         startAngle: -Math.PI / 4,
       });
-      expect(result.startAngle).toBeCloseTo(-Math.PI / 4);
+      expect(result.startAngle).toBeCloseTo((7 * Math.PI) / 4);
+    });
+
+    it('normalizes negative startAngle beyond -2π into [0, 2π)', () => {
+      const result = validateProps({
+        ...baseProps,
+        startAngle: -3 * Math.PI,
+      });
+      expect(result.startAngle).toBeCloseTo(Math.PI);
     });
 
     it('normalizes exact multiple startAngle (4π) to 0', () => {
@@ -372,7 +381,9 @@ describe('CircleLayout', () => {
           ref={null}
         />
       );
-      expect(getAllByText(/^[ABC]$/)).toHaveLength(3);
+      expect(
+        getAllByText(/^[ABC]$/, { includeHiddenElements: true })
+      ).toHaveLength(3);
     });
 
     it('renders center component when provided', async () => {
@@ -542,6 +553,7 @@ describe('CircleLayout', () => {
           components={makeComponents(3)}
           radius={100}
           bgConfig={{ color: 'red', onSectorPress }}
+          visible={true}
           ref={null}
         />
       );
@@ -549,6 +561,23 @@ describe('CircleLayout', () => {
       await fireEvent.press(getAllByTestId(/^circle-layout-bg-path-/)[2]!);
 
       expect(onSectorPress).toHaveBeenCalledWith(2);
+    });
+
+    it('ignores sector presses while the layout is hidden', async () => {
+      const onSectorPress = jest.fn();
+      const { getAllByTestId } = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          bgConfig={{ color: 'red', onSectorPress }}
+          visible={false}
+          ref={null}
+        />
+      );
+
+      await fireEvent.press(getAllByTestId(/^circle-layout-bg-path-/)[2]!);
+
+      expect(onSectorPress).not.toHaveBeenCalled();
     });
 
     it('shows the background when showComponents is called via ref', async () => {
@@ -640,6 +669,66 @@ describe('CircleLayout', () => {
   });
 
   describe('visible prop', () => {
+    const makePressables = (n: number, onPress: (index: number) => void) =>
+      Array.from({ length: n }, (_, i) => (
+        <Pressable key={i} testID={`item-${i}`} onPress={() => onPress(i)}>
+          <Text>Item {i}</Text>
+        </Pressable>
+      ));
+
+    it('ignores presses on hidden components', async () => {
+      const onPress = jest.fn();
+      const { getByTestId } = await render(
+        <CircleLayout
+          components={makePressables(3, onPress)}
+          radius={100}
+          visible={false}
+          ref={null}
+        />
+      );
+
+      await fireEvent.press(
+        getByTestId('item-1', { includeHiddenElements: true })
+      );
+
+      expect(onPress).not.toHaveBeenCalled();
+    });
+
+    it('hides hidden components from screen readers', async () => {
+      const { getByTestId } = await render(
+        <CircleLayout
+          components={makePressables(3, jest.fn())}
+          radius={100}
+          visible={false}
+          ref={null}
+        />
+      );
+
+      expect(
+        isHiddenFromAccessibility(
+          getByTestId('item-1', { includeHiddenElements: true })
+        )
+      ).toBe(true);
+    });
+
+    it('lets visible components be pressed and read', async () => {
+      const onPress = jest.fn();
+      const { getByTestId } = await render(
+        <CircleLayout
+          components={makePressables(3, onPress)}
+          radius={100}
+          visible={true}
+          ref={null}
+        />
+      );
+
+      const item = getByTestId('item-1');
+      await fireEvent.press(item);
+
+      expect(onPress).toHaveBeenCalledWith(1);
+      expect(isHiddenFromAccessibility(item)).toBe(false);
+    });
+
     it('renders with visible={false} without throwing', async () => {
       await expect(
         render(
@@ -850,7 +939,9 @@ describe('CircleLayout', () => {
           ref={null}
         />
       );
-      expect(getAllByText(/^[ABC]$/)).toHaveLength(3);
+      expect(
+        getAllByText(/^[ABC]$/, { includeHiddenElements: true })
+      ).toHaveLength(3);
     });
 
     it('removes component from layout when components prop shrinks', async () => {
@@ -899,7 +990,9 @@ describe('CircleLayout', () => {
           ref={null}
         />
       );
-      expect(getAllByText(/^Item \d$/)).toHaveLength(3);
+      expect(
+        getAllByText(/^Item \d$/, { includeHiddenElements: true })
+      ).toHaveLength(3);
     });
 
     it('renders with weights and bgConfig', async () => {
@@ -961,13 +1054,14 @@ describe('CircleLayoutProvider weighted angles', () => {
   const renderProvider = async (
     count: number,
     sweepAngle = 2 * Math.PI,
-    weights?: number[]
+    weights?: number[],
+    startAngle = 0
   ) => {
     await render(
       <CircleLayoutProvider
         sweepAngle={sweepAngle}
         radius={100}
-        startAngle={0}
+        startAngle={startAngle}
         componentLength={count}
         weights={weights}
       >
@@ -1017,6 +1111,26 @@ describe('CircleLayoutProvider weighted angles', () => {
     const ctx = await renderProvider(2, 2 * Math.PI, [2, 1]);
     expect(ctx.sectorAngles[0]! / ctx.sectorAngles[1]!).toBeCloseTo(2, 5);
   });
+
+  // CIRCULAR animation moves each component from startAngle to its angle, so
+  // the angles must keep increasing; wrapping one back below startAngle makes
+  // that component animate the wrong way round the circle.
+  it.each([
+    ['uniform', undefined],
+    ['weighted', [1, 2, 1, 1]],
+  ])(
+    'keeps %s angles increasing past 2π instead of wrapping',
+    async (_label, weights) => {
+      const startAngle = Math.PI / 2;
+      const ctx = await renderProvider(4, 2 * Math.PI, weights, startAngle);
+
+      expect(ctx.componentAngles[0]).toBeCloseTo(startAngle, 5);
+      ctx.componentAngles.slice(1).forEach((angle, i) => {
+        expect(angle).toBeGreaterThan(ctx.componentAngles[i]!);
+      });
+      expect(ctx.componentAngles[3]).toBeGreaterThan(2 * Math.PI - 1e-9);
+    }
+  );
 
   it('sector angles sum to sweepAngle (full circle)', async () => {
     const ctx = await renderProvider(3, 2 * Math.PI, [3, 1, 2]);

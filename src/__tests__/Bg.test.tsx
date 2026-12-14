@@ -385,6 +385,19 @@ describe('Bg', () => {
       expect(onSectorPress).toHaveBeenCalledWith(2);
     });
 
+    it('ignores presses while hidden', async () => {
+      const onSectorPress = jest.fn();
+      const { getByTestId } = await renderBg({
+        index: 2,
+        onSectorPress,
+        visible: false,
+      });
+
+      await fireEvent.press(getByTestId(/^circle-layout-bg-path-/));
+
+      expect(onSectorPress).not.toHaveBeenCalled();
+    });
+
     it('does not set an onPress handler when onSectorPress is not provided', async () => {
       const { getByTestId } = await renderBg({ index: 0 });
       expect(
