@@ -2,6 +2,7 @@ import { use, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { CircleLayoutContext } from './CircleLayoutContext';
+import { asAnimatedProp } from './animation/animatedProp';
 import { useVisibilityAnimation } from './hooks';
 import { circleComponentStyles } from './styles';
 import type { ComponentProps, Layout } from './types';
@@ -73,24 +74,28 @@ export const CircleLayoutComponent = ({
   // not recomputed on every unrelated re-render.
   const translateX = useMemo(
     () =>
-      driver.multiply(
-        driver.subtract(
-          position.x,
-          (layout.width - centerComponentLayout.width) / 2
-        ),
-        -1
-      ) as number,
+      asAnimatedProp<number>(
+        driver.multiply(
+          driver.subtract(
+            position.x,
+            (layout.width - centerComponentLayout.width) / 2
+          ),
+          -1
+        )
+      ),
     [driver, position.x, layout.width, centerComponentLayout.width]
   );
   const translateY = useMemo(
     () =>
-      driver.multiply(
-        driver.subtract(
-          position.y,
-          (layout.height - centerComponentLayout.height) / 2
-        ),
-        -1
-      ) as number,
+      asAnimatedProp<number>(
+        driver.multiply(
+          driver.subtract(
+            position.y,
+            (layout.height - centerComponentLayout.height) / 2
+          ),
+          -1
+        )
+      ),
     [driver, position.y, layout.height, centerComponentLayout.height]
   );
 
@@ -99,7 +104,7 @@ export const CircleLayoutComponent = ({
       style={[
         circleComponentStyles.componentContainer,
         {
-          opacity: opacity as number,
+          opacity: asAnimatedProp<number>(opacity),
           transform: [{ translateX }, { translateY }],
         },
       ]}
