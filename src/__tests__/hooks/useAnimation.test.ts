@@ -313,7 +313,7 @@ describe('useAnimation', () => {
       tracker.dispose();
     });
 
-    it('does not throw when both initialValue and finalValue change simultaneously', async () => {
+    it('snaps to a new boundary when initialValue and finalValue change together', async () => {
       const { result, rerender } = await renderHook<
         ReturnType<typeof useAnimation<typeof rnAnimatedDriver>>,
         AnimationConfig
@@ -324,20 +324,17 @@ describe('useAnimation', () => {
         result.current.value.setValue(1);
       });
 
-      await expect(
-        (async () => {
-          await act(async () => {
-            await rerender({ ...baseConfig, initialValue: -1, finalValue: 2 });
-          });
-        })()
-      ).resolves.not.toThrow();
+      await act(async () => {
+        await rerender({ ...baseConfig, initialValue: -1, finalValue: 2 });
+      });
       // Value snaps to one of the new boundary values (not left at mid-point)
       const v = tracker.get();
       expect(v === -1 || v === 2).toBe(true);
       tracker.dispose();
     });
 
-    it('entry and exit animations do not throw when duration is 0', async () => {
+    it('entry and exit animations with duration 0 reach their end values', async () => {
+      jest.useFakeTimers();
       const { result } = await renderHook(() =>
         useAnimation({
           driver: rnAnimatedDriver,
@@ -345,21 +342,27 @@ describe('useAnimation', () => {
           finalValue: 1,
           entryAnimationConfig: { duration: 0 },
           exitAnimationConfig: { duration: 0 },
+          useNativeDriver: false,
         })
       );
-      const entry = result.current.entryAnimation();
-      const exit = result.current.exitAnimation();
-      expect(() => {
-        entry.start();
-        exit.start();
-      }).not.toThrow();
-      // duration: 0 still schedules a requestAnimationFrame tick — stop it so
-      // it doesn't fire (and pull in the bezier easing module) after teardown.
-      entry.stop();
-      exit.stop();
+      const value = result.current.value;
+
+      await act(() => {
+        result.current.entryAnimation().start();
+        jest.runAllTimers();
+      });
+      expect(rnAnimatedDriver.getRestingValue?.(value)).toBe(1);
+
+      await act(() => {
+        result.current.exitAnimation().start();
+        jest.runAllTimers();
+      });
+      expect(rnAnimatedDriver.getRestingValue?.(value)).toBe(0);
+      jest.useRealTimers();
     });
 
     it('exitAnimationConfig defaults to entryAnimationConfig when omitted', async () => {
+      const timingSpy = jest.spyOn(Animated, 'timing');
       const { result } = await renderHook(() =>
         useAnimation({
           driver: rnAnimatedDriver,
@@ -368,18 +371,16 @@ describe('useAnimation', () => {
           entryAnimationConfig: { duration: 400 },
         })
       );
-      const entry = result.current.entryAnimation();
-      const exit = result.current.exitAnimation();
-      // Both must be callable without throwing
-      expect(() => {
-        entry.start();
-        exit.start();
-      }).not.toThrow();
-      // Stop immediately — a real 400ms timing animation left running fires
-      // its easing callback after Jest tears down the environment, crashing
-      // the worker (`_bezier is not a function`).
-      entry.stop();
-      exit.stop();
+
+      result.current.entryAnimation();
+      result.current.exitAnimation();
+
+      const [entryCall, exitCall] = timingSpy.mock.calls.map(
+        ([, config]) => config as Animated.TimingAnimationConfig
+      );
+      expect(entryCall).toMatchObject({ duration: 400, toValue: 1 });
+      expect(exitCall).toMatchObject({ duration: 400, toValue: 0 });
+      timingSpy.mockRestore();
     });
   });
 });

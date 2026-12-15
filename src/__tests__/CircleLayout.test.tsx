@@ -1,5 +1,5 @@
 import { use, useRef } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, processColor, Text } from 'react-native';
 import {
   render,
   act,
@@ -13,9 +13,70 @@ import { CircleLayoutContext } from '../CircleLayoutContext';
 import { CircleLayoutProvider } from '../CircleLayoutProvider';
 import type { CircleLayoutRef } from '../types';
 import { normalizeProps, validateProps } from '../utils';
+import {
+  expectPlacedAt,
+  pointAt,
+  readPlacement,
+} from '../__fixtures__/placement';
 
 const makeComponents = (n: number) =>
   Array.from({ length: n }, (_, i) => <Text key={i}>Item {i}</Text>);
+
+const withHidden = { includeHiddenElements: true };
+
+type Screen = Awaited<ReturnType<typeof render>>;
+
+/**
+ * Reads the angle each `Item i` sits at.
+ * @param screen The rendered layout.
+ * @param count How many items to read.
+ * @returns Each item's angle, in whole degrees from 0 to 359.
+ */
+const placedDegrees = (screen: Screen, count: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const { x, y } = readPlacement(screen.getByText(`Item ${i}`, withHidden));
+    return Math.round(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
+  });
+
+/**
+ * Reads the opacity of each `Item i`.
+ * @param screen The rendered layout.
+ * @param count How many items to read.
+ * @returns Each item's opacity.
+ */
+const placedOpacities = (screen: Screen, count: number) =>
+  Array.from(
+    { length: count },
+    (_, i) => readPlacement(screen.getByText(`Item ${i}`, withHidden)).opacity
+  );
+
+/**
+ * Reads the processed fill colour of each background sector.
+ * @param screen The rendered layout.
+ * @returns Each sector's fill colour.
+ */
+const sectorFills = (screen: Screen) =>
+  screen
+    .getAllByTestId(/^circle-layout-bg-path-/, withHidden)
+    .map((path) => (path.props.fill as { payload: unknown }).payload);
+
+/**
+ * Reads the arc radius of each background sector.
+ * @param screen The rendered layout.
+ * @returns Each sector's arc radius.
+ */
+const sectorArcRadii = (screen: Screen) =>
+  screen
+    .getAllByTestId(/^circle-layout-bg-path-/, withHidden)
+    .map((path) => Number((path.props.d as string).split(' ')[7]));
+
+/**
+ * Reads the style list of the layout's outer container.
+ * @param screen The rendered layout.
+ * @returns The container's style entries, in order.
+ */
+const containerStyles = (screen: Screen) =>
+  (screen.toJSON() as unknown as { props: { style: unknown[] } }).props.style;
 
 // ─── validateProps unit tests ────────────────────────────────────────────────
 
@@ -436,16 +497,18 @@ describe('normalizeProps', () => {
 
 describe('CircleLayout', () => {
   describe('rendering', () => {
-    it('renders with minimum required props', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(2)}
-            radius={100}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('places 2 components on opposite sides of a container sized to the circle', async () => {
+      const screen = await render(
+        <CircleLayout components={makeComponents(2)} radius={100} ref={null} />
+      );
+
+      expectPlacedAt(screen.getByText('Item 0', withHidden), pointAt(100, 0));
+      expectPlacedAt(
+        screen.getByText('Item 1', withHidden),
+        pointAt(100, Math.PI)
+      );
+      const style = containerStyles(screen);
+      expect(style[0]).toMatchObject({ minWidth: 200, minHeight: 200 });
     });
 
     it('renders all provided components', async () => {
@@ -477,17 +540,18 @@ describe('CircleLayout', () => {
       expect(getByText('Center')).toBeTruthy();
     });
 
-    it('renders with custom containerStyle', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(2)}
-            radius={100}
-            containerStyle={{ backgroundColor: 'red' }}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('applies a custom containerStyle after its own styles', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(2)}
+          radius={100}
+          containerStyle={{ backgroundColor: 'red' }}
+          ref={null}
+        />
+      );
+
+      const style = containerStyles(screen);
+      expect(style.at(-1)).toEqual({ backgroundColor: 'red' });
     });
   });
 
@@ -519,30 +583,34 @@ describe('CircleLayout', () => {
       ).toHaveLength(3);
     });
 
-    it('renders without throwing when color is a per-sector array', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            bgConfig={{ color: ['red', 'green', 'blue'] }}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('fills each sector with its own colour from a per-sector array', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          bgConfig={{ color: ['red', 'green', 'blue'] }}
+          ref={null}
+        />
+      );
+
+      expect(sectorFills(screen)).toEqual(
+        ['red', 'green', 'blue'].map((c) => processColor(c))
+      );
     });
 
-    it('renders without throwing when color is a function', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            bgConfig={{ color: (i: number) => ['red', 'green', 'blue'][i]! }}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('fills each sector with the colour a function returns for its index', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          bgConfig={{ color: (i: number) => ['red', 'green', 'blue'][i]! }}
+          ref={null}
+        />
+      );
+
+      expect(sectorFills(screen)).toEqual(
+        ['red', 'green', 'blue'].map((c) => processColor(c))
+      );
     });
 
     it('throws when bgConfig color array length mismatches components', async () => {
@@ -560,43 +628,38 @@ describe('CircleLayout', () => {
       );
     });
 
-    it('renders without throwing when innerRadius and outerRadius are set', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            bgConfig={{ innerRadius: 20, outerRadius: 150 }}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('draws donut sectors between innerRadius and outerRadius', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          bgConfig={{ innerRadius: 20, outerRadius: 150 }}
+          ref={null}
+        />
+      );
+
+      for (const path of screen.getAllByTestId(
+        /^circle-layout-bg-path-/,
+        withHidden
+      )) {
+        const radii = [...(path.props.d as string).matchAll(/A (\S+) /g)].map(
+          (m) => Number(m[1])
+        );
+        expect(radii).toEqual([150, 20]);
+      }
     });
 
-    it('renders without throwing when outerRadius is a per-sector array', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            bgConfig={{ outerRadius: [80, 100, 120] }}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
-    });
+    it('draws each sector at the outerRadius a function returns for its index', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          bgConfig={{ outerRadius: (i: number) => 80 + i * 20 }}
+          ref={null}
+        />
+      );
 
-    it('renders without throwing when outerRadius is a function', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            bgConfig={{ outerRadius: (i: number) => 80 + i * 20 }}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+      expect(sectorArcRadii(screen)).toEqual([80, 100, 120]);
     });
 
     it('draws each sector at its own outerRadius when given a per-sector array', async () => {
@@ -616,21 +679,21 @@ describe('CircleLayout', () => {
       expect(arcRadii).toEqual([80, 100, 120]);
     });
 
-    it('renders without throwing when selectedIndex and expandedOuterRadius are set', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            bgConfig={{
-              outerRadius: 100,
-              selectedIndex: 1,
-              expandedOuterRadius: 150,
-            }}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('draws only the selected sector at expandedOuterRadius', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          bgConfig={{
+            outerRadius: 100,
+            selectedIndex: 1,
+            expandedOuterRadius: 150,
+          }}
+          ref={null}
+        />
+      );
+
+      expect(sectorArcRadii(screen)).toEqual([100, 150, 100]);
     });
 
     it('calls onSectorPress with the pressed sector index', async () => {
@@ -671,25 +734,29 @@ describe('CircleLayout', () => {
       expect(onSectorPress).not.toHaveBeenCalled();
     });
 
-    it('shows the background when showComponents is called via ref', async () => {
+    it('shows and hides the background with the ref methods', async () => {
       const { result } = await renderHook(() => useRef<CircleLayoutRef>(null));
       const ref = result.current;
-      await expect(
-        (async () => {
-          await render(
-            <CircleLayout
-              components={makeComponents(2)}
-              radius={100}
-              bgConfig={{ color: 'blue' }}
-              ref={ref}
-            />
-          );
-          await act(() => {
-            ref.current?.showComponents();
-            ref.current?.hideComponents();
-          });
-        })()
-      ).resolves.not.toThrow();
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(2)}
+          radius={100}
+          bgConfig={{ color: 'blue' }}
+          ref={ref}
+        />
+      );
+      const sectorsShown = () =>
+        screen.queryAllByTestId(/^circle-layout-bg-svg-/).length;
+
+      expect(sectorsShown()).toBe(0);
+      await act(() => {
+        ref.current?.showComponents();
+      });
+      expect(sectorsShown()).toBe(2);
+      await act(() => {
+        ref.current?.hideComponents();
+      });
+      expect(sectorsShown()).toBe(0);
     });
   });
 
@@ -731,31 +798,23 @@ describe('CircleLayout', () => {
   });
 
   describe('ref methods', () => {
-    it('exposes showComponents and hideComponents via ref', async () => {
-      // "Testing Component-Level Hooks via Refs" pattern — useRef inside renderHook
+    it('showComponents shows every component and hideComponents hides them again', async () => {
       const { result } = await renderHook(() => useRef<CircleLayoutRef>(null));
       const ref = result.current;
-      await render(
+      const screen = await render(
         <CircleLayout components={makeComponents(3)} radius={100} ref={ref} />
       );
-      expect(typeof ref.current?.showComponents).toBe('function');
-      expect(typeof ref.current?.hideComponents).toBe('function');
-    });
+      expect(placedOpacities(screen, 3)).toEqual([0, 0, 0]);
 
-    it('showComponents and hideComponents execute without throwing', async () => {
-      const { result } = await renderHook(() => useRef<CircleLayoutRef>(null));
-      const ref = result.current;
-      await render(
-        <CircleLayout components={makeComponents(3)} radius={100} ref={ref} />
-      );
-      await expect(
-        (async () => {
-          await act(() => {
-            ref.current?.hideComponents();
-            ref.current?.showComponents();
-          });
-        })()
-      ).resolves.not.toThrow();
+      await act(() => {
+        ref.current?.showComponents();
+      });
+      expect(placedOpacities(screen, 3)).toEqual([1, 1, 1]);
+
+      await act(() => {
+        ref.current?.hideComponents();
+      });
+      expect(placedOpacities(screen, 3)).toEqual([0, 0, 0]);
     });
   });
 
@@ -820,34 +879,8 @@ describe('CircleLayout', () => {
       expect(isHiddenFromAccessibility(item)).toBe(false);
     });
 
-    it('renders with visible={false} without throwing', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            visible={false}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
-    });
-
-    it('renders with visible={true} without throwing', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            visible={true}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
-    });
-
-    it('toggles visibility when visible prop changes', async () => {
-      const { rerender } = await render(
+    it('renders every component at opacity 0 with visible={false}', async () => {
+      const screen = await render(
         <CircleLayout
           components={makeComponents(3)}
           radius={100}
@@ -855,32 +888,45 @@ describe('CircleLayout', () => {
           ref={null}
         />
       );
-      await expect(
-        rerender(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            visible={true}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
-      await expect(
-        rerender(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            visible={false}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+
+      expect(placedOpacities(screen, 3)).toEqual([0, 0, 0]);
+    });
+
+    it('renders every component at opacity 1 with visible={true}', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          visible={true}
+          ref={null}
+        />
+      );
+
+      expect(placedOpacities(screen, 3)).toEqual([1, 1, 1]);
+    });
+
+    it('toggles visibility when visible prop changes', async () => {
+      const layout = (visible: boolean) => (
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          visible={visible}
+          ref={null}
+        />
+      );
+      const screen = await render(layout(false));
+
+      await screen.rerender(layout(true));
+      expect(placedOpacities(screen, 3)).toEqual([1, 1, 1]);
+
+      await screen.rerender(layout(false));
+      expect(placedOpacities(screen, 3)).toEqual([0, 0, 0]);
     });
 
     it('imperative ref methods are no-op when visible is defined', async () => {
       const { result } = await renderHook(() => useRef<CircleLayoutRef>(null));
       const ref = result.current;
-      await render(
+      const screen = await render(
         <CircleLayout
           components={makeComponents(3)}
           radius={100}
@@ -888,125 +934,103 @@ describe('CircleLayout', () => {
           ref={ref}
         />
       );
-      await expect(
-        (async () => {
-          await act(() => {
-            ref.current?.showComponents();
-            ref.current?.hideComponents();
-          });
-        })()
-      ).resolves.not.toThrow();
-    });
 
-    it('falls back to imperative API when visible is undefined', async () => {
-      const { result } = await renderHook(() => useRef<CircleLayoutRef>(null));
-      const ref = result.current;
-      await render(
-        <CircleLayout components={makeComponents(3)} radius={100} ref={ref} />
-      );
-      await expect(
-        (async () => {
-          await act(() => {
-            ref.current?.showComponents();
-          });
-        })()
-      ).resolves.not.toThrow();
-      await expect(
-        (async () => {
-          await act(() => {
-            ref.current?.hideComponents();
-          });
-        })()
-      ).resolves.not.toThrow();
+      await act(() => {
+        ref.current?.showComponents();
+      });
+
+      expect(placedOpacities(screen, 3)).toEqual([0, 0, 0]);
     });
   });
 
   describe('edge cases', () => {
-    it('renders with large number of components (20)', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(20)}
-            radius={100}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('places 20 components evenly around the circle', async () => {
+      const screen = await render(
+        <CircleLayout components={makeComponents(20)} radius={100} ref={null} />
+      );
+
+      expect(placedDegrees(screen, 20)).toEqual(
+        Array.from({ length: 20 }, (_, i) => i * 18)
+      );
     });
 
-    it('renders correctly when sweepAngle > 2π (normalizes)', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            sweepAngle={3 * Math.PI}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('wraps a sweepAngle above 2π (3π spreads like π)', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          sweepAngle={3 * Math.PI}
+          ref={null}
+        />
+      );
+
+      expect(placedDegrees(screen, 3)).toEqual([0, 90, 180]);
     });
 
-    it('renders with startAngle > 2π (normalizes)', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            startAngle={5 * Math.PI}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('wraps a startAngle above 2π (5π starts at π)', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          startAngle={5 * Math.PI}
+          ref={null}
+        />
+      );
+
+      expect(placedDegrees(screen, 3)).toEqual([180, 300, 60]);
     });
 
-    it('renders minimum 2 components without centerComponent', async () => {
-      await expect(
-        render(
-          <CircleLayout components={makeComponents(2)} radius={50} ref={null} />
-        )
-      ).resolves.not.toThrow();
+    it('places components on a smaller radius', async () => {
+      const screen = await render(
+        <CircleLayout components={makeComponents(2)} radius={50} ref={null} />
+      );
+
+      expectPlacedAt(screen.getByText('Item 0', withHidden), pointAt(50, 0));
+      expectPlacedAt(
+        screen.getByText('Item 1', withHidden),
+        pointAt(50, Math.PI)
+      );
     });
   });
 
   describe('sweepAngle variations', () => {
-    it('renders with sweepAngle of π (semi-circle)', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(4)}
-            radius={100}
-            sweepAngle={Math.PI}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('spreads components from end to end of a semi-circle', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(4)}
+          radius={100}
+          sweepAngle={Math.PI}
+          ref={null}
+        />
+      );
+
+      expect(placedDegrees(screen, 4)).toEqual([0, 60, 120, 180]);
     });
 
-    it('renders with sweepAngle of π/2 (quarter-circle)', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            sweepAngle={Math.PI / 2}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('spreads components from end to end of a quarter-circle', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          sweepAngle={Math.PI / 2}
+          ref={null}
+        />
+      );
+
+      expect(placedDegrees(screen, 3)).toEqual([0, 45, 90]);
     });
 
-    it('renders with custom startAngle', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            startAngle={Math.PI / 4}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('starts the first component at a custom startAngle', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          startAngle={Math.PI / 4}
+          ref={null}
+        />
+      );
+
+      expect(placedDegrees(screen, 3)).toEqual([45, 165, 285]);
     });
   });
 
@@ -1059,21 +1083,21 @@ describe('CircleLayout', () => {
   });
 
   describe('weighted angles', () => {
-    it('renders with equal weights (same as no weights)', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            weights={[1, 1, 1]}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('places components the same with equal weights as with none', async () => {
+      const weighted = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          weights={[1, 1, 1]}
+          ref={null}
+        />
+      );
+
+      expect(placedDegrees(weighted, 3)).toEqual([0, 120, 240]);
     });
 
-    it('renders with uneven weights', async () => {
-      const { getAllByText } = await render(
+    it('gives a heavier component a wider share of the circle', async () => {
+      const screen = await render(
         <CircleLayout
           components={makeComponents(3)}
           radius={100}
@@ -1081,23 +1105,35 @@ describe('CircleLayout', () => {
           ref={null}
         />
       );
-      expect(
-        getAllByText(/^Item \d$/, { includeHiddenElements: true })
-      ).toHaveLength(3);
+
+      // Shares are 3/5, 1/5 and 1/5 of 360°: 216°, 72° and 72°.
+      expect(placedDegrees(screen, 3)).toEqual([0, 216, 288]);
     });
 
-    it('renders with weights and bgConfig', async () => {
-      await expect(
-        render(
-          <CircleLayout
-            components={makeComponents(3)}
-            radius={100}
-            weights={[2, 1, 1]}
-            bgConfig={{ color: 'red' }}
-            ref={null}
-          />
-        )
-      ).resolves.not.toThrow();
+    it('splits weighted background sectors halfway between neighbouring markers', async () => {
+      const screen = await render(
+        <CircleLayout
+          components={makeComponents(3)}
+          radius={100}
+          weights={[2, 1, 1]}
+          bgConfig={{ color: 'red' }}
+          ref={null}
+        />
+      );
+
+      const sweeps = screen
+        .getAllByTestId(/^circle-layout-bg-path-/, withHidden)
+        .map((path) => {
+          const [cx, cy, sx, sy, , , , , , ex, ey] = (path.props.d as string)
+            .match(/-?[\d.]+/g)!
+            .map(Number);
+          const angle = (x: number, y: number) =>
+            (Math.atan2(y - cy!, x - cx!) * 180) / Math.PI;
+          return Math.round((angle(ex!, ey!) - angle(sx!, sy!) + 360) % 360);
+        });
+      // Markers sit at 0°, 180° and 270°, and each wedge runs from halfway
+      // to the previous marker to halfway to the next one.
+      expect(sweeps).toEqual([135, 135, 90]);
     });
 
     it('throws when weights length mismatches components', async () => {

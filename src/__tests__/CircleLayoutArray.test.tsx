@@ -6,6 +6,7 @@ import CircleLayoutArray from '../CircleLayoutArray';
 import { CircleLayoutContext } from '../CircleLayoutContext';
 import { VisibilityContext } from '../VisibilityContext';
 import type { CircleLayoutContextType, Layout } from '../types';
+import { expectPlacedAt, pointAt } from '../__fixtures__/placement';
 
 const makeContext = (n: number): CircleLayoutContextType => {
   const sectorAngle = (2 * Math.PI) / n;
@@ -65,8 +66,11 @@ describe('CircleLayoutArray', () => {
       expect(getAllByText(/^[ABC]$/)).toHaveLength(3);
     });
 
-    it('renders with minimum of 2 components', async () => {
-      await expect(renderArray(makeComponents(2))).resolves.not.toThrow();
+    it('places 2 components on opposite sides of the circle', async () => {
+      const { getByText } = await renderArray(makeComponents(2));
+
+      expectPlacedAt(getByText('Item 0'), pointAt(100, 0));
+      expectPlacedAt(getByText('Item 1'), pointAt(100, Math.PI));
     });
 
     it('renders all 8 components when given 8', async () => {
@@ -162,20 +166,43 @@ describe('CircleLayoutArray', () => {
   });
 
   describe('edge cases', () => {
-    it('renders large number of components (20) without throwing', async () => {
-      await expect(renderArray(makeComponents(20))).resolves.not.toThrow();
+    it('places each of 20 components at its own angle', async () => {
+      const { getByText } = await renderArray(makeComponents(20));
+
+      for (let i = 0; i < 20; i++) {
+        expectPlacedAt(
+          getByText(`Item ${i}`),
+          pointAt(100, ((2 * Math.PI) / 20) * i)
+        );
+      }
     });
 
-    it('renders when all components in array are null', async () => {
-      await expect(renderArray([null, null, null])).resolves.not.toThrow();
+    it('keeps an empty slot for each null component', async () => {
+      const { toJSON } = await renderArray([null, null, null]);
+      const root = toJSON() as { children: { children: unknown }[] };
+
+      expect(root.children).toHaveLength(3);
+      for (const slot of root.children) {
+        expect(slot.children).toEqual([]);
+      }
     });
 
-    it('renders with non-zero centerComponentLayout without throwing', async () => {
-      await expect(
-        renderArray(makeComponents(3), makeContext(3), {
+    it('offsets every component by half the centre component size', async () => {
+      const { getByText } = await renderArray(
+        makeComponents(3),
+        makeContext(3),
+        {
           centerComponentLayout: { width: 50, height: 50 },
-        })
-      ).resolves.not.toThrow();
+        }
+      );
+
+      for (let i = 0; i < 3; i++) {
+        const point = pointAt(100, ((2 * Math.PI) / 3) * i);
+        expectPlacedAt(getByText(`Item ${i}`), {
+          x: point.x + 25,
+          y: point.y + 25,
+        });
+      }
     });
 
     it('calls setLargestComponentLayout again when components grow', async () => {
