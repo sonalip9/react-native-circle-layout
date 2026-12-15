@@ -550,7 +550,7 @@ function getArc({
       radius,
       radius,
       0,
-      endAngle - startAngle >= Math.PI ? 1 : 0,
+      Math.abs(endAngle - startAngle) >= Math.PI ? 1 : 0,
       isClockwise ? 1 : 0,
       -endPoint.x + cx,
       -endPoint.y + cy,

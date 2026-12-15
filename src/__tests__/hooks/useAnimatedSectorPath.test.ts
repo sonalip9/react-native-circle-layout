@@ -242,4 +242,42 @@ describe('useAnimatedSectorPath', () => {
       expect(removeEndAngleListener).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('sectors larger than half a circle', () => {
+    // SVG arc flags must be exactly 0 or 1. Sampling the path and blending
+    // two samples whose large-arc flag differs gives a value in between,
+    // which renderers reject or draw as the wrong arc.
+    const largeArcFlags = (path: string) => {
+      const tokens = path.split(' ');
+      return tokens
+        .map((token, i) => (token === 'A' ? Number(tokens[i + 4]) : NaN))
+        .filter((n) => !Number.isNaN(n));
+    };
+
+    it.each([
+      ['just under half a turn', Math.PI - 0.05, 0],
+      ['just over half a turn', Math.PI + 0.05, 1],
+    ])(
+      'keeps the large-arc flag whole %s',
+      async (_label, current, expectedFlag) => {
+        const endAngle = new Animated.Value(current);
+        const { result } = await renderHook(() =>
+          useAnimatedSectorPath({
+            driver: rnAnimatedDriver,
+            radius: 40,
+            startAngle,
+            endAngle,
+            center,
+            innerRadius: 10,
+          })
+        );
+
+        const path = (
+          result.current as unknown as { __getValue: () => string }
+        ).__getValue();
+
+        expect(largeArcFlags(path)).toEqual([expectedFlag, expectedFlag]);
+      }
+    );
+  });
 });
