@@ -12,7 +12,11 @@ import { CircleLayout } from '../CircleLayout';
 import { CircleLayoutContext } from '../CircleLayoutContext';
 import { CircleLayoutProvider } from '../CircleLayoutProvider';
 import type { CircleLayoutRef } from '../types';
-import { findPropWarnings, normalizeProps, validateProps } from '../utils';
+import {
+  getExpandedRadiusWarning,
+  normalizeProps,
+  validateProps,
+} from '../utils';
 import {
   expectPlacedAt,
   pointAt,
@@ -493,61 +497,61 @@ describe('normalizeProps', () => {
   });
 });
 
-describe('findPropWarnings', () => {
-  it('finds nothing without bgConfig', () => {
-    expect(findPropWarnings(baseProps)).toEqual([]);
+describe('getExpandedRadiusWarning', () => {
+  it('returns nothing without bgConfig', () => {
+    expect(getExpandedRadiusWarning(baseProps)).toBeUndefined();
   });
 
-  it('finds nothing when expandedOuterRadius is at least the resting radius', () => {
+  it('returns nothing when expandedOuterRadius is at least the resting radius', () => {
     expect(
-      findPropWarnings({
+      getExpandedRadiusWarning({
         ...baseProps,
         bgConfig: { expandedOuterRadius: 100 },
       })
-    ).toEqual([]);
+    ).toBeUndefined();
     expect(
-      findPropWarnings({
+      getExpandedRadiusWarning({
         ...baseProps,
         bgConfig: { outerRadius: 80, expandedOuterRadius: 90 },
       })
-    ).toEqual([]);
+    ).toBeUndefined();
   });
 
   it('warns when expandedOuterRadius is below the default resting radius', () => {
     expect(
-      findPropWarnings({
+      getExpandedRadiusWarning({
         ...baseProps,
         bgConfig: { expandedOuterRadius: 50 },
       })
-    ).toEqual([
-      'bgConfig.expandedOuterRadius (50) is smaller than the resting outer radius of sectors 0 (100), 1 (100), so a selected sector shrinks instead of growing',
-    ]);
+    ).toBe(
+      'bgConfig.expandedOuterRadius (50) is smaller than the resting outer radius of sectors 0 (100), 1 (100), so a selected sector shrinks instead of growing'
+    );
   });
 
   it('names only the sectors whose per-sector outerRadius is larger', () => {
     expect(
-      findPropWarnings({
+      getExpandedRadiusWarning({
         components: [null, null, null],
         radius: 100,
         bgConfig: { outerRadius: [60, 120, 90], expandedOuterRadius: 100 },
       })
-    ).toEqual([
-      'bgConfig.expandedOuterRadius (100) is smaller than the resting outer radius of sector 1 (120), so a selected sector shrinks instead of growing',
-    ]);
+    ).toBe(
+      'bgConfig.expandedOuterRadius (100) is smaller than the resting outer radius of sector 1 (120), so a selected sector shrinks instead of growing'
+    );
   });
 
   it('resolves outerRadius given as a function', () => {
     expect(
-      findPropWarnings({
+      getExpandedRadiusWarning({
         ...baseProps,
         bgConfig: {
           outerRadius: (index) => (index === 0 ? 70 : 130),
           expandedOuterRadius: 110,
         },
       })
-    ).toEqual([
-      'bgConfig.expandedOuterRadius (110) is smaller than the resting outer radius of sector 1 (130), so a selected sector shrinks instead of growing',
-    ]);
+    ).toBe(
+      'bgConfig.expandedOuterRadius (110) is smaller than the resting outer radius of sector 1 (130), so a selected sector shrinks instead of growing'
+    );
   });
 });
 
