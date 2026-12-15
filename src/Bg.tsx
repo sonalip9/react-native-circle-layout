@@ -1,6 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 import type { ResolvedBgConfig, Layout } from './types';
 import { use, useEffect, useMemo, useRef, useState } from 'react';
+import { asAnimatedProp } from './animation/animatedProp';
 import { useAnimatedSectorPath, useVisibilityAnimation } from './hooks';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import { resolveBgGeometry } from './utils/circle';
@@ -195,12 +196,12 @@ export const Bg = ({
     >
       <AnimatedPath
         testID={`circle-layout-bg-path-${index}`}
-        d={path as string}
+        d={asAnimatedProp(path)}
         fill={color}
         stroke={strokeColor ?? color}
         strokeOpacity={0.5}
         strokeWidth={strokeWidth}
-        opacity={opacityValue as number}
+        opacity={asAnimatedProp<number>(opacityValue)}
         onPress={
           isVisible && onSectorPress ? () => onSectorPress(index) : undefined
         }

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
 
 import type { AnimationDriver, DriverConfig } from './animation/types';
-import { rnAnimatedDriver } from './animation/rnAnimatedDriver';
+import type { rnAnimatedDriver } from './animation/rnAnimatedDriver';
 
 export enum AnimationType {
   /**
@@ -51,7 +51,9 @@ export type AnimationConfig<
   D extends AnimationDriver = typeof rnAnimatedDriver,
 > = DriverConfig<D>;
 
-type AnimationProps<D extends AnimationDriver = typeof rnAnimatedDriver> = {
+export type AnimationProps<
+  D extends AnimationDriver = typeof rnAnimatedDriver,
+> = {
   /**
    * The configuration for the animation. The key of the record is the type of
    * animation and the value is the configuration for that animation. If a particular
@@ -163,15 +165,37 @@ export type BgConfig = {
   onSectorPress?: (index: number) => void;
 };
 
+/**
+ * The `BgConfig` keys that take a single value, an array with one value per
+ * sector, or a function of the sector index.
+ */
+export const PER_SECTOR_BG_KEYS = [
+  'color',
+  'strokeColor',
+  'strokeWidth',
+  'innerRadius',
+  'outerRadius',
+] as const satisfies readonly (keyof BgConfig)[];
+
+type PerSectorBgKey = (typeof PER_SECTOR_BG_KEYS)[number];
+
+/**
+ * The single value a per-sector setting resolves to for one sector.
+ */
+type SectorValue<T> = T extends readonly (infer V)[]
+  ? V
+  : T extends (index: number) => infer V
+    ? V
+    : T;
+
+/**
+ * A `BgConfig` resolved for one sector: each per-sector setting becomes a
+ * single value, and every other setting stays as it is.
+ */
 export type ResolvedBgConfig = {
-  color?: string;
-  strokeColor?: string;
-  strokeWidth?: number;
-  innerRadius?: number;
-  outerRadius?: number;
-  selectedIndex?: number;
-  expandedOuterRadius?: number;
-  onSectorPress?: (index: number) => void;
+  [K in keyof BgConfig]: K extends PerSectorBgKey
+    ? SectorValue<BgConfig[K]>
+    : BgConfig[K];
 };
 
 export type CircleLayoutProps<

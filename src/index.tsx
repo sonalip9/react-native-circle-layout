@@ -11,6 +11,7 @@ export type { CirclePosition, CirclePositionsConfig } from './hooks';
 export { AnimationCombinationType, AnimationType } from './types';
 export type {
   AnimationConfig,
+  AnimationProps,
   BgConfig,
   CircleLayoutProps,
   CircleLayoutRef,

@@ -1,16 +1,11 @@
 import type { AnimationDriver } from '../animation/types';
-import type { BgConfig, CircleLayoutProps } from '../types';
+import {
+  PER_SECTOR_BG_KEYS,
+  type BgConfig,
+  type CircleLayoutProps,
+} from '../types';
 import { resolveBgConfig } from './bgConfig';
 import { normalizeAngle, normalizeSweepAngle } from './circle';
-
-/** The per-sector bgConfig props that may be given as an array. */
-const PER_SECTOR_KEYS = [
-  'color',
-  'strokeColor',
-  'strokeWidth',
-  'innerRadius',
-  'outerRadius',
-] as const satisfies readonly (keyof BgConfig)[];
 
 /**
  * Checks the per-sector values of bgConfig: array lengths, and for every
@@ -27,7 +22,7 @@ function validateBgConfig(
 ): string[] {
   const errors: string[] = [];
 
-  for (const key of PER_SECTOR_KEYS) {
+  for (const key of PER_SECTOR_BG_KEYS) {
     const value = bgConfig[key];
     if (Array.isArray(value) && value.length !== count) {
       errors.push(
