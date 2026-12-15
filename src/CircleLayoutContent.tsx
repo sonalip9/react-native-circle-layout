@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { type StyleProp, type ViewStyle, Animated, View } from 'react-native';
 import CircleLayoutArray from './CircleLayoutArray';
 import type { BgConfig, CircleLayoutRef, Layout } from './types';
@@ -8,6 +8,7 @@ import { useImperativeVisibility } from './hooks';
 import { resolveBgConfig } from './utils/bgConfig';
 import { getContainerLayout, keepLayoutIfSame } from './utils/layout';
 import { VisibilityContext } from './VisibilityContext';
+import { loadSvg, warnMissingSvg } from './svg';
 
 /**
  * The content of the CircleLayout component. This is separated from the main
@@ -61,6 +62,12 @@ export function CircleLayoutContent({
     height: 0,
   });
 
+  const svg = bgConfig ? loadSvg() : null;
+  const missingSvg = bgConfig !== undefined && svg === null;
+  useEffect(() => {
+    if (missingSvg) warnMissingSvg();
+  }, [missingSvg]);
+
   const containerLayout = useMemo(
     () => getContainerLayout({ radius, sweepAngle, largestComponentLayout }),
     [largestComponentLayout, radius, sweepAngle]
@@ -70,10 +77,12 @@ export function CircleLayoutContent({
     <View style={[containerLayout, { alignItems: 'center' }, containerStyle]}>
       <VisibilityContext value={componentVisible}>
         <View>
-          {bgConfig &&
+          {svg &&
+            bgConfig &&
             components.map((_, index) => (
               <Bg
                 key={index}
+                svg={svg}
                 index={index}
                 largestComponentLayout={largestComponentLayout}
                 centerComponentLayout={centerComponentLayout}

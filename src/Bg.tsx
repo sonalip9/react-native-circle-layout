@@ -1,5 +1,5 @@
-import Svg, { Path } from 'react-native-svg';
 import type { ResolvedBgConfig, Layout } from './types';
+import type { SvgComponents } from './svg';
 import { use, useEffect, useMemo, useRef, useState } from 'react';
 import { asAnimatedProp } from './animation/animatedProp';
 import { useAnimatedSectorPath, useVisibilityAnimation } from './hooks';
@@ -20,7 +20,9 @@ export const Bg = ({
   selectedIndex,
   expandedOuterRadius,
   onSectorPress,
+  svg: { Svg, Path },
 }: {
+  svg: SvgComponents;
   index: number;
   radius: number;
   largestComponentLayout: Layout;
@@ -36,11 +38,11 @@ export const Bg = ({
   /* eslint-disable react-hooks/static-components, @eslint-react/static-components -- AnimatedSvg/AnimatedPath are memoized on `driver` (a dynamic, pluggable prop), not module-level constants, so they're necessarily defined inside the component; their identity stays stable across renders as long as `driver` doesn't change. */
   const AnimatedSvg = useMemo(
     () => driver.createAnimatedComponent(Svg),
-    [driver]
+    [driver, Svg]
   );
   const AnimatedPath = useMemo(
     () => driver.createAnimatedComponent(Path),
-    [driver]
+    [driver, Path]
   );
 
   const isSelected = selectedIndex === index;
