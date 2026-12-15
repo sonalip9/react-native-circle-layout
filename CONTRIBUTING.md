@@ -114,6 +114,7 @@ The `package.json` file contains various scripts for common tasks:
 - `pnpm typecheck`: type-check files with TypeScript.
 - `pnpm lint`: lint files with [ESLint](https://eslint.org/).
 - `pnpm test`: run unit tests with [Jest](https://jestjs.io/).
+- `pnpm docs:api`: generate the API reference from the code comments into `docs-api/` with [TypeDoc](https://typedoc.org/).
 - `pnpm example start`: start the Metro server for the example app.
 - `pnpm example android`: run the example app on Android.
 - `pnpm example ios`: run the example app on iOS.

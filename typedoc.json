@@ -1,0 +1,19 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": [
+    "src/index.tsx"
+  ],
+  "tsconfig": "tsconfig.build.json",
+  "out": "docs-api",
+  "name": "react-native-circle-layout",
+  "readme": "none",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "treatWarningsAsErrors": true,
+  "intentionallyNotExported": [
+    "PerSectorBgKey",
+    "SectorValue",
+    "Point",
+    "InterpolationConfig"
+  ]
+}

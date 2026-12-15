@@ -25,6 +25,7 @@ expo-env.d.ts
 lib/
 build/
 coverage/
+docs-api/
 *.tsbuildinfo
 
 # Xcode / iOS

@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - 'example/**'
+      - 'src/**'
+      - 'typedoc.json'
 
 permissions:
   contents: read
@@ -31,6 +33,9 @@ jobs:
         run: cd example && npx expo export --platform web
         env:
           EXPO_BASE_URL: /${{ github.event.repository.name }}
+
+      - name: Build API reference
+        run: pnpm docs:api --out example/dist/api
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
