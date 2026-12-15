@@ -118,7 +118,7 @@ import {
 
 ### Background
 
-`bgConfig` takes `color`, `strokeColor`, `strokeWidth`, `innerRadius` and `outerRadius`. Each is a single value, an array with one value per component, or a function of the component index. A non-zero `innerRadius` draws a donut. `selectedIndex` with `expandedOuterRadius` grows one sector, and `onSectorPress` is called with the index of a pressed sector.
+`bgConfig` takes `color`, `strokeColor`, `strokeWidth`, `innerRadius` and `outerRadius`. Each is a single value, an array with one value per component, or a function of the component index. A non-zero `innerRadius` draws a donut. `selectedIndex` with `expandedOuterRadius` grows one sector (a smaller `expandedOuterRadius` than a sector's resting outer radius shrinks it instead, and logs a warning in development), and `onSectorPress` is called with the index of a pressed sector.
 
 ## Methods
 

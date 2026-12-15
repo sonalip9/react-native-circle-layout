@@ -55,9 +55,9 @@ export const Bg = ({
   // radius). Used to size the SVG canvas so it never has to resize as
   // selection changes — see the useMemo below. Takes the max of the two
   // configured radii rather than assuming expandedOuterRadius is always
-  // the larger one: nothing validates that expandedOuterRadius exceeds
-  // outerRadius/radius, and if it's misconfigured smaller, sizing off it
-  // alone would clip the (larger) resting sector even while unselected.
+  // the larger one: a smaller expandedOuterRadius is allowed (CircleLayout
+  // only warns about it in development), and sizing off it alone would clip
+  // the (larger) resting sector even while unselected.
   const maxOuterRadius = canExpand
     ? Math.max(baseOuterRadius, expandedOuterRadius)
     : baseOuterRadius;

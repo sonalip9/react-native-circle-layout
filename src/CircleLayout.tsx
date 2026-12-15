@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import type { AnimationDriver } from './animation/types';
 import { CircleLayoutContent } from './CircleLayoutContent';
 import { CircleLayoutProvider } from './CircleLayoutProvider';
 import type { CircleLayoutProps, CircleLayoutRef } from './types';
-import { normalizeProps, validateProps } from './utils';
+import { findPropWarnings, normalizeProps, validateProps } from './utils';
 
 /**
  * A component that places a list of components in a circular layout.
@@ -28,6 +28,16 @@ export const CircleLayout = <D extends AnimationDriver>({
   ...circleLayoutProps
 }: CircleLayoutProps<D> & { ref?: React.Ref<CircleLayoutRef> }) => {
   validateProps<D>(circleLayoutProps);
+  // Joined into one string so the effect below only warns again when a
+  // warning actually changes, not on every render with a new bgConfig object.
+  const warningText = __DEV__
+    ? findPropWarnings<D>(circleLayoutProps).join('\n')
+    : '';
+  useEffect(() => {
+    if (warningText) {
+      console.warn(`react-native-circle-layout: ${warningText}`);
+    }
+  }, [warningText]);
   const {
     components,
     radius,
