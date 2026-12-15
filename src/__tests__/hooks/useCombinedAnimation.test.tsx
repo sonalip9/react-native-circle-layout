@@ -15,6 +15,41 @@ const makeWrapper =
     <CircleLayoutContext value={ctx}>{children}</CircleLayoutContext>
   );
 
+/**
+ * The real driver with the JS animation loop. The native driver never
+ * updates a value's JS side in tests, so its values could not be read.
+ */
+const jsDriver: typeof rnAnimatedDriver = {
+  ...rnAnimatedDriver,
+  timing: (value, toValue, config) =>
+    rnAnimatedDriver.timing(value, toValue, config, false),
+};
+
+const read = (value: unknown): number =>
+  typeof value === 'number'
+    ? value
+    : (value as { __getValue: () => number }).__getValue();
+
+type HookResult = { current: ReturnType<typeof useCombinedAnimation> };
+
+const hide = async (result: HookResult) => {
+  await act(() => {
+    result.current.hideComponent();
+  });
+  await act(() => {
+    jest.runAllTimers();
+  });
+};
+
+const show = async (result: HookResult) => {
+  await act(() => {
+    result.current.showComponent();
+  });
+  await act(() => {
+    jest.runAllTimers();
+  });
+};
+
 const baseContext: CircleLayoutContextType = {
   totalParts: 3,
   radius: 100,
@@ -59,21 +94,24 @@ describe('useCombinedAnimation', () => {
       expect(typeof result.current.hideComponent).toBe('function');
     });
 
-    it('showComponent and hideComponent are no-ops without animationProps', async () => {
+    it('hideComponent and showComponent switch opacity at once without animationProps', async () => {
+      jest.useFakeTimers();
       const { result } = await renderHook(
         () => useCombinedAnimation({ index: 0, radians: 0 }),
         { wrapper: makeWrapper(baseContext) }
       );
-      await expect(
-        (async () => {
-          await act(() => {
-            result.current.hideComponent();
-          });
-          await act(() => {
-            result.current.showComponent();
-          });
-        })()
-      ).resolves.not.toThrow();
+
+      await act(() => {
+        result.current.hideComponent();
+      });
+      expect(result.current.opacityValue).toBe(0);
+      expect(result.current.radiusValue).toBe(100);
+
+      await act(() => {
+        result.current.showComponent();
+      });
+      expect(result.current.opacityValue).toBe(1);
+      jest.useRealTimers();
     });
   });
 
@@ -97,21 +135,35 @@ describe('useCombinedAnimation', () => {
       expect(typeof result.current.opacityValue).toBe('object');
     });
 
-    it('showComponent and hideComponent run OPACITY animation without throwing', async () => {
+    it('hideComponent fades opacity to 0 and showComponent fades it back to 1', async () => {
+      jest.useFakeTimers();
       const { result } = await renderHook(
         () => useCombinedAnimation({ index: 0, radians: 0 }),
-        { wrapper: makeWrapper(ctxWithOpacity) }
+        {
+          wrapper: makeWrapper({
+            ...ctxWithOpacity,
+            animationDriver: jsDriver,
+          }),
+        }
       );
-      await expect(
-        (async () => {
-          await act(() => {
-            result.current.hideComponent();
-          });
-          await act(() => {
-            result.current.showComponent();
-          });
-        })()
-      ).resolves.not.toThrow();
+
+      await hide(result);
+      expect(read(result.current.opacityValue)).toBe(0);
+
+      await act(() => {
+        result.current.showComponent();
+      });
+      await act(() => {
+        jest.advanceTimersByTime(150);
+      });
+      expect(read(result.current.opacityValue)).toBeGreaterThan(0);
+      expect(read(result.current.opacityValue)).toBeLessThan(1);
+
+      await act(() => {
+        jest.runAllTimers();
+      });
+      expect(read(result.current.opacityValue)).toBe(1);
+      jest.useRealTimers();
     });
   });
 
@@ -226,26 +278,45 @@ describe('useCombinedAnimation', () => {
       },
     };
 
-    it('showComponent and hideComponent run animations in SEQUENCE without throwing', async () => {
+    it('waits index × animationGap before a component starts to show', async () => {
+      jest.useFakeTimers();
       const { result } = await renderHook(
-        () => useCombinedAnimation({ index: 0, radians: 0 }),
-        { wrapper: makeWrapper(ctxWithSequence) }
+        () => useCombinedAnimation({ index: 2, radians: 0 }),
+        {
+          wrapper: makeWrapper({
+            ...ctxWithSequence,
+            animationDriver: jsDriver,
+          }),
+        }
       );
-      await expect(
-        (async () => {
-          await act(() => {
-            result.current.hideComponent();
-          });
-          await act(() => {
-            result.current.showComponent();
-          });
-        })()
-      ).resolves.not.toThrow();
+      await hide(result);
+
+      await act(() => {
+        result.current.showComponent();
+      });
+      await act(() => {
+        jest.advanceTimersByTime(2 * 50);
+      });
+      expect(read(result.current.opacityValue)).toBe(0);
+
+      await act(() => {
+        jest.advanceTimersByTime(100);
+      });
+      expect(read(result.current.opacityValue)).toBeGreaterThan(0);
+
+      await act(() => {
+        jest.runAllTimers();
+      });
+      expect(read(result.current.opacityValue)).toBe(1);
+      jest.useRealTimers();
     });
   });
 
   describe('edge cases', () => {
-    it('handles empty animationConfigs object without throwing', async () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('treats empty animationConfigs like no animationProps', async () => {
       const ctx: CircleLayoutContextType = {
         ...baseContext,
         animationProps: {
@@ -257,21 +328,21 @@ describe('useCombinedAnimation', () => {
         () => useCombinedAnimation({ index: 0, radians: 0 }),
         { wrapper: makeWrapper(ctx) }
       );
-      await expect(
-        (async () => {
-          await act(() => {
-            result.current.hideComponent();
-          });
-          await act(() => {
-            result.current.showComponent();
-          });
-        })()
-      ).resolves.not.toThrow();
+
+      await act(() => {
+        result.current.hideComponent();
+      });
+      expect(result.current.opacityValue).toBe(0);
+      await act(() => {
+        result.current.showComponent();
+      });
+      expect(result.current.opacityValue).toBe(1);
     });
 
-    it('handles radians > 2π with CIRCULAR animation without throwing', async () => {
+    it('animates radians past 2π to the full angle with CIRCULAR', async () => {
       const ctx: CircleLayoutContextType = {
         ...baseContext,
+        animationDriver: jsDriver,
         animationProps: {
           animationConfigs: {
             [AnimationType.CIRCULAR]: { duration: 300 },
@@ -279,19 +350,21 @@ describe('useCombinedAnimation', () => {
           animationCombinationType: AnimationCombinationType.PARALLEL,
         },
       };
-      await expect(
-        (async () => {
-          await renderHook(
-            () => useCombinedAnimation({ index: 0, radians: 3 * Math.PI }),
-            { wrapper: makeWrapper(ctx) }
-          );
-        })()
-      ).resolves.not.toThrow();
+      const { result } = await renderHook(
+        () => useCombinedAnimation({ index: 0, radians: 3 * Math.PI }),
+        { wrapper: makeWrapper(ctx) }
+      );
+
+      await hide(result);
+      await show(result);
+
+      expect(read(result.current.radiansValue)).toBeCloseTo(3 * Math.PI);
     });
 
-    it('animationGap of 0 in SEQUENCE produces zero delay without throwing', async () => {
+    it('starts at once in SEQUENCE when animationGap is 0', async () => {
       const ctx: CircleLayoutContextType = {
         ...baseContext,
+        animationDriver: jsDriver,
         animationProps: {
           animationConfigs: {
             [AnimationType.OPACITY]: { duration: 300 },
@@ -301,33 +374,25 @@ describe('useCombinedAnimation', () => {
         },
       };
       const { result } = await renderHook(
-        () => useCombinedAnimation({ index: 0, radians: 0 }),
+        () => useCombinedAnimation({ index: 5, radians: 0 }),
         { wrapper: makeWrapper(ctx) }
       );
-      await expect(
-        (async () => {
-          await act(() => {
-            result.current.hideComponent();
-          });
-          await act(() => {
-            result.current.showComponent();
-          });
-        })()
-      ).resolves.not.toThrow();
+      await hide(result);
+
+      await act(() => {
+        result.current.showComponent();
+      });
+      await act(() => {
+        jest.advanceTimersByTime(150);
+      });
+
+      expect(read(result.current.opacityValue)).toBeGreaterThan(0);
     });
 
-    it('returns opacity 1 when no OPACITY config and component is visible', async () => {
-      // No animationProps → componentVisible drives opacityValue
-      const { result } = await renderHook(
-        () => useCombinedAnimation({ index: 0, radians: 0 }),
-        { wrapper: makeWrapper(baseContext) }
-      );
-      expect(result.current.opacityValue).toBe(1);
-    });
-
-    it('handles large index with SEQUENCE (large staggered delay) without throwing', async () => {
+    it('delays a large index by index × animationGap in SEQUENCE', async () => {
       const ctx: CircleLayoutContextType = {
         ...baseContext,
+        animationDriver: jsDriver,
         animationProps: {
           animationConfigs: {
             [AnimationType.OPACITY]: { duration: 100 },
@@ -336,25 +401,24 @@ describe('useCombinedAnimation', () => {
           animationGap: 50,
         },
       };
-      jest.useFakeTimers();
       const { result } = await renderHook(
         () => useCombinedAnimation({ index: 999, radians: 0 }),
         { wrapper: makeWrapper(ctx) }
       );
-      await expect(
-        (async () => {
-          await act(() => {
-            result.current.showComponent();
-          });
-          await act(() => {
-            result.current.hideComponent();
-          });
-          await act(() => {
-            jest.runOnlyPendingTimers();
-          });
-        })()
-      ).resolves.not.toThrow();
-      jest.useRealTimers();
+      await hide(result);
+
+      await act(() => {
+        result.current.showComponent();
+      });
+      await act(() => {
+        jest.advanceTimersByTime(999 * 50 - 50);
+      });
+      expect(read(result.current.opacityValue)).toBe(0);
+
+      await act(() => {
+        jest.runAllTimers();
+      });
+      expect(read(result.current.opacityValue)).toBe(1);
     });
 
     it('returns static values when no animationProps provided with non-zero radians', async () => {

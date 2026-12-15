@@ -1,6 +1,11 @@
 import { Text } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
+import {
+  expectPlacedAt,
+  pointAt,
+  readPlacement,
+} from '../__fixtures__/placement';
 import { rnAnimatedDriver } from '../animation/rnAnimatedDriver';
 import { CircleLayoutComponent } from '../CircleLayoutComponent';
 import { CircleLayoutContext } from '../CircleLayoutContext';
@@ -39,7 +44,9 @@ const renderComponent = (
     <CircleLayoutContext value={ctx}>
       <VisibilityContext value={overrides.visible ?? true}>
         <CircleLayoutComponent
-          component={overrides.component ?? <Text>Node</Text>}
+          component={
+            'component' in overrides ? overrides.component : <Text>Node</Text>
+          }
           index={overrides.index ?? 0}
           radians={overrides.radians ?? 0}
           centerComponentLayout={
@@ -61,25 +68,25 @@ describe('CircleLayoutComponent', () => {
       expect(getByText('Hello')).toBeTruthy();
     });
 
-    it('positions component at 0 radians', async () => {
-      await expect(renderComponent({ radians: 0 })).resolves.not.toThrow();
+    it.each([
+      ['0', 0],
+      ['π', Math.PI],
+      ['3π/2', (3 * Math.PI) / 2],
+      ['above 2π', 3 * Math.PI],
+      ['below 0', -Math.PI / 4],
+    ])('places the component at %s radians', async (_label, radians) => {
+      const { getByText } = await renderComponent({ radians });
+
+      expectPlacedAt(getByText('Node'), pointAt(100, radians));
     });
 
-    it('positions component at π radians', async () => {
-      await expect(
-        renderComponent({ radians: Math.PI })
-      ).resolves.not.toThrow();
-    });
+    it('places the component by its angle, not its index', async () => {
+      const { getByText } = await renderComponent({
+        index: 1000,
+        radians: Math.PI / 2,
+      });
 
-    it('positions component at 3π/2 radians', async () => {
-      await expect(
-        renderComponent({ radians: (3 * Math.PI) / 2 })
-      ).resolves.not.toThrow();
-    });
-
-    it('positions component at index 0 and higher without throwing', async () => {
-      await expect(renderComponent({ index: 0 })).resolves.not.toThrow();
-      await expect(renderComponent({ index: 5 })).resolves.not.toThrow();
+      expectPlacedAt(getByText('Node'), pointAt(100, Math.PI / 2));
     });
   });
 
@@ -100,8 +107,8 @@ describe('CircleLayoutComponent', () => {
       expect(getByText('Hello', { includeHiddenElements: true })).toBeTruthy();
     });
 
-    it('does not throw when VisibilityContext value changes after mount', async () => {
-      const { rerender } = await render(
+    it('stops taking touches when VisibilityContext turns false after mount', async () => {
+      const { rerender, getByText } = await render(
         <CircleLayoutContext value={baseContext}>
           <VisibilityContext value={true}>
             <CircleLayoutComponent
@@ -113,20 +120,24 @@ describe('CircleLayoutComponent', () => {
           </VisibilityContext>
         </CircleLayoutContext>
       );
-      await expect(
-        rerender(
-          <CircleLayoutContext value={baseContext}>
-            <VisibilityContext value={false}>
-              <CircleLayoutComponent
-                component={<Text>Node</Text>}
-                index={0}
-                radians={0}
-                centerComponentLayout={zeroCenterLayout}
-              />
-            </VisibilityContext>
-          </CircleLayoutContext>
-        )
-      ).resolves.not.toThrow();
+      expect(getByText('Node').parent!.props.pointerEvents).toBe('auto');
+
+      await rerender(
+        <CircleLayoutContext value={baseContext}>
+          <VisibilityContext value={false}>
+            <CircleLayoutComponent
+              component={<Text>Node</Text>}
+              index={0}
+              radians={0}
+              centerComponentLayout={zeroCenterLayout}
+            />
+          </VisibilityContext>
+        </CircleLayoutContext>
+      );
+
+      const host = getByText('Node', { includeHiddenElements: true }).parent!;
+      expect(host.props.pointerEvents).toBe('none');
+      expect(host.props.accessibilityElementsHidden).toBe(true);
     });
   });
 
@@ -149,44 +160,39 @@ describe('CircleLayoutComponent', () => {
   });
 
   describe('edge cases', () => {
-    it('positions component at radians > 2π without throwing', async () => {
-      await expect(
-        renderComponent({ radians: 3 * Math.PI })
-      ).resolves.not.toThrow();
+    it('offsets the component by half the center component size', async () => {
+      const { getByText } = await renderComponent({
+        radians: 0,
+        centerComponentLayout: { width: 80, height: 60 },
+      });
+
+      // The wrapper moves by (center size - component size) / 2 on top of
+      // the point on the circle; the component's own size is still 0 here.
+      expectPlacedAt(getByText('Node'), { x: 100 + 40, y: 30 });
     });
 
-    it('positions component at negative radians without throwing', async () => {
-      await expect(
-        renderComponent({ radians: -Math.PI / 4 })
-      ).resolves.not.toThrow();
+    it('renders a null component as an empty wrapper', async () => {
+      const { toJSON } = await renderComponent({ component: null });
+
+      expect(toJSON()).toMatchObject({ type: 'View', children: [] });
     });
 
-    it('renders with non-zero centerComponentLayout without throwing', async () => {
-      await expect(
-        renderComponent({ centerComponentLayout: { width: 80, height: 80 } })
-      ).resolves.not.toThrow();
+    it('places the component at the center when the radius is 0', async () => {
+      const { getByText } = await renderComponent({
+        radians: Math.PI / 3,
+        ctx: { ...baseContext, radius: 0 },
+      });
+
+      expectPlacedAt(getByText('Node'), { x: 0, y: 0 });
     });
 
-    it('renders at very large index without throwing', async () => {
-      await expect(renderComponent({ index: 1000 })).resolves.not.toThrow();
-    });
+    it('places the component on a very large circle', async () => {
+      const { getByText } = await renderComponent({
+        radians: Math.PI / 4,
+        ctx: { ...baseContext, radius: 100000 },
+      });
 
-    it('renders null component without throwing', async () => {
-      await expect(renderComponent({ component: null })).resolves.not.toThrow();
-    });
-
-    it('renders with radius 0 in context without throwing', async () => {
-      await expect(
-        renderComponent({
-          ctx: { ...baseContext, radius: 0 },
-        })
-      ).resolves.not.toThrow();
-    });
-
-    it('renders with very large radius in context without throwing', async () => {
-      await expect(
-        renderComponent({ ctx: { ...baseContext, radius: 100000 } })
-      ).resolves.not.toThrow();
+      expectPlacedAt(getByText('Node'), pointAt(100000, Math.PI / 4));
     });
   });
 
@@ -219,7 +225,11 @@ describe('CircleLayoutComponent', () => {
           animationCombinationType: AnimationCombinationType.PARALLEL,
         },
       };
-      await expect(renderComponent({ ctx })).resolves.not.toThrow();
+      const { getByText } = await renderComponent({ ctx });
+
+      // The stubbed driver never moves values, so the component stays where
+      // its OPACITY entry starts.
+      expect(readPlacement(getByText('Node')).opacity).toBe(0);
     });
 
     it('positions component with LINEAR animation context', async () => {
@@ -233,7 +243,10 @@ describe('CircleLayoutComponent', () => {
           animationCombinationType: AnimationCombinationType.PARALLEL,
         },
       };
-      await expect(renderComponent({ ctx })).resolves.not.toThrow();
+      const { getByText } = await renderComponent({ ctx, radians: Math.PI });
+
+      // A LINEAR entry starts at the center.
+      expectPlacedAt(getByText('Node'), { x: 0, y: 0 });
     });
 
     it('positions component with CIRCULAR animation context', async () => {
@@ -247,7 +260,10 @@ describe('CircleLayoutComponent', () => {
           animationCombinationType: AnimationCombinationType.PARALLEL,
         },
       };
-      await expect(renderComponent({ ctx })).resolves.not.toThrow();
+      const { getByText } = await renderComponent({ ctx, radians: Math.PI });
+
+      // A CIRCULAR entry starts at the context's start angle.
+      expectPlacedAt(getByText('Node'), pointAt(100, 0));
     });
 
     it('positions component with all animation types and SEQUENCE combination', async () => {
@@ -264,7 +280,12 @@ describe('CircleLayoutComponent', () => {
           animationGap: 50,
         },
       };
-      await expect(renderComponent({ ctx })).resolves.not.toThrow();
+      const { getByText } = await renderComponent({ ctx, radians: Math.PI });
+      const placement = readPlacement(getByText('Node'));
+
+      expect(placement.opacity).toBe(0);
+      expect(placement.x).toBeCloseTo(0);
+      expect(placement.y).toBeCloseTo(0);
     });
   });
 });

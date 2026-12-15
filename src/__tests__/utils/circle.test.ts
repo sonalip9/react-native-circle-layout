@@ -8,14 +8,15 @@ import {
   resolveBgGeometry,
 } from '../../utils/circle';
 
-const expectListenerValue = (
-  animatedValue: Animated.Value | Animated.AnimatedInterpolation<number>,
-  expectedValue: number
-) => {
-  animatedValue.addListener(({ value }) => {
-    expect(value).toBeCloseTo(expectedValue);
-  });
-};
+/**
+ * Reads an animated node's current value. A listener would only run when
+ * the value changes, so an assertion inside one never runs for a value that
+ * stays put.
+ * @param node The animated node to read.
+ * @returns The node's current value.
+ */
+const readNode = (node: unknown): number =>
+  (node as { __getValue: () => number }).__getValue();
 
 /**
  * Splits an SVG path string into tokens, parsing numeric tokens to numbers.
@@ -99,14 +100,8 @@ describe('pointOnCircleAnimated', () => {
       radians: Math.PI / 4,
     });
 
-    expectListenerValue(
-      result.x as Animated.AnimatedInterpolation<number>,
-      1.414
-    );
-    expectListenerValue(
-      result.y as Animated.AnimatedInterpolation<number>,
-      1.414
-    );
+    expect(readNode(result.x)).toBeCloseTo(Math.SQRT2, 2);
+    expect(readNode(result.y)).toBeCloseTo(Math.SQRT2, 2);
   });
 
   it('interpolates x and y when radians is Animated.Value', () => {
@@ -116,11 +111,8 @@ describe('pointOnCircleAnimated', () => {
       radians: new Animated.Value(Math.PI / 3),
     });
 
-    expectListenerValue(result.x as Animated.AnimatedInterpolation<number>, 2);
-    expectListenerValue(
-      result.y as Animated.AnimatedInterpolation<number>,
-      3.464
-    );
+    expect(readNode(result.x)).toBeCloseTo(2, 1);
+    expect(readNode(result.y)).toBeCloseTo(2 * Math.sqrt(3), 1);
   });
 
   it.each([
@@ -132,11 +124,8 @@ describe('pointOnCircleAnimated', () => {
       radius: 10,
       radians: new Animated.Value(radians),
     });
-    const read = (node: unknown) =>
-      (node as { __getValue: () => number }).__getValue();
-
-    expect(read(result.x)).toBeCloseTo(10 * Math.cos(radians), 1);
-    expect(read(result.y)).toBeCloseTo(10 * Math.sin(radians), 1);
+    expect(readNode(result.x)).toBeCloseTo(10 * Math.cos(radians), 1);
+    expect(readNode(result.y)).toBeCloseTo(10 * Math.sin(radians), 1);
   });
 
   it('interpolates x and y when both radius and radians are Animated.Value', () => {
@@ -146,43 +135,35 @@ describe('pointOnCircleAnimated', () => {
       radians: new Animated.Value(Math.PI / 6),
     });
 
-    expectListenerValue(result.x as Animated.AnimatedInterpolation<number>, 1);
-    expectListenerValue(
-      result.y as Animated.AnimatedInterpolation<number>,
-      1.732
-    );
+    expect(readNode(result.x)).toBeCloseTo(Math.sqrt(3), 2);
+    expect(readNode(result.y)).toBeCloseTo(1, 2);
   });
 
-  describe('edge cases', () => {
-    it('does not throw when Animated.Value radians exceeds 2π (extrapolates)', () => {
-      expect(() =>
-        pointOnCircleAnimated({
-          driver: rnAnimatedDriver,
-          radius: 1,
-          radians: new Animated.Value(3 * Math.PI),
-        })
-      ).not.toThrow();
+  it('follows the animated values as they change', () => {
+    const radius = new Animated.Value(2);
+    const radians = new Animated.Value(0);
+    const result = pointOnCircleAnimated({
+      driver: rnAnimatedDriver,
+      radius,
+      radians,
     });
 
-    it('does not throw when Animated.Value radians is negative (extrapolates)', () => {
-      expect(() =>
-        pointOnCircleAnimated({
-          driver: rnAnimatedDriver,
-          radius: 1,
-          radians: new Animated.Value(-Math.PI / 2),
-        })
-      ).not.toThrow();
+    radius.setValue(4);
+    radians.setValue(Math.PI / 2);
+
+    expect(readNode(result.x)).toBeCloseTo(0, 1);
+    expect(readNode(result.y)).toBeCloseTo(4, 1);
+  });
+
+  it('places an animated radius of 0 at the center', () => {
+    const result = pointOnCircleAnimated({
+      driver: rnAnimatedDriver,
+      radius: new Animated.Value(0),
+      radians: Math.PI / 4,
     });
 
-    it('does not throw when Animated.Value radius is 0', () => {
-      expect(() =>
-        pointOnCircleAnimated({
-          driver: rnAnimatedDriver,
-          radius: new Animated.Value(0),
-          radians: Math.PI / 4,
-        })
-      ).not.toThrow();
-    });
+    expect(readNode(result.x)).toBeCloseTo(0);
+    expect(readNode(result.y)).toBeCloseTo(0);
   });
 });
 

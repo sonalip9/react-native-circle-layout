@@ -63,42 +63,94 @@ describe('rnAnimatedDriver', () => {
   });
 
   describe('timing / sequence / parallel / delay / start', () => {
-    it('timing builds a runnable composite animation that reaches toValue', () => {
-      const value = rnAnimatedDriver.createValue(0);
-      const animation = rnAnimatedDriver.timing(value, 1, { duration: 0 });
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
 
-      expect(() => {
-        rnAnimatedDriver.start(animation);
-        animation.stop();
-      }).not.toThrow();
+    const run = (animation: ReturnType<typeof rnAnimatedDriver.delay>) => {
+      const onComplete = jest.fn();
+      rnAnimatedDriver.start(animation, onComplete);
+      jest.runAllTimers();
+      return onComplete;
+    };
+
+    it('timing moves the value to toValue and calls onComplete as finished', () => {
+      const value = rnAnimatedDriver.createValue(0);
+
+      const onComplete = run(
+        rnAnimatedDriver.timing(value, 1, { duration: 300 }, false)
+      );
+
+      expect(rnAnimatedDriver.getRestingValue?.(value)).toBe(1);
+      expect(onComplete).toHaveBeenCalledWith({ finished: true });
     });
 
-    it('sequence/parallel/delay produce composites runnable via start', () => {
+    it('timing uses the native driver unless told otherwise', () => {
+      const timingSpy = jest.spyOn(Animated, 'timing');
       const value = rnAnimatedDriver.createValue(0);
-      const a = rnAnimatedDriver.timing(value, 1, { duration: 0 });
-      const b = rnAnimatedDriver.timing(value, 0, { duration: 0 });
 
-      const sequence = rnAnimatedDriver.sequence([a, b]);
-      const parallel = rnAnimatedDriver.parallel([a, b]);
-      const delay = rnAnimatedDriver.delay(0);
+      rnAnimatedDriver.timing(value, 1, { duration: 300 });
+      rnAnimatedDriver.timing(value, 1, { duration: 300 }, false);
 
-      expect(() => {
-        [sequence, parallel, delay].forEach((composite) => {
-          rnAnimatedDriver.start(composite);
-          composite.stop();
-        });
-      }).not.toThrow();
+      expect(timingSpy.mock.calls.map(([, config]) => config)).toEqual([
+        { useNativeDriver: true, toValue: 1, duration: 300 },
+        { useNativeDriver: false, toValue: 1, duration: 300 },
+      ]);
+      timingSpy.mockRestore();
     });
 
-    it('start invokes onComplete when the animation finishes', () => {
+    it('sequence runs its animations in order, so the last one wins', () => {
       const value = rnAnimatedDriver.createValue(0);
-      const animation = rnAnimatedDriver.timing(value, 1, { duration: 0 });
+
+      run(
+        rnAnimatedDriver.sequence([
+          rnAnimatedDriver.timing(value, 1, { duration: 100 }, false),
+          rnAnimatedDriver.timing(value, 0.25, { duration: 100 }, false),
+        ])
+      );
+
+      expect(rnAnimatedDriver.getRestingValue?.(value)).toBe(0.25);
+    });
+
+    it('parallel runs every animation to its own end value', () => {
+      const a = rnAnimatedDriver.createValue(0);
+      const b = rnAnimatedDriver.createValue(0);
+
+      run(
+        rnAnimatedDriver.parallel([
+          rnAnimatedDriver.timing(a, 1, { duration: 100 }, false),
+          rnAnimatedDriver.timing(b, 2, { duration: 300 }, false),
+        ])
+      );
+
+      expect(rnAnimatedDriver.getRestingValue?.(a)).toBe(1);
+      expect(rnAnimatedDriver.getRestingValue?.(b)).toBe(2);
+    });
+
+    it('delay completes only after its duration', () => {
+      const onComplete = jest.fn();
+      rnAnimatedDriver.start(rnAnimatedDriver.delay(200), onComplete);
+
+      jest.advanceTimersByTime(100);
+      expect(onComplete).not.toHaveBeenCalled();
+      jest.runAllTimers();
+      expect(onComplete).toHaveBeenCalledWith({ finished: true });
+    });
+
+    it('stop ends an animation early and reports it as not finished', () => {
+      const value = rnAnimatedDriver.createValue(0);
+      const animation = rnAnimatedDriver.timing(
+        value,
+        1,
+        { duration: 300 },
+        false
+      );
       const onComplete = jest.fn();
 
       rnAnimatedDriver.start(animation, onComplete);
-      rnAnimatedDriver.setValue(value, 1);
+      animation.stop();
 
-      expect(() => animation.stop()).not.toThrow();
+      expect(onComplete).toHaveBeenCalledWith({ finished: false });
+      expect(rnAnimatedDriver.getRestingValue?.(value)).not.toBe(1);
     });
   });
 
@@ -155,12 +207,6 @@ describe('rnAnimatedDriver', () => {
   });
 
   describe('createAnimatedComponent', () => {
-    it('wraps a host component without throwing', () => {
-      expect(() =>
-        rnAnimatedDriver.createAnimatedComponent(Text)
-      ).not.toThrow();
-    });
-
     it('returns a component distinct from the original', () => {
       const AnimatedText = rnAnimatedDriver.createAnimatedComponent(Text);
       expect(AnimatedText).not.toBe(Text);

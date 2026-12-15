@@ -78,6 +78,11 @@ const renderBg = (
   );
 };
 
+const pathNums = (result: Awaited<ReturnType<typeof renderBg>>): number[] =>
+  (result.getByTestId(/^circle-layout-bg-path-/).props.d as string)
+    .match(/-?[\d.]+/g)!
+    .map(Number);
+
 describe('Bg', () => {
   describe('rendering', () => {
     it('renders one Svg element', async () => {
@@ -85,10 +90,26 @@ describe('Bg', () => {
       expect(getAllByTestId(/^circle-layout-bg-svg-/)).toHaveLength(1);
     });
 
-    it('renders without throwing at index 0, 1, 2 of a 3-part context', async () => {
-      await expect(renderBg({ index: 0 })).resolves.not.toThrow();
-      await expect(renderBg({ index: 1 })).resolves.not.toThrow();
-      await expect(renderBg({ index: 2 })).resolves.not.toThrow();
+    it('draws each wedge of a 3-part circle from where the previous one ends', async () => {
+      const wedges = [];
+      for (const index of [0, 1, 2]) {
+        wedges.push(pathNums(await renderBg({ index, outerRadius: 100 })));
+      }
+
+      for (const [i, wedge] of wedges.entries()) {
+        const next = wedges[(i + 1) % wedges.length]!;
+        const [, , , , , , , , , endX, endY] = wedge;
+        const [, , nextStartX, nextStartY] = next;
+        expect(endX).toBeCloseTo(nextStartX!);
+        expect(endY).toBeCloseTo(nextStartY!);
+      }
+      // Each of the three wedges spans a third of the circle (120°).
+      for (const wedge of wedges) {
+        const sweep =
+          (localAngleDeg(wedge, 'end') - localAngleDeg(wedge, 'start') + 360) %
+          360;
+        expect(sweep).toBeCloseTo(120, 1);
+      }
     });
 
     it('sets pointerEvents="box-none" on the Svg canvas so touches fall through to the Path', async () => {
@@ -103,10 +124,17 @@ describe('Bg', () => {
       );
     });
 
-    it('renders without throwing with a donut (innerRadius) config', async () => {
-      await expect(
-        renderBg({ innerRadius: 20, outerRadius: 80 })
-      ).resolves.not.toThrow();
+    it('draws a donut wedge with an outer arc at outerRadius and an inner arc at innerRadius', async () => {
+      const { getByTestId } = await renderBg({
+        innerRadius: 20,
+        outerRadius: 80,
+      });
+      const path = getByTestId(/^circle-layout-bg-path-/).props.d as string;
+      const arcRadii = [...path.matchAll(/A (-?[\d.]+) /g)].map((m) =>
+        Number(m[1])
+      );
+
+      expect(arcRadii).toEqual([80, 20]);
     });
   });
 
@@ -180,20 +208,18 @@ describe('Bg', () => {
           </VisibilityContext>
         </CircleLayoutContext>
       );
-      await expect(
-        rerender(
-          <CircleLayoutContext value={context}>
-            <VisibilityContext value={false}>
-              <Bg
-                index={0}
-                radius={100}
-                largestComponentLayout={zeroLayout}
-                centerComponentLayout={zeroLayout}
-              />
-            </VisibilityContext>
-          </CircleLayoutContext>
-        )
-      ).resolves.not.toThrow();
+      await rerender(
+        <CircleLayoutContext value={context}>
+          <VisibilityContext value={false}>
+            <Bg
+              index={0}
+              radius={100}
+              largestComponentLayout={zeroLayout}
+              centerComponentLayout={zeroLayout}
+            />
+          </VisibilityContext>
+        </CircleLayoutContext>
+      );
       expect(
         getAllByTestId(/^circle-layout-bg-svg-/, {
           includeHiddenElements: true,
@@ -203,26 +229,33 @@ describe('Bg', () => {
   });
 
   describe('edge cases', () => {
-    it('renders with radius 0 without throwing', async () => {
-      await expect(renderBg({ radius: 0 })).resolves.not.toThrow();
+    it('collapses the wedge to the centre point when the radius is 0', async () => {
+      const nums = pathNums(
+        await renderBg({ radius: 0, ctx: { ...baseContext, radius: 0 } })
+      );
+      const [cx, cy, sx, sy, rx, ry, , , , ex, ey] = nums;
+
+      expect([sx, sy, ex, ey]).toEqual([cx, cy, cx, cy]);
+      expect([rx, ry]).toEqual([0, 0]);
     });
 
-    it('renders with non-zero largestComponentLayout and centerComponentLayout without throwing', async () => {
-      await expect(
-        renderBg({
-          largestComponentLayout: { width: 40, height: 40 },
-          centerComponentLayout: { width: 20, height: 20 },
-        })
-      ).resolves.not.toThrow();
+    it('pads the canvas for measured marker and centre components', async () => {
+      const result = await renderBg({
+        largestComponentLayout: { width: 40, height: 40 },
+        centerComponentLayout: { width: 20, height: 20 },
+      });
+      const svg = result.getByTestId(/^circle-layout-bg-svg-/);
+      const [cx, cy] = pathNums(result);
+
+      expect(svg.props.width).toBeGreaterThan(201);
+      expect(svg.props.height).toBe(svg.props.width);
+      // The wedge is still drawn around the canvas centre.
+      expect(cx).toBeCloseTo(svg.props.width / 2);
+      expect(cy).toBeCloseTo(svg.props.height / 2);
     });
   });
 
   describe('wedge boundaries', () => {
-    const pathNums = (result: Awaited<ReturnType<typeof renderBg>>): number[] =>
-      (result.getByTestId(/^circle-layout-bg-path-/).props.d as string)
-        .match(/-?[\d.]+/g)!
-        .map(Number);
-
     it('keeps wedges gapless around the wrap for unequal weights on a complete circle', async () => {
       const ctx: CircleLayoutContextType = {
         ...baseContext,
@@ -398,10 +431,15 @@ describe('Bg', () => {
       timingSpy.mockRestore();
     });
 
-    it('does not throw when selectedIndex is set without expandedOuterRadius', async () => {
-      await expect(
-        renderBg({ index: 0, selectedIndex: 0, outerRadius: 100 })
-      ).resolves.not.toThrow();
+    it('keeps the selected sector at outerRadius when expandedOuterRadius is not set', async () => {
+      const { getByTestId } = await renderBg({
+        index: 0,
+        selectedIndex: 0,
+        outerRadius: 100,
+      });
+      const path = getByTestId(/^circle-layout-bg-path-/).props.d as string;
+
+      expect(Number(path.split(' ')[7])).toBeCloseTo(100);
     });
 
     it('calls onSectorPress with its own index when the wedge is pressed', async () => {
