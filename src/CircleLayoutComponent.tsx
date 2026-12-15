@@ -1,12 +1,12 @@
-import { use, useLayoutEffect, useMemo, useState } from 'react';
+import { use, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { CircleLayoutContext } from './CircleLayoutContext';
-import { VisibilityContext } from './VisibilityContext';
-import { useCombinedAnimation } from './hooks';
+import { useVisibilityAnimation } from './hooks';
 import { circleComponentStyles } from './styles';
 import type { ComponentProps, Layout } from './types';
 import { pointOnCircle, pointOnCircleAnimated } from './utils';
+import { hiddenElementProps } from './utils/layout';
 
 /**
  * A component that positions one component in the circle layout.
@@ -29,7 +29,6 @@ export const CircleLayoutComponent = ({
   centerComponentLayout,
 }: ComponentProps) => {
   const { animationDriver: driver } = use(CircleLayoutContext);
-  const isVisible = use(VisibilityContext);
 
   /* eslint-disable react-hooks/static-components, @eslint-react/static-components -- AnimatedView is memoized on `driver` (a dynamic, pluggable prop), not a module-level constant, so it's necessarily defined inside the component; its identity stays stable across renders as long as `driver` doesn't change. */
   const AnimatedView = useMemo(
@@ -42,12 +41,11 @@ export const CircleLayoutComponent = ({
     height: 0,
   });
   const {
-    hideComponent,
-    showComponent,
+    isVisible,
     opacityValue: opacity,
     radiansValue,
     radiusValue,
-  } = useCombinedAnimation({ index, radians });
+  } = useVisibilityAnimation({ index, radians });
 
   // The position of the component.
   // This is animated if either linear or circular animation config is passed.
@@ -70,14 +68,6 @@ export const CircleLayoutComponent = ({
           }),
     [driver, radiansValue, radiusValue]
   );
-
-  useLayoutEffect(() => {
-    if (isVisible) {
-      showComponent();
-    } else {
-      hideComponent();
-    }
-  }, [hideComponent, isVisible, showComponent]);
 
   // Same leak concern as `position` above: memoized on the actual inputs,
   // not recomputed on every unrelated re-render.
@@ -113,11 +103,7 @@ export const CircleLayoutComponent = ({
           transform: [{ translateX }, { translateY }],
         },
       ]}
-      // Hidden components only fade to opacity 0, so without these they
-      // would still take touches and be read by screen readers.
-      pointerEvents={isVisible ? 'auto' : 'none'}
-      accessibilityElementsHidden={!isVisible}
-      importantForAccessibility={isVisible ? 'auto' : 'no-hide-descendants'}
+      {...hiddenElementProps(isVisible)}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
         setLayout({ width, height });

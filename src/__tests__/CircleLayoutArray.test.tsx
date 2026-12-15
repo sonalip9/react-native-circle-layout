@@ -32,7 +32,7 @@ const renderArray = async (
   components: React.ReactNode[],
   ctx?: CircleLayoutContextType,
   props: Partial<{
-    setMinComponentLayout: React.Dispatch<React.SetStateAction<Layout>>;
+    setLargestComponentLayout: React.Dispatch<React.SetStateAction<Layout>>;
     centerComponentLayout: Layout;
   }> = {}
 ) => {
@@ -42,8 +42,9 @@ const renderArray = async (
       <View>
         <CircleLayoutArray
           components={components}
-          sweepAngle={2 * Math.PI}
-          setMinComponentLayout={props.setMinComponentLayout ?? noopSetLayout}
+          setLargestComponentLayout={
+            props.setLargestComponentLayout ?? noopSetLayout
+          }
           centerComponentLayout={
             props.centerComponentLayout ?? zeroCenterLayout
           }
@@ -89,8 +90,7 @@ describe('CircleLayoutArray', () => {
                 <Text key="B">B</Text>,
                 <Text key="C">C</Text>,
               ]}
-              sweepAngle={2 * Math.PI}
-              setMinComponentLayout={noopSetLayout}
+              setLargestComponentLayout={noopSetLayout}
               centerComponentLayout={zeroCenterLayout}
             />
           </View>
@@ -110,8 +110,7 @@ describe('CircleLayoutArray', () => {
           <View>
             <CircleLayoutArray
               components={[<Text key="A">A</Text>, <Text key="B">B</Text>]}
-              sweepAngle={2 * Math.PI}
-              setMinComponentLayout={noopSetLayout}
+              setLargestComponentLayout={noopSetLayout}
               centerComponentLayout={zeroCenterLayout}
             />
           </View>
@@ -130,8 +129,7 @@ describe('CircleLayoutArray', () => {
             <View>
               <CircleLayoutArray
                 components={makeComponents(3)}
-                sweepAngle={2 * Math.PI}
-                setMinComponentLayout={noopSetLayout}
+                setLargestComponentLayout={noopSetLayout}
                 centerComponentLayout={zeroCenterLayout}
               />
             </View>
@@ -153,13 +151,13 @@ describe('CircleLayoutArray', () => {
     });
   });
 
-  describe('setMinComponentLayout callback', () => {
-    it('calls setMinComponentLayout with layout dimensions after render', async () => {
-      const setMinComponentLayout = jest.fn();
+  describe('setLargestComponentLayout callback', () => {
+    it('calls setLargestComponentLayout with layout dimensions after render', async () => {
+      const setLargestComponentLayout = jest.fn();
       await renderArray(makeComponents(3), makeContext(3), {
-        setMinComponentLayout,
+        setLargestComponentLayout,
       });
-      expect(setMinComponentLayout).toHaveBeenCalled();
+      expect(setLargestComponentLayout).toHaveBeenCalled();
     });
   });
 
@@ -172,23 +170,6 @@ describe('CircleLayoutArray', () => {
       await expect(renderArray([null, null, null])).resolves.not.toThrow();
     });
 
-    it('renders with sweepAngle < 2π (quarter-circle)', async () => {
-      await expect(
-        render(
-          <CircleLayoutContext value={makeContext(4)}>
-            <View>
-              <CircleLayoutArray
-                components={makeComponents(4)}
-                sweepAngle={Math.PI / 2}
-                setMinComponentLayout={noopSetLayout}
-                centerComponentLayout={zeroCenterLayout}
-              />
-            </View>
-          </CircleLayoutContext>
-        )
-      ).resolves.not.toThrow();
-    });
-
     it('renders with non-zero centerComponentLayout without throwing', async () => {
       await expect(
         renderArray(makeComponents(3), makeContext(3), {
@@ -197,31 +178,30 @@ describe('CircleLayoutArray', () => {
       ).resolves.not.toThrow();
     });
 
-    it('calls setMinComponentLayout again when components grow', async () => {
-      const setMinComponentLayout = jest.fn();
+    it('calls setLargestComponentLayout again when components grow', async () => {
+      const setLargestComponentLayout = jest.fn();
       const { rerender } = await renderArray(
         makeComponents(3),
         makeContext(3),
         {
-          setMinComponentLayout,
+          setLargestComponentLayout,
         }
       );
-      const callsBefore = setMinComponentLayout.mock.calls.length;
+      const callsBefore = setLargestComponentLayout.mock.calls.length;
       await rerender(
         <CircleLayoutContext value={makeContext(5)}>
           <View>
             <CircleLayoutArray
               components={makeComponents(5)}
-              sweepAngle={2 * Math.PI}
-              setMinComponentLayout={setMinComponentLayout}
+              setLargestComponentLayout={setLargestComponentLayout}
               centerComponentLayout={zeroCenterLayout}
             />
           </View>
         </CircleLayoutContext>
       );
-      expect(setMinComponentLayout.mock.calls.length).toBeGreaterThanOrEqual(
-        callsBefore
-      );
+      expect(
+        setLargestComponentLayout.mock.calls.length
+      ).toBeGreaterThanOrEqual(callsBefore);
     });
   });
 });

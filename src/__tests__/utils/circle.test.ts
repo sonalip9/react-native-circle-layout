@@ -2,7 +2,6 @@ import { Animated } from 'react-native';
 
 import { rnAnimatedDriver } from '../../animation/rnAnimatedDriver';
 import {
-  getArcPath,
   getSectorPath,
   pointOnCircle,
   pointOnCircleAnimated,
@@ -257,71 +256,6 @@ describe('getSectorPath', () => {
   });
 });
 
-describe('getArcPath', () => {
-  it('builds a clockwise quarter-circle arc path from 0 to π/2', () => {
-    const tokens = parsePathTokens(
-      getArcPath({ radius: 1, startAngle: 0, endAngle: Math.PI / 2 })
-    );
-
-    expect(tokens[0]).toBe('M');
-    expect(tokens[1]).toBeCloseTo(-1); // -startPoint.x + cx
-    expect(tokens[2]).toBeCloseTo(0); // -startPoint.y + cy
-    expect(tokens[3]).toBe('A');
-    expect(tokens[4]).toBe(1); // rx
-    expect(tokens[5]).toBe(1); // ry
-    expect(tokens[6]).toBe(0); // x-axis-rotation
-    expect(tokens[7]).toBe(0); // large-arc-flag (sweep < π)
-    expect(tokens[8]).toBe(1); // sweep-flag (clockwise)
-    expect(tokens[9]).toBeCloseTo(0); // -endPoint.x + cx
-    expect(tokens[10]).toBeCloseTo(-1); // -endPoint.y + cy
-  });
-
-  it('sets sweep-flag to 0 when isClockwise is false', () => {
-    const tokens = parsePathTokens(
-      getArcPath({
-        radius: 1,
-        startAngle: 0,
-        endAngle: Math.PI / 2,
-        isClockwise: false,
-      })
-    );
-
-    expect(tokens[8]).toBe(0);
-  });
-
-  it('sets large-arc-flag to 1 when the angular sweep is >= π', () => {
-    const tokens = parsePathTokens(
-      getArcPath({ radius: 1, startAngle: 0, endAngle: Math.PI })
-    );
-
-    expect(tokens[7]).toBe(1);
-  });
-
-  it('sets large-arc-flag to 0 when the angular sweep is < π', () => {
-    const tokens = parsePathTokens(
-      getArcPath({ radius: 1, startAngle: 0, endAngle: Math.PI / 4 })
-    );
-
-    expect(tokens[7]).toBe(0);
-  });
-
-  it('offsets the path by the given center', () => {
-    const tokens = parsePathTokens(
-      getArcPath({
-        radius: 2,
-        startAngle: 0,
-        endAngle: Math.PI / 2,
-        center: { x: 5, y: -3 },
-      })
-    );
-
-    expect(tokens[1]).toBeCloseTo(-2 + 5); // -startPoint.x + cx
-    expect(tokens[2]).toBeCloseTo(-0 + -3); // -startPoint.y + cy
-    expect(tokens[9]).toBeCloseTo(-0 + 5); // -endPoint.x + cx
-    expect(tokens[10]).toBeCloseTo(-2 + -3); // -endPoint.y + cy
-  });
-});
-
 describe('resolveBgGeometry', () => {
   const zeroLayout = { width: 0, height: 0 };
 
@@ -331,7 +265,7 @@ describe('resolveBgGeometry', () => {
       componentAngles: [0, Math.PI / 2, Math.PI],
       sectorAngles: [Math.PI / 2, Math.PI / 2, Math.PI],
       radius: 100,
-      minComponentLayout: zeroLayout,
+      largestComponentLayout: zeroLayout,
       centerComponentLayout: zeroLayout,
     });
 
@@ -352,7 +286,7 @@ describe('resolveBgGeometry', () => {
       componentAngles,
       sectorAngles,
       radius: 100,
-      minComponentLayout: zeroLayout,
+      largestComponentLayout: zeroLayout,
       centerComponentLayout: zeroLayout,
     });
     const wedge2 = resolveBgGeometry({
@@ -360,7 +294,7 @@ describe('resolveBgGeometry', () => {
       componentAngles,
       sectorAngles,
       radius: 100,
-      minComponentLayout: zeroLayout,
+      largestComponentLayout: zeroLayout,
       centerComponentLayout: zeroLayout,
     });
 
@@ -377,7 +311,7 @@ describe('resolveBgGeometry', () => {
       componentAngles: [0],
       sectorAngles: [2 * Math.PI],
       radius: 50,
-      minComponentLayout: zeroLayout,
+      largestComponentLayout: zeroLayout,
       centerComponentLayout: zeroLayout,
     });
 
@@ -392,24 +326,24 @@ describe('resolveBgGeometry', () => {
       sectorAngles: [2 * Math.PI],
       radius: 50,
       outerRadius: 80,
-      minComponentLayout: zeroLayout,
+      largestComponentLayout: zeroLayout,
       centerComponentLayout: zeroLayout,
     });
 
     expect(result.size).toBeCloseTo(160);
   });
 
-  it('grows the canvas to fit minComponentLayout', () => {
+  it('grows the canvas to fit largestComponentLayout', () => {
     const result = resolveBgGeometry({
       index: 0,
       componentAngles: [0],
       sectorAngles: [2 * Math.PI],
       radius: 50,
-      minComponentLayout: { width: 40, height: 10 },
+      largestComponentLayout: { width: 40, height: 10 },
       centerComponentLayout: zeroLayout,
     });
 
-    // diameter (100) + minComponentLayout.width (40) = 140, taller than the height branch
+    // diameter (100) + largestComponentLayout.width (40) = 140, taller than the height branch
     expect(result.size).toBeCloseTo(140);
   });
 
@@ -419,11 +353,11 @@ describe('resolveBgGeometry', () => {
       componentAngles: [0],
       sectorAngles: [2 * Math.PI],
       radius: 50,
-      minComponentLayout: { width: 40, height: 40 },
+      largestComponentLayout: { width: 40, height: 40 },
       centerComponentLayout: { width: 20, height: 20 },
     });
 
-    // diameter (100) + minComponentLayout (40) - centerComponentLayout / 2 (10) = 130
+    // diameter (100) + largestComponentLayout (40) - centerComponentLayout / 2 (10) = 130
     expect(result.size).toBeCloseTo(130);
   });
 
@@ -435,7 +369,7 @@ describe('resolveBgGeometry', () => {
       componentAngles: [0],
       sectorAngles: [2 * Math.PI],
       radius: 100,
-      minComponentLayout: { width: 20, height: 20 },
+      largestComponentLayout: { width: 20, height: 20 },
       centerComponentLayout: { width: 200, height: 200 },
     });
 
@@ -448,7 +382,7 @@ describe('resolveBgGeometry', () => {
       componentAngles: [0],
       sectorAngles: [2 * Math.PI],
       radius: 50,
-      minComponentLayout: zeroLayout,
+      largestComponentLayout: zeroLayout,
       centerComponentLayout: zeroLayout,
       strokeWidth: 4,
     });
@@ -462,7 +396,7 @@ describe('resolveBgGeometry', () => {
       componentAngles: [0],
       sectorAngles: [2 * Math.PI],
       radius: 10,
-      minComponentLayout: { width: 5, height: 200 },
+      largestComponentLayout: { width: 5, height: 200 },
       centerComponentLayout: zeroLayout,
     });
 
@@ -476,7 +410,7 @@ describe('resolveBgGeometry', () => {
       componentAngles: [0],
       sectorAngles: [2 * Math.PI],
       radius: 30,
-      minComponentLayout: zeroLayout,
+      largestComponentLayout: zeroLayout,
       centerComponentLayout: zeroLayout,
     });
 

@@ -1,5 +1,4 @@
 export {
-  getArcPath,
   getDonutSectorPath,
   getSectorPath,
   normalizeAngle,
@@ -10,4 +9,9 @@ export {
   pointOnCircleY,
 } from './circle';
 export type { PointOnCircle, PointOnCircleAnimated } from './circle';
+export {
+  getContainerLayout,
+  getLargestLayout,
+  hiddenElementProps,
+} from './layout';
 export { normalizeProps, validateProps } from './validation';

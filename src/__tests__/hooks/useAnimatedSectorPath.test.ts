@@ -221,6 +221,67 @@ describe('useAnimatedSectorPath', () => {
       );
     });
 
+    it('starts from the given initial radius and end angle', async () => {
+      const radius = new Animated.Value(60);
+      const endAngle = new Animated.Value(Math.PI / 2);
+      const { result } = await renderHook(() =>
+        useAnimatedSectorPath({
+          driver: rnAnimatedDriver,
+          radius,
+          startAngle,
+          endAngle,
+          center,
+          initialRadius: 60,
+          initialEndAngle: Math.PI / 2,
+        })
+      );
+
+      expect(result.current).toBe(
+        getSectorPath({ radius: 60, startAngle, endAngle: Math.PI / 2, center })
+      );
+    });
+
+    it('keeps the initial radius when only the end angle moves', async () => {
+      const radius = new Animated.Value(60);
+      const endAngle = new Animated.Value(0);
+      const { result } = await renderHook(() =>
+        useAnimatedSectorPath({
+          driver: rnAnimatedDriver,
+          radius,
+          startAngle,
+          endAngle,
+          center,
+          initialRadius: 60,
+          initialEndAngle: 0,
+        })
+      );
+
+      await act(() => {
+        endAngle.setValue(Math.PI);
+      });
+
+      expect(result.current).toBe(
+        getSectorPath({ radius: 60, startAngle, endAngle: Math.PI, center })
+      );
+    });
+
+    it('stays empty when both values are derived nodes it cannot follow', async () => {
+      const radius = Animated.multiply(new Animated.Value(40), 1);
+      const endAngle = Animated.multiply(new Animated.Value(0), 1);
+      const { result } = await renderHook(() =>
+        useAnimatedSectorPath({
+          driver: rnAnimatedDriver,
+          radius,
+          startAngle,
+          endAngle,
+          center,
+          maxRadius: 40,
+        })
+      );
+
+      expect(result.current).toBe('');
+    });
+
     it('removes listeners on unmount', async () => {
       const radius = new Animated.Value(40);
       const endAngle = new Animated.Value(0);

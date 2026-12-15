@@ -1,22 +1,15 @@
 import Svg, { Path } from 'react-native-svg';
 import type { ResolvedBgConfig, Layout } from './types';
-import {
-  use,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import { useAnimatedSectorPath, useCombinedAnimation } from './hooks';
+import { use, useEffect, useMemo, useRef, useState } from 'react';
+import { useAnimatedSectorPath, useVisibilityAnimation } from './hooks';
 import { CircleLayoutContext } from './CircleLayoutContext';
-import { VisibilityContext } from './VisibilityContext';
 import { resolveBgGeometry } from './utils/circle';
+import { hiddenElementProps } from './utils/layout';
 
 export const Bg = ({
   index,
   radius,
-  minComponentLayout,
+  largestComponentLayout,
   centerComponentLayout,
   color = '#3d19e0',
   strokeColor,
@@ -29,7 +22,7 @@ export const Bg = ({
 }: {
   index: number;
   radius: number;
-  minComponentLayout: Layout;
+  largestComponentLayout: Layout;
   centerComponentLayout: Layout;
 } & ResolvedBgConfig) => {
   const {
@@ -38,7 +31,6 @@ export const Bg = ({
     totalParts,
     animationDriver: driver,
   } = use(CircleLayoutContext);
-  const isVisible = use(VisibilityContext);
 
   /* eslint-disable react-hooks/static-components, @eslint-react/static-components -- AnimatedSvg/AnimatedPath are memoized on `driver` (a dynamic, pluggable prop), not module-level constants, so they're necessarily defined inside the component; their identity stays stable across renders as long as `driver` doesn't change. */
   const AnimatedSvg = useMemo(
@@ -84,7 +76,7 @@ export const Bg = ({
         // clipping it mid-animation. Sizing to the constant peak instead
         // keeps the canvas stable throughout the whole animation.
         outerRadius: maxOuterRadius,
-        minComponentLayout,
+        largestComponentLayout,
         centerComponentLayout,
         strokeWidth,
       }),
@@ -95,33 +87,20 @@ export const Bg = ({
       totalParts,
       radius,
       maxOuterRadius,
-      minComponentLayout,
+      largestComponentLayout,
       centerComponentLayout,
       strokeWidth,
     ]
   );
 
-  const {
-    hideComponent,
-    opacityValue,
-    radiansValue,
-    radiusValue,
-    showComponent,
-  } = useCombinedAnimation({
-    index,
-    radians: endAngleInRadians,
-    startAngle: startAngleInRadians,
-    radius: targetOuterRadius,
-    useNativeDriver: false,
-  });
-
-  useLayoutEffect(() => {
-    if (isVisible) {
-      showComponent();
-    } else {
-      hideComponent();
-    }
-  }, [hideComponent, isVisible, showComponent]);
+  const { isVisible, opacityValue, radiansValue, radiusValue } =
+    useVisibilityAnimation({
+      index,
+      radians: endAngleInRadians,
+      startAngle: startAngleInRadians,
+      radius: targetOuterRadius,
+      useNativeDriver: false,
+    });
 
   // A dedicated animated value that smoothly retargets the outer radius on
   // selection change. `radiusValue` (from useCombinedAnimation) only snaps
@@ -132,7 +111,7 @@ export const Bg = ({
   // every sector in that bgConfig, not just whichever one ends up selected.
   // As a consequence, every such sector starts directly at its resting
   // outer radius rather than growing/sweeping in via a configured
-  // LINEAR/CIRCULAR entry animation — see the seeding effect below.
+  // LINEAR/CIRCULAR entry animation — see the effect below.
   const [expandRadiusValue] = useState(() =>
     driver.createValue(targetOuterRadius)
   );
@@ -155,25 +134,22 @@ export const Bg = ({
     // still transiently passing through values above the new, smaller
     // target.
     maxRadius: maxOuterRadius,
+    // An expandable sector starts at rest (see the effect below), so its
+    // path starts from the resting radius and end angle.
+    initialRadius: canExpand ? targetOuterRadius : undefined,
+    initialEndAngle: canExpand ? endAngleInRadians : undefined,
   });
 
-  // Must run after the useAnimatedSectorPath call above. Once `canExpand`,
-  // `radius` above is `expandRadiusValue`; if `radiansValue` is also an
-  // animated node (a CIRCULAR entry animation is configured), that hook
-  // tracks both via addValueListener rather than reading them
-  // synchronously, and a listener only learns a value once something
-  // actually calls setValue/timing on the node. The first time this effect
-  // sees `canExpand`, it seeds both nodes directly to their resting
-  // values — skipping (only for this sector) whatever LINEAR/CIRCULAR entry
-  // animation would otherwise have played — so useAnimatedSectorPath's
-  // listeners start from correct values instead of sitting on its internal
-  // 0 placeholders. Effects run in hook-call order, so declaring this one
-  // afterwards guarantees the hook's own listener-setup effect has already
-  // registered those listeners by the time this seed fires.
+  // The first time this effect sees `canExpand`, it puts the end angle
+  // straight at its resting value, skipping (only for this sector) any
+  // CIRCULAR entry animation. The radius node already starts at its
+  // resting value. The path starts from those same values (see
+  // initialRadius and initialEndAngle above), so it no longer matters
+  // whether this runs before or after the path's listeners are set up.
+  // Later selection changes animate the radius to its new target.
   useEffect(() => {
     if (!canExpand) return;
     if (previousTargetOuterRadiusRef.current === undefined) {
-      driver.setValue(expandRadiusValue, targetOuterRadius);
       if (driver.isAnimatedValue(radiansValue)) {
         driver.setValue(radiansValue, endAngleInRadians);
       }
@@ -214,11 +190,7 @@ export const Bg = ({
       // inside it. `box-none` makes the canvas itself untouchable so a
       // touch falls through to whichever sector's `AnimatedPath` really
       // contains it.
-      // While hidden the sector is only faded out, so it must not take
-      // touches or be reachable by screen readers either.
-      pointerEvents={isVisible ? 'box-none' : 'none'}
-      accessibilityElementsHidden={!isVisible}
-      importantForAccessibility={isVisible ? 'auto' : 'no-hide-descendants'}
+      {...hiddenElementProps(isVisible, 'box-none')}
       testID={`circle-layout-bg-svg-${index}`}
     >
       <AnimatedPath
