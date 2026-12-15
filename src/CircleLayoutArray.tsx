@@ -1,8 +1,12 @@
-import React, { useEffect, use } from 'react';
+import React, { useCallback, useEffect, use } from 'react';
 import { CircleLayoutComponent } from './CircleLayoutComponent';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import type { Layout } from './types';
-import { getLargestLayout } from './utils/layout';
+import {
+  getLargestLayout,
+  isSameLayout,
+  keepLayoutIfSame,
+} from './utils/layout';
 
 /**
  * A component that renders the components in the circle layout. This is used to
@@ -51,8 +55,24 @@ function CircleLayoutArray({
   }, [components.length]);
 
   useEffect(() => {
-    setLargestComponentLayout(getLargestLayout(componentLayouts));
+    const largest = getLargestLayout(componentLayouts);
+    setLargestComponentLayout((previous) =>
+      keepLayoutIfSame(previous, largest)
+    );
   }, [componentLayouts, setLargestComponentLayout]);
+
+  /**
+   * One stable callback for every component, so a component whose props
+   * haven't changed skips re-rendering when another one resizes.
+   */
+  const handleComponentLayout = useCallback((index: number, layout: Layout) => {
+    setComponentLayouts((previous) => {
+      if (isSameLayout(previous[index], layout)) return previous;
+      const next = [...previous];
+      next[index] = { width: layout.width, height: layout.height };
+      return next;
+    });
+  }, []);
 
   const { componentAngles } = use(CircleLayoutContext);
 
@@ -65,14 +85,7 @@ function CircleLayoutArray({
         // eslint-disable-next-line @eslint-react/no-array-index-key -- This is a stable index as the order of the components will not change.
         key={`Component-${index}`}
         radians={angle}
-        onLayout={(event) => {
-          const layout = event.nativeEvent.layout;
-          setComponentLayouts((prevLayouts) => {
-            const newLayouts = [...prevLayouts];
-            newLayouts[index] = layout;
-            return newLayouts;
-          });
-        }}
+        onLayout={handleComponentLayout}
         centerComponentLayout={centerComponentLayout}
       />
     );

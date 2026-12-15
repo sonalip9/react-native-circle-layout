@@ -6,7 +6,7 @@ import React from 'react';
 import { Bg } from './Bg';
 import { useImperativeVisibility } from './hooks';
 import { resolveBgConfig } from './utils/bgConfig';
-import { getContainerLayout } from './utils/layout';
+import { getContainerLayout, keepLayoutIfSame } from './utils/layout';
 import { VisibilityContext } from './VisibilityContext';
 
 /**
@@ -90,8 +90,10 @@ export function CircleLayoutContent({
           <Animated.View
             style={[centerComponentContainerStyle]}
             onLayout={(event) => {
-              const layout = event.nativeEvent.layout;
-              setCenterComponentLayout(layout);
+              const measured = event.nativeEvent.layout;
+              setCenterComponentLayout((previous) =>
+                keepLayoutIfSame(previous, measured)
+              );
             }}
           >
             {centerComponent}

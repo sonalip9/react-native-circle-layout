@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { AnimationDriver, DriverConfig } from './animation/types';
 import type { rnAnimatedDriver } from './animation/rnAnimatedDriver';
@@ -314,12 +314,11 @@ export type ComponentProps = {
    */
   radians: number;
   /**
-   * The function that is called when the layout of the component
-   * is calculated. The event passed to the function contains the
-   * layout values of the component which can be used to calculate
-   * the position of the component on the circle.
+   * Called with the component's index and size whenever its layout is
+   * measured. One callback serves every component, so it can stay stable
+   * across renders.
    */
-  onLayout?: (event: LayoutChangeEvent) => void;
+  onLayout?: (index: number, layout: Layout) => void;
   /**
    * The layout values of the component which can be used to calculate
    * the position of the component on the circle. This is calculated

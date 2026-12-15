@@ -19,6 +19,29 @@ export function getLargestLayout(layouts: Layout[]): Layout {
 }
 
 /**
+ * Whether two layouts have the same width and height.
+ * @param a The first layout.
+ * @param b The second layout.
+ * @returns True when the sizes match.
+ */
+export function isSameLayout(a: Layout | undefined, b: Layout): boolean {
+  return a !== undefined && a.width === b.width && a.height === b.height;
+}
+
+/**
+ * Keeps the previous layout object when the size hasn't changed, so a state
+ * setter given the result skips the re-render.
+ * @param previous The layout held in state.
+ * @param next The newly measured layout.
+ * @returns `previous` when the sizes match, otherwise `next`'s size.
+ */
+export function keepLayoutIfSame(previous: Layout, next: Layout): Layout {
+  return isSameLayout(previous, next)
+    ? previous
+    : { width: next.width, height: next.height };
+}
+
+/**
  * The size and alignment of the layout's outer container.
  */
 export type ContainerLayout = {
