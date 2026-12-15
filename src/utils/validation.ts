@@ -130,35 +130,31 @@ export function validateProps<D extends AnimationDriver>(
 }
 
 /**
- * Finds props that pass validation but are probably not what was meant.
- * Expects props that already passed {@link validateProps}.
+ * Describes the sectors that selecting would shrink rather than grow,
+ * because their resting outer radius is larger than
+ * `bgConfig.expandedOuterRadius`.
  * @param props The properties passed to the component
- * @returns One message per problem found, or none
+ * @param props.bgConfig The background configuration, if any
+ * @param props.components The components, one sector each
+ * @param props.radius The circle's radius, the default outer radius
+ * @returns The warning message, or undefined when no sector would shrink
  */
-export function findPropWarnings<D extends AnimationDriver>(
-  props: CircleLayoutProps<D>
-): string[] {
-  const warnings: string[] = [];
-  const { bgConfig } = props;
+export function getExpandedRadiusWarning<D extends AnimationDriver>({
+  bgConfig,
+  components,
+  radius,
+}: CircleLayoutProps<D>): string | undefined {
+  const expanded = bgConfig?.expandedOuterRadius;
+  if (bgConfig === undefined || expanded === undefined) return undefined;
 
-  if (bgConfig?.expandedOuterRadius !== undefined) {
-    const { expandedOuterRadius } = bgConfig;
-    const larger: string[] = [];
-    for (let index = 0; index < props.components.length; index++) {
-      const { outerRadius = props.radius } = resolveBgConfig(bgConfig, index);
-      if (expandedOuterRadius < outerRadius) {
-        larger.push(`${index} (${outerRadius})`);
-      }
-    }
-    if (larger.length > 0) {
-      const sectors = larger.length === 1 ? 'sector' : 'sectors';
-      warnings.push(
-        `bgConfig.expandedOuterRadius (${expandedOuterRadius}) is smaller than the resting outer radius of ${sectors} ${larger.join(', ')}, so a selected sector shrinks instead of growing`
-      );
-    }
-  }
+  const shrinking = components.flatMap((_, index) => {
+    const { outerRadius = radius } = resolveBgConfig(bgConfig, index);
+    return expanded < outerRadius ? [`${index} (${outerRadius})`] : [];
+  });
+  if (shrinking.length === 0) return undefined;
 
-  return warnings;
+  const sectors = shrinking.length === 1 ? 'sector' : 'sectors';
+  return `bgConfig.expandedOuterRadius (${expanded}) is smaller than the resting outer radius of ${sectors} ${shrinking.join(', ')}, so a selected sector shrinks instead of growing`;
 }
 
 /**
