@@ -39,6 +39,29 @@ describe('rnAnimatedDriver', () => {
     });
   });
 
+  describe('getRestingValue', () => {
+    it('reads the current number when no animation is running', () => {
+      const value = rnAnimatedDriver.createValue(3);
+      rnAnimatedDriver.setValue(value, 5);
+
+      expect(rnAnimatedDriver.getRestingValue?.(value)).toBe(5);
+    });
+
+    it('returns undefined while an animation is running, then the end value', () => {
+      jest.useFakeTimers();
+      const value = rnAnimatedDriver.createValue(0);
+      rnAnimatedDriver.start(
+        rnAnimatedDriver.timing(value, 1, { duration: 300 }, false)
+      );
+
+      expect(rnAnimatedDriver.getRestingValue?.(value)).toBeUndefined();
+
+      jest.runAllTimers();
+      expect(rnAnimatedDriver.getRestingValue?.(value)).toBe(1);
+      jest.useRealTimers();
+    });
+  });
+
   describe('timing / sequence / parallel / delay / start', () => {
     it('timing builds a runnable composite animation that reaches toValue', () => {
       const value = rnAnimatedDriver.createValue(0);

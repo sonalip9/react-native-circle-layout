@@ -36,6 +36,17 @@ export const rnAnimatedDriver: AnimationDriver<
     return () => value.removeListener(listenerId);
   },
 
+  // Animated keeps the JS-side number in sync while a JS-driven animation
+  // runs and once a native-driven one ends, so it is accurate whenever no
+  // animation is attached. Neither field is in Animated's public types.
+  getRestingValue: (value) => {
+    const node = value as unknown as {
+      _animation: unknown;
+      __getValue: () => number;
+    };
+    return node._animation ? undefined : node.__getValue();
+  },
+
   timing: (value, toValue, config, useNativeDriver = true) =>
     Animated.timing(value, { useNativeDriver, toValue, ...config }),
 

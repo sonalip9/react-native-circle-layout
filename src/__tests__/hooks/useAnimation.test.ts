@@ -218,6 +218,66 @@ describe('useAnimation', () => {
     });
   });
 
+  describe('tracking the current value', () => {
+    it('does not subscribe to per-frame updates when the driver can read resting values', async () => {
+      const addValueListener = jest.fn(rnAnimatedDriver.addValueListener);
+      const driver = { ...rnAnimatedDriver, addValueListener };
+
+      await renderHook(() => useAnimation({ ...baseConfig, driver }));
+
+      expect(addValueListener).not.toHaveBeenCalled();
+    });
+
+    it('still snaps with a driver that cannot read resting values', async () => {
+      const legacyDriver = { ...rnAnimatedDriver };
+      delete legacyDriver.getRestingValue;
+      const legacyConfig = { ...baseConfig, driver: legacyDriver };
+      const { result, rerender } = await renderHook(
+        (props: typeof legacyConfig) => useAnimation(props),
+        { initialProps: legacyConfig }
+      );
+      const tracker = trackAnimatedValue(result.current.value, 0);
+
+      await act(() => {
+        result.current.value.setValue(1);
+      });
+      await act(async () => {
+        await rerender({ ...legacyConfig, finalValue: 2 });
+      });
+
+      expect(tracker.get()).toBe(2);
+      tracker.dispose();
+    });
+
+    it('does not snap while an exit animation is running', async () => {
+      jest.useFakeTimers();
+      const config = { ...baseConfig, useNativeDriver: false };
+      const { result, rerender } = await renderHook<
+        ReturnType<typeof useAnimation<typeof rnAnimatedDriver>>,
+        AnimationConfig
+      >((props) => useAnimation(props), { initialProps: config });
+      const tracker = trackAnimatedValue(result.current.value, 0);
+
+      await act(() => {
+        result.current.value.setValue(1);
+      });
+      await act(() => {
+        rnAnimatedDriver.start(result.current.exitAnimation());
+        jest.advanceTimersByTime(100);
+      });
+      await act(async () => {
+        await rerender({ ...config, finalValue: 2 });
+      });
+      await act(() => {
+        jest.runAllTimers();
+      });
+
+      expect(tracker.get()).toBe(0);
+      tracker.dispose();
+      jest.useRealTimers();
+    });
+  });
+
   describe('edge cases', () => {
     it('handles initialValue equal to finalValue without error', async () => {
       const { result } = await renderHook(() =>
