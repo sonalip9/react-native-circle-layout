@@ -35,6 +35,7 @@ export default defineConfig(
         'scripts/**',
         'example/index.js',
         'coverage/**',
+        'docs-api/**',
       ],
     },
     {
