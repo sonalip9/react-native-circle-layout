@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { pointOnCircle } from '../utils';
-import { computeSectorAngles, normalizeSweepAngle } from '../utils/circle';
+import { computeComponentAngles, normalizeSweepAngle } from '../utils/circle';
 
 export type CirclePosition = {
   x: number;
@@ -17,21 +17,33 @@ export type CirclePositionsConfig = {
 
 /**
  * Computes the position of a point on a circle.
- * @param index - The index of the point.
- * @param sectorAngle - The angle of the sector.
- * @param startAngle - The starting angle.
+ * @param radians - The angle of the point, in radians.
  * @param radius - The radius of the circle.
- * @returns The position of the point on the circle.
+ * @returns The position of the point, with its angle wrapped to one turn.
  */
-function computePosition(
-  index: number,
-  sectorAngle: number,
-  startAngle: number,
-  radius: number
-): CirclePosition {
-  const angle = (startAngle + sectorAngle * index) % (2 * Math.PI);
+function toPosition(radians: number, radius: number): CirclePosition {
+  const angle = radians % (2 * Math.PI);
   const { x, y } = pointOnCircle({ radius, radians: angle });
   return { x, y, angle };
+}
+
+/**
+ * The angles of `count` evenly spread points.
+ * @param count - The number of points.
+ * @param startAngle - The starting angle.
+ * @param sweepAngle - The sweep angle.
+ * @returns The angle of each point, in radians.
+ */
+function pointAngles(
+  count: number,
+  startAngle: number,
+  sweepAngle: number
+): number[] {
+  return computeComponentAngles({
+    count,
+    startAngle,
+    sweepAngle: normalizeSweepAngle(sweepAngle),
+  }).componentAngles;
 }
 
 /**
@@ -52,11 +64,8 @@ export function useCirclePositions({
   return useMemo(() => {
     if (count <= 0) return [];
 
-    const normalized = normalizeSweepAngle(sweepAngle);
-    const { sectorAngle } = computeSectorAngles(count, normalized);
-
-    return Array.from({ length: count }, (_, index) =>
-      computePosition(index, sectorAngle, startAngle, radius)
+    return pointAngles(count, startAngle, sweepAngle).map((radians) =>
+      toPosition(radians, radius)
     );
   }, [count, radius, startAngle, sweepAngle]);
 }
@@ -79,9 +88,12 @@ export function useCirclePosition({
   sweepAngle = 2 * Math.PI,
 }: CirclePositionsConfig & { index: number }): CirclePosition {
   return useMemo(() => {
-    const normalized = normalizeSweepAngle(sweepAngle);
-    const { sectorAngle } = computeSectorAngles(count, normalized);
+    const { sectorAngle } = computeComponentAngles({
+      count,
+      startAngle,
+      sweepAngle: normalizeSweepAngle(sweepAngle),
+    });
 
-    return computePosition(index, sectorAngle, startAngle, radius);
+    return toPosition(startAngle + sectorAngle * index, radius);
   }, [index, count, radius, startAngle, sweepAngle]);
 }

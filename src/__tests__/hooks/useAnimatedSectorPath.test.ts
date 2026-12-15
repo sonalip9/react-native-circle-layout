@@ -265,6 +265,23 @@ describe('useAnimatedSectorPath', () => {
       );
     });
 
+    it('stays empty when both values are derived nodes it cannot follow', async () => {
+      const radius = Animated.multiply(new Animated.Value(40), 1);
+      const endAngle = Animated.multiply(new Animated.Value(0), 1);
+      const { result } = await renderHook(() =>
+        useAnimatedSectorPath({
+          driver: rnAnimatedDriver,
+          radius,
+          startAngle,
+          endAngle,
+          center,
+          maxRadius: 40,
+        })
+      );
+
+      expect(result.current).toBe('');
+    });
+
     it('removes listeners on unmount', async () => {
       const radius = new Animated.Value(40);
       const endAngle = new Animated.Value(0);

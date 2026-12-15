@@ -2,6 +2,7 @@ import React, { useEffect, use } from 'react';
 import { CircleLayoutComponent } from './CircleLayoutComponent';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import type { Layout } from './types';
+import { getLargestLayout } from './utils/layout';
 
 /**
  * A component that renders the components in the circle layout. This is used to
@@ -9,24 +10,19 @@ import type { Layout } from './types';
  * CircleLayout component.
  * @param props The properties passed to the component
  * @param props.components The list of components to be placed in the circle layout.
- * @param props.sweepAngle The distance in radians to be covered from the starting point.
- * The value needs to be in radians.
- * @param props.setMinComponentLayout The function to set the minimum layout of the
- * components in the circle layout. This is used to calculate the size of the container
- * of the circle layout.
+ * @param props.setLargestComponentLayout Receives the largest width and height of
+ * the components, which size the layout's container.
  * @param props.centerComponentLayout The layout of the center component which is used
  * to calculate the position of the components on the circle.
  * @returns A component that places the passed components in a circular view.
  */
 function CircleLayoutArray({
   components,
-  sweepAngle,
-  setMinComponentLayout,
+  setLargestComponentLayout,
   centerComponentLayout,
 }: {
   components: React.ReactNode[];
-  sweepAngle: number;
-  setMinComponentLayout: React.Dispatch<React.SetStateAction<Layout>>;
+  setLargestComponentLayout: React.Dispatch<React.SetStateAction<Layout>>;
   centerComponentLayout: Layout;
 }) {
   /**
@@ -55,18 +51,8 @@ function CircleLayoutArray({
   }, [components.length]);
 
   useEffect(() => {
-    const minLayout = componentLayouts.reduce(
-      (acc, layout) => {
-        return {
-          height: Math.max(acc.height, layout.height),
-          width: Math.max(acc.width, layout.width),
-        };
-      },
-      { height: 0, width: 0 }
-    );
-
-    setMinComponentLayout(minLayout);
-  }, [componentLayouts, setMinComponentLayout, sweepAngle]);
+    setLargestComponentLayout(getLargestLayout(componentLayouts));
+  }, [componentLayouts, setLargestComponentLayout]);
 
   const { componentAngles } = use(CircleLayoutContext);
 

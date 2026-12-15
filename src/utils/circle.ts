@@ -208,6 +208,81 @@ export function computeSectorAngles(
 }
 
 /**
+ * The input for {@link computeComponentAngles}.
+ */
+export type ComponentAnglesInput = {
+  /** The number of components on the circle. */
+  count: number;
+  /** The distance in radians covered from the start angle. */
+  sweepAngle: number;
+  /** The angle of the first component, in radians. */
+  startAngle: number;
+  /**
+   * Optional weights for data-proportional sectors. Ignored unless there is
+   * one weight per component.
+   */
+  weights?: number[];
+};
+
+/**
+ * The angles at which each component sits and the sector each one owns.
+ */
+export type ComponentAngles = SectorAngles & {
+  /** The angular size of each component's sector, in radians. */
+  sectorAngles: number[];
+  /**
+   * The angle of each component, in radians. Not wrapped to one turn, so an
+   * animation from the start angle always moves forward.
+   */
+  componentAngles: number[];
+};
+
+/**
+ * Works out where each component sits on the circle and how large a sector
+ * each one owns, evenly or in proportion to `weights`. On a partial sweep the
+ * first and last components sit on the two ends of the sweep.
+ * @param input The component count, sweep, start angle and optional weights.
+ * @param input.count The number of components on the circle.
+ * @param input.sweepAngle The distance in radians covered from the start angle.
+ * @param input.startAngle The angle of the first component, in radians.
+ * @param input.weights Optional weights for data-proportional sectors.
+ * @returns The sector size of each component and the angle of each component.
+ */
+export function computeComponentAngles({
+  count,
+  sweepAngle,
+  startAngle,
+  weights,
+}: ComponentAnglesInput): ComponentAngles {
+  const sectorInfo = computeSectorAngles(count, sweepAngle);
+  const { isCompleteCircle, sectorAngle } = sectorInfo;
+
+  if (weights && weights.length === count && count > 0) {
+    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+    const effectiveSweep = isCompleteCircle
+      ? sweepAngle
+      : (sweepAngle * totalWeight) / (totalWeight - weights[count - 1]!);
+    const sectorAngles = weights.map((w) => (w / totalWeight) * effectiveSweep);
+    let cumulative = startAngle;
+    const componentAngles = sectorAngles.map((sector) => {
+      const angle = cumulative;
+      cumulative += sector;
+      return angle;
+    });
+    return { ...sectorInfo, sectorAngles, componentAngles };
+  }
+
+  return {
+    ...sectorInfo,
+    sectorAngles: Array<number>(count).fill(sectorAngle),
+    componentAngles: Array.from(
+      { length: count },
+      (_, i) => startAngle + sectorAngle * i
+    ),
+  };
+}
+
+/**
  * The inputs needed to resolve one background sector's angular span and its
  * containing SVG canvas size/center, for a component placed at `index` in a
  * circle layout.
@@ -248,7 +323,7 @@ export type BgGeometryInput = {
    * The largest layout of any component in the circle, used to ensure the
    * background's SVG canvas is large enough to not clip the components.
    */
-  minComponentLayout: Layout;
+  largestComponentLayout: Layout;
   /**
    * The layout of the center component, subtracted from the canvas size
    * since the center component overlaps the middle of the background.
@@ -310,7 +385,7 @@ export type BgGeometry = {
  * @param props.totalParts The totalParts invariant (ADR-0002).
  * @param props.radius The radius of the circle on which the components are placed.
  * @param props.outerRadius The outer radius of the background sector, if overridden. Defaults to radius.
- * @param props.minComponentLayout The largest layout of any component in the circle.
+ * @param props.largestComponentLayout The largest layout of any component in the circle.
  * @param props.centerComponentLayout The layout of the center component.
  * @param props.strokeWidth The width of the sector's outline.
  * @returns The resolved angular span and canvas size/center.
@@ -322,7 +397,7 @@ export function resolveBgGeometry({
   totalParts = sectorAngles.length,
   radius,
   outerRadius,
-  minComponentLayout,
+  largestComponentLayout,
   centerComponentLayout,
   strokeWidth = 0,
 }: BgGeometryInput): BgGeometry {
@@ -342,9 +417,9 @@ export function resolveBgGeometry({
 
   const diameter = (outerRadius ?? radius) * 2;
   const width =
-    diameter + minComponentLayout.width - centerComponentLayout.width / 2;
+    diameter + largestComponentLayout.width - centerComponentLayout.width / 2;
   const height =
-    diameter + minComponentLayout.height - centerComponentLayout.height / 2;
+    diameter + largestComponentLayout.height - centerComponentLayout.height / 2;
   // Subtracting the center component can leave less room than the sector
   // itself needs when the center is much wider than the markers, so never
   // go below the sector's diameter plus its outline.
@@ -474,40 +549,6 @@ export function getDonutSectorPath({
     ...innerArc,
     'Z',
   ].join(' ');
-}
-
-/**
- * Creates an SVG path for an arc of a circle based on the provided properties.
- * The path is created using the format:
- * M startPoint.x startPoint.y A radius radius 0 largeArcFlag sweepFlag endPoint.x endPoint.y
- * @param params The properties for creating the SVG path of an arc.
- * @param params.radius The radius of the arc.
- * @param params.startAngle The angle at which the arc starts, in radians.
- * @param params.endAngle The angle at which the arc ends, in radians.
- * @param params.isClockwise Whether the arc is drawn in a clockwise direction
- * or not. The default value is true.
- * @param params.center The center point of the circle on which the arc is drawn.
- * The default value is { x: 0, y: 0 }.
- * @param params.center.x The x-coordinate of the center point.
- * @param params.center.y The y-coordinate of the center point.
- * @returns The SVG path for the arc.
- */
-export function getArcPath({
-  radius,
-  startAngle,
-  endAngle,
-  isClockwise = true,
-  center: { x: cx, y: cy } = { x: 0, y: 0 },
-}: CirclePathProps): string {
-  const { startPoint, arc } = getArc({
-    radius,
-    startAngle,
-    endAngle,
-    isClockwise,
-    center: { x: cx, y: cy },
-  });
-
-  return ['M', -startPoint.x + cx, -startPoint.y + cy, 'A', ...arc].join(' ');
 }
 
 /**

@@ -6,3 +6,5 @@ export type {
   CirclePositionsConfig,
 } from './useCirclePositions';
 export { useCombinedAnimation } from './useCombinedAnimation';
+export { useImperativeVisibility } from './useImperativeVisibility';
+export { useVisibilityAnimation } from './useVisibilityAnimation';

@@ -39,7 +39,7 @@ const renderBg = (
   overrides: Partial<{
     index: number;
     radius: number;
-    minComponentLayout: Layout;
+    largestComponentLayout: Layout;
     centerComponentLayout: Layout;
     color: string;
     strokeColor: string;
@@ -60,7 +60,9 @@ const renderBg = (
         <Bg
           index={overrides.index ?? 0}
           radius={overrides.radius ?? 100}
-          minComponentLayout={overrides.minComponentLayout ?? zeroLayout}
+          largestComponentLayout={
+            overrides.largestComponentLayout ?? zeroLayout
+          }
           centerComponentLayout={overrides.centerComponentLayout ?? zeroLayout}
           color={overrides.color}
           strokeColor={overrides.strokeColor}
@@ -110,12 +112,12 @@ describe('Bg', () => {
 
   describe('sector arc radius', () => {
     it('draws the sector arc at outerRadius, not at the padded canvas size', async () => {
-      // minComponentLayout/centerComponentLayout differ, as they do once real
+      // largestComponentLayout/centerComponentLayout differ, as they do once real
       // marker/center components have been measured, so the SVG canvas (size)
       // ends up padded larger than the configured outerRadius.
       const { getByTestId } = await renderBg({
         outerRadius: 100,
-        minComponentLayout: { width: 37, height: 48 },
+        largestComponentLayout: { width: 37, height: 48 },
         centerComponentLayout: { width: 25, height: 25 },
         color: 'red',
       });
@@ -130,7 +132,7 @@ describe('Bg', () => {
       const { getByTestId } = await renderBg({
         outerRadius: 100,
         strokeWidth: 4,
-        minComponentLayout: { width: 20, height: 20 },
+        largestComponentLayout: { width: 20, height: 20 },
         centerComponentLayout: { width: 200, height: 200 },
       });
 
@@ -142,7 +144,7 @@ describe('Bg', () => {
     it('falls back to radius when outerRadius is not provided', async () => {
       const { getByTestId } = await renderBg({
         radius: 80,
-        minComponentLayout: { width: 37, height: 48 },
+        largestComponentLayout: { width: 37, height: 48 },
         centerComponentLayout: { width: 25, height: 25 },
         color: 'red',
       });
@@ -172,7 +174,7 @@ describe('Bg', () => {
             <Bg
               index={0}
               radius={100}
-              minComponentLayout={zeroLayout}
+              largestComponentLayout={zeroLayout}
               centerComponentLayout={zeroLayout}
             />
           </VisibilityContext>
@@ -185,7 +187,7 @@ describe('Bg', () => {
               <Bg
                 index={0}
                 radius={100}
-                minComponentLayout={zeroLayout}
+                largestComponentLayout={zeroLayout}
                 centerComponentLayout={zeroLayout}
               />
             </VisibilityContext>
@@ -205,10 +207,10 @@ describe('Bg', () => {
       await expect(renderBg({ radius: 0 })).resolves.not.toThrow();
     });
 
-    it('renders with non-zero minComponentLayout and centerComponentLayout without throwing', async () => {
+    it('renders with non-zero largestComponentLayout and centerComponentLayout without throwing', async () => {
       await expect(
         renderBg({
-          minComponentLayout: { width: 40, height: 40 },
+          largestComponentLayout: { width: 40, height: 40 },
           centerComponentLayout: { width: 20, height: 20 },
         })
       ).resolves.not.toThrow();
@@ -312,7 +314,7 @@ describe('Bg', () => {
             <Bg
               index={0}
               radius={100}
-              minComponentLayout={zeroLayout}
+              largestComponentLayout={zeroLayout}
               centerComponentLayout={zeroLayout}
               outerRadius={100}
               expandedOuterRadius={150}
@@ -330,7 +332,7 @@ describe('Bg', () => {
               <Bg
                 index={0}
                 radius={100}
-                minComponentLayout={zeroLayout}
+                largestComponentLayout={zeroLayout}
                 centerComponentLayout={zeroLayout}
                 outerRadius={100}
                 expandedOuterRadius={150}
@@ -366,7 +368,7 @@ describe('Bg', () => {
             <Bg
               index={0}
               radius={100}
-              minComponentLayout={zeroLayout}
+              largestComponentLayout={zeroLayout}
               centerComponentLayout={zeroLayout}
               outerRadius={100}
               expandedOuterRadius={150}
@@ -382,7 +384,7 @@ describe('Bg', () => {
             <Bg
               index={0}
               radius={100}
-              minComponentLayout={zeroLayout}
+              largestComponentLayout={zeroLayout}
               centerComponentLayout={zeroLayout}
               outerRadius={100}
               expandedOuterRadius={150}
@@ -520,7 +522,7 @@ describe('Bg', () => {
             <Bg
               index={0}
               radius={100}
-              minComponentLayout={zeroLayout}
+              largestComponentLayout={zeroLayout}
               centerComponentLayout={zeroLayout}
               outerRadius={100}
               expandedOuterRadius={150}
@@ -536,7 +538,7 @@ describe('Bg', () => {
               <Bg
                 index={0}
                 radius={100}
-                minComponentLayout={zeroLayout}
+                largestComponentLayout={zeroLayout}
                 centerComponentLayout={zeroLayout}
                 outerRadius={100}
                 expandedOuterRadius={150}
@@ -574,7 +576,7 @@ describe('Bg', () => {
             <Bg
               index={0}
               radius={100}
-              minComponentLayout={zeroLayout}
+              largestComponentLayout={zeroLayout}
               centerComponentLayout={zeroLayout}
               outerRadius={100}
               expandedOuterRadius={150}
@@ -595,7 +597,7 @@ describe('Bg', () => {
               <Bg
                 index={0}
                 radius={100}
-                minComponentLayout={zeroLayout}
+                largestComponentLayout={zeroLayout}
                 centerComponentLayout={zeroLayout}
                 outerRadius={100}
                 expandedOuterRadius={150}
@@ -643,7 +645,7 @@ describe('Bg', () => {
             <Bg
               index={0}
               radius={100}
-              minComponentLayout={zeroLayout}
+              largestComponentLayout={zeroLayout}
               centerComponentLayout={zeroLayout}
               outerRadius={100}
               expandedOuterRadius={150}
@@ -662,7 +664,7 @@ describe('Bg', () => {
             <Bg
               index={0}
               radius={100}
-              minComponentLayout={zeroLayout}
+              largestComponentLayout={zeroLayout}
               centerComponentLayout={zeroLayout}
               outerRadius={100}
               expandedOuterRadius={150}
@@ -681,7 +683,7 @@ describe('Bg', () => {
             <Bg
               index={0}
               radius={100}
-              minComponentLayout={zeroLayout}
+              largestComponentLayout={zeroLayout}
               centerComponentLayout={zeroLayout}
               outerRadius={100}
               expandedOuterRadius={150}

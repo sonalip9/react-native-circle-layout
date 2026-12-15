@@ -4,7 +4,7 @@ import type { AnimationDriver } from './animation/types';
 import { rnAnimatedDriver } from './animation/rnAnimatedDriver';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import type { CircleLayoutContextType, CircleLayoutProps } from './types';
-import { computeSectorAngles } from './utils/circle';
+import { computeComponentAngles } from './utils/circle';
 
 type CircleLayoutProviderProps = Required<
   Omit<
@@ -50,52 +50,21 @@ export const CircleLayoutProvider = ({
   animationDriver = rnAnimatedDriver,
   weights,
 }: React.PropsWithChildren<CircleLayoutProviderProps>) => {
-  const {
-    isCompleteCircle,
-    totalParts,
-    sectorAngle: uniformSector,
-  } = useMemo(
-    () => computeSectorAngles(componentLength, sweepAngle),
-    [componentLength, sweepAngle]
+  const { totalParts, sectorAngles, componentAngles } = useMemo(
+    () =>
+      computeComponentAngles({
+        count: componentLength,
+        sweepAngle,
+        startAngle,
+        weights,
+      }),
+    [componentLength, sweepAngle, startAngle, weights]
   );
-
-  const { sectorAngles, componentAngles } = React.useMemo(() => {
-    if (weights && weights.length === componentLength) {
-      const totalWeight = weights.reduce((sum, w) => sum + w, 0);
-      const effectiveSweep = isCompleteCircle
-        ? sweepAngle
-        : (sweepAngle * totalWeight) /
-          (totalWeight - weights[weights.length - 1]!);
-      const sectors = weights.map((w) => (w / totalWeight) * effectiveSweep);
-      let cumulative = startAngle;
-      const angles = sectors.map((s, i) => {
-        const angle = cumulative;
-        if (i < sectors.length - 1 || isCompleteCircle) {
-          cumulative += s;
-        }
-        return angle;
-      });
-      return { sectorAngles: sectors, componentAngles: angles };
-    }
-    const sectors = Array<number>(componentLength).fill(uniformSector);
-    const angles = Array.from(
-      { length: componentLength },
-      (_, i) => startAngle + uniformSector * i
-    );
-    return { sectorAngles: sectors, componentAngles: angles };
-  }, [
-    weights,
-    componentLength,
-    sweepAngle,
-    startAngle,
-    uniformSector,
-    isCompleteCircle,
-  ]);
 
   /**
    * The value passed to the context of the circle layout.
    */
-  const contextValue: CircleLayoutContextType<AnimationDriver> = React.useMemo(
+  const contextValue: CircleLayoutContextType<AnimationDriver> = useMemo(
     () => ({
       totalParts,
       radius,

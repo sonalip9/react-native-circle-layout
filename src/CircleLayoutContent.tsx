@@ -1,16 +1,19 @@
-import { useImperativeHandle, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { type StyleProp, type ViewStyle, Animated, View } from 'react-native';
 import CircleLayoutArray from './CircleLayoutArray';
 import type { BgConfig, CircleLayoutRef, Layout } from './types';
 import React from 'react';
 import { Bg } from './Bg';
+import { useImperativeVisibility } from './hooks';
 import { resolveBgConfig } from './utils/bgConfig';
+import { getContainerLayout } from './utils/layout';
 import { VisibilityContext } from './VisibilityContext';
 
 /**
  * The content of the CircleLayout component. This is separated from the main
  * CircleLayout component to avoid unnecessary re-renders of the entire component
- * when the layout of the components is calculated.
+ * when the layout of the components is calculated. It sizes the container and
+ * places the background, the components and the center component in it.
  * @param props The properties passed to the component
  * @param props.radius The radius of the circle on which the components will be placed.
  * @param props.components The list of components to be placed in the circle layout.
@@ -47,54 +50,24 @@ export function CircleLayoutContent({
   bgConfig?: BgConfig;
   visible?: boolean;
 } & React.RefAttributes<CircleLayoutRef>) {
-  const [imperativeVisible, setImperativeVisible] = useState(false);
-  const componentVisible = visible ?? imperativeVisible;
+  const componentVisible = useImperativeVisibility(visible, ref);
 
-  const [minComponentLayout, setMinComponentLayout] = React.useState<Layout>({
+  const [largestComponentLayout, setLargestComponentLayout] = useState<Layout>({
     height: 0,
     width: 0,
   });
-  const { minHeight, minWidth } = useMemo(() => {
-    const defaultMinDimension = sweepAngle >= Math.PI ? 2 * radius : radius;
-    return {
-      minHeight: defaultMinDimension + minComponentLayout.height,
-      minWidth: defaultMinDimension + minComponentLayout.width,
-    };
-  }, [minComponentLayout, radius, sweepAngle]);
+  const [centerComponentLayout, setCenterComponentLayout] = useState<Layout>({
+    width: 0,
+    height: 0,
+  });
 
-  const [centerComponentLayout, setCenterComponentLayout] =
-    React.useState<Layout>({ width: 0, height: 0 });
-
-  /**
-   * The instance value that is exposed to parent components when using ref.
-   */
-  useImperativeHandle(
-    ref,
-    () => ({
-      hideComponents: () => {
-        if (visible !== undefined) return;
-        setImperativeVisible(false);
-      },
-      showComponents: () => {
-        if (visible !== undefined) return;
-        setImperativeVisible(true);
-      },
-    }),
-    [visible, setImperativeVisible]
+  const containerLayout = useMemo(
+    () => getContainerLayout({ radius, sweepAngle, largestComponentLayout }),
+    [largestComponentLayout, radius, sweepAngle]
   );
 
   return (
-    <View
-      style={[
-        {
-          minHeight,
-          minWidth,
-          justifyContent: sweepAngle >= Math.PI ? 'center' : 'flex-end',
-          alignItems: 'center',
-        },
-        containerStyle,
-      ]}
-    >
+    <View style={[containerLayout, { alignItems: 'center' }, containerStyle]}>
       <VisibilityContext value={componentVisible}>
         <View>
           {bgConfig &&
@@ -102,7 +75,7 @@ export function CircleLayoutContent({
               <Bg
                 key={index}
                 index={index}
-                minComponentLayout={minComponentLayout}
+                largestComponentLayout={largestComponentLayout}
                 centerComponentLayout={centerComponentLayout}
                 radius={radius}
                 {...resolveBgConfig(bgConfig, index)}
@@ -111,8 +84,7 @@ export function CircleLayoutContent({
           {/* The list of components to be shown in the circle. */}
           <CircleLayoutArray
             components={components}
-            sweepAngle={sweepAngle}
-            setMinComponentLayout={setMinComponentLayout}
+            setLargestComponentLayout={setLargestComponentLayout}
             centerComponentLayout={centerComponentLayout}
           />
           <Animated.View
