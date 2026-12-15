@@ -165,6 +165,18 @@ describe('withFunction', () => {
       expect(result.outputRange).toEqual([0, 0, 0, 1, 1, 1]);
     });
 
+    it('handles several breakpoints, including one on a sample', () => {
+      const result = withFunction((v) => Math.floor(v * 4), {
+        startValue: 0,
+        endValue: 1,
+        totalIterations: 2,
+        breakpoints: [0.75, 0.5],
+      });
+
+      expect(result.inputRange).toEqual([0, 0.5, 0.5, 0.75, 0.75, 1]);
+      expect(result.outputRange).toEqual([0, 1, 2, 2, 3, 4]);
+    });
+
     it('ignores breakpoints outside the range', () => {
       const result = withFunction((v) => v, {
         startValue: 0,
