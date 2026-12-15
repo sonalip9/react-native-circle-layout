@@ -12,7 +12,7 @@ import { CircleLayout } from '../CircleLayout';
 import { CircleLayoutContext } from '../CircleLayoutContext';
 import { CircleLayoutProvider } from '../CircleLayoutProvider';
 import type { CircleLayoutRef } from '../types';
-import { normalizeProps, validateProps } from '../utils';
+import { findPropWarnings, normalizeProps, validateProps } from '../utils';
 import {
   expectPlacedAt,
   pointAt,
@@ -493,6 +493,64 @@ describe('normalizeProps', () => {
   });
 });
 
+describe('findPropWarnings', () => {
+  it('finds nothing without bgConfig', () => {
+    expect(findPropWarnings(baseProps)).toEqual([]);
+  });
+
+  it('finds nothing when expandedOuterRadius is at least the resting radius', () => {
+    expect(
+      findPropWarnings({
+        ...baseProps,
+        bgConfig: { expandedOuterRadius: 100 },
+      })
+    ).toEqual([]);
+    expect(
+      findPropWarnings({
+        ...baseProps,
+        bgConfig: { outerRadius: 80, expandedOuterRadius: 90 },
+      })
+    ).toEqual([]);
+  });
+
+  it('warns when expandedOuterRadius is below the default resting radius', () => {
+    expect(
+      findPropWarnings({
+        ...baseProps,
+        bgConfig: { expandedOuterRadius: 50 },
+      })
+    ).toEqual([
+      'bgConfig.expandedOuterRadius (50) is smaller than the resting outer radius of sectors 0 (100), 1 (100), so a selected sector shrinks instead of growing',
+    ]);
+  });
+
+  it('names only the sectors whose per-sector outerRadius is larger', () => {
+    expect(
+      findPropWarnings({
+        components: [null, null, null],
+        radius: 100,
+        bgConfig: { outerRadius: [60, 120, 90], expandedOuterRadius: 100 },
+      })
+    ).toEqual([
+      'bgConfig.expandedOuterRadius (100) is smaller than the resting outer radius of sector 1 (120), so a selected sector shrinks instead of growing',
+    ]);
+  });
+
+  it('resolves outerRadius given as a function', () => {
+    expect(
+      findPropWarnings({
+        ...baseProps,
+        bgConfig: {
+          outerRadius: (index) => (index === 0 ? 70 : 130),
+          expandedOuterRadius: 110,
+        },
+      })
+    ).toEqual([
+      'bgConfig.expandedOuterRadius (110) is smaller than the resting outer radius of sector 1 (130), so a selected sector shrinks instead of growing',
+    ]);
+  });
+});
+
 // ─── CircleLayout integration tests ─────────────────────────────────────────
 
 describe('CircleLayout', () => {
@@ -761,6 +819,61 @@ describe('CircleLayout', () => {
   });
 
   describe('prop validation', () => {
+    const layoutWarnings = (warn: jest.SpyInstance) =>
+      warn.mock.calls.filter(
+        ([message]) =>
+          typeof message === 'string' &&
+          message.startsWith('react-native-circle-layout: ')
+      );
+
+    it('warns once in development when expandedOuterRadius would shrink the selected sector', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        const screen = await render(
+          <CircleLayout
+            components={makeComponents(2)}
+            radius={100}
+            bgConfig={{ selectedIndex: 0, expandedOuterRadius: 50 }}
+            ref={null}
+          />
+        );
+        // A new but equal bgConfig object must not warn again.
+        await screen.rerender(
+          <CircleLayout
+            components={makeComponents(2)}
+            radius={100}
+            bgConfig={{ selectedIndex: 0, expandedOuterRadius: 50 }}
+            ref={null}
+          />
+        );
+
+        expect(layoutWarnings(warn)).toEqual([
+          [
+            'react-native-circle-layout: bgConfig.expandedOuterRadius (50) is smaller than the resting outer radius of sectors 0 (100), 1 (100), so a selected sector shrinks instead of growing',
+          ],
+        ]);
+      } finally {
+        warn.mockRestore();
+      }
+    });
+
+    it('does not warn when expandedOuterRadius grows the selected sector', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        await render(
+          <CircleLayout
+            components={makeComponents(2)}
+            radius={100}
+            bgConfig={{ selectedIndex: 0, expandedOuterRadius: 120 }}
+            ref={null}
+          />
+        );
+        expect(layoutWarnings(warn)).toEqual([]);
+      } finally {
+        warn.mockRestore();
+      }
+    });
+
     it('throws when fewer than 2 components passed', async () => {
       await expect(
         render(
