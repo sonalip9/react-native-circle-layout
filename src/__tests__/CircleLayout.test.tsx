@@ -857,6 +857,27 @@ describe('CircleLayout', () => {
       }
     });
 
+    it('skips the check in production builds', async () => {
+      const globals = globalThis as unknown as { __DEV__: boolean };
+      const wasDev = globals.__DEV__;
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      globals.__DEV__ = false;
+      try {
+        await render(
+          <CircleLayout
+            components={makeComponents(2)}
+            radius={100}
+            bgConfig={{ selectedIndex: 0, expandedOuterRadius: 50 }}
+            ref={null}
+          />
+        );
+        expect(layoutWarnings(warn)).toEqual([]);
+      } finally {
+        globals.__DEV__ = wasDev;
+        warn.mockRestore();
+      }
+    });
+
     it('does not warn when expandedOuterRadius grows the selected sector', async () => {
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
       try {
