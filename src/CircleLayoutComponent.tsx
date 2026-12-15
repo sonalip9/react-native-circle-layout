@@ -1,4 +1,4 @@
-import { use, useMemo, useState } from 'react';
+import { memo, use, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { CircleLayoutContext } from './CircleLayoutContext';
@@ -7,7 +7,7 @@ import { useVisibilityAnimation } from './hooks';
 import { circleComponentStyles } from './styles';
 import type { ComponentProps, Layout } from './types';
 import { pointOnCircle, pointOnCircleAnimated } from './utils';
-import { hiddenElementProps } from './utils/layout';
+import { hiddenElementProps, keepLayoutIfSame } from './utils/layout';
 
 /**
  * A component that positions one component in the circle layout.
@@ -15,23 +15,22 @@ import { hiddenElementProps } from './utils/layout';
  * @param props.component The component to be displayed.
  * @param props.index The position of the component in the circle layout.
  * @param props.radians The angle at which this component will be placed on the circle.
- * @param props.onLayout The function that is called when the layout of the component
- * is calculated. The event passed to the function contains the layout values of the component
- * which can be used to calculate the position of the component on the circle.
+ * @param props.onLayout Called with the component's index and size whenever its
+ * layout is measured.
  * @param props.centerComponentLayout The layout of the center component which is used to
  * calculate the position of the components on the circle.
  * @returns A component that is placed at a point on the circle.
  */
-export const CircleLayoutComponent = ({
+export const CircleLayoutComponent = memo(function PositionedComponent({
   component,
   index,
   radians,
   onLayout,
   centerComponentLayout,
-}: ComponentProps) => {
+}: ComponentProps) {
   const { animationDriver: driver } = use(CircleLayoutContext);
 
-  /* eslint-disable react-hooks/static-components, @eslint-react/static-components -- AnimatedView is memoized on `driver` (a dynamic, pluggable prop), not a module-level constant, so it's necessarily defined inside the component; its identity stays stable across renders as long as `driver` doesn't change. */
+  /* eslint-disable @eslint-react/static-components -- AnimatedView is memoized on `driver` (a dynamic, pluggable prop), not a module-level constant, so it's necessarily defined inside the component; its identity stays stable across renders as long as `driver` doesn't change. */
   const AnimatedView = useMemo(
     () => driver.createAnimatedComponent(View),
     [driver]
@@ -110,13 +109,13 @@ export const CircleLayoutComponent = ({
       ]}
       {...hiddenElementProps(isVisible)}
       onLayout={(event) => {
-        const { width, height } = event.nativeEvent.layout;
-        setLayout({ width, height });
-        onLayout?.(event);
+        const measured = event.nativeEvent.layout;
+        setLayout((previous) => keepLayoutIfSame(previous, measured));
+        onLayout?.(index, measured);
       }}
     >
       {component}
     </AnimatedView>
   );
-  /* eslint-enable react-hooks/static-components, @eslint-react/static-components -- end of the driver-dependent animated component region (see disable comment above AnimatedView). */
-};
+  /* eslint-enable @eslint-react/static-components -- end of the driver-dependent animated component region (see disable comment above AnimatedView). */
+});

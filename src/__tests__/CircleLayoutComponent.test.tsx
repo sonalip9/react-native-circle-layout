@@ -1,5 +1,5 @@
 import { Text } from 'react-native';
-import { render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 import { rnAnimatedDriver } from '../animation/rnAnimatedDriver';
 import { CircleLayoutComponent } from '../CircleLayoutComponent';
@@ -29,7 +29,7 @@ const renderComponent = (
     index: number;
     radians: number;
     centerComponentLayout: Layout;
-    onLayout: (event: import('react-native').LayoutChangeEvent) => void;
+    onLayout: (index: number, layout: Layout) => void;
     ctx: CircleLayoutContextType;
     visible: boolean;
   }> = {}
@@ -131,11 +131,20 @@ describe('CircleLayoutComponent', () => {
   });
 
   describe('onLayout callback', () => {
-    it('calls onLayout prop when invoked', async () => {
+    it('reports its index and measured layout', async () => {
       const onLayout = jest.fn();
-      await renderComponent({ onLayout });
-      // onLayout is forwarded from the Animated.View — no throw when invoked
-      expect(() => onLayout({})).not.toThrow();
+      const { getByText } = await renderComponent({ index: 2, onLayout });
+
+      await act(() =>
+        fireEvent(getByText('Node'), 'layout', {
+          nativeEvent: { layout: { x: 0, y: 0, width: 24, height: 12 } },
+        })
+      );
+
+      expect(onLayout).toHaveBeenCalledWith(
+        2,
+        expect.objectContaining({ width: 24, height: 12 })
+      );
     });
   });
 
