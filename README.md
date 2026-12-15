@@ -25,22 +25,28 @@ Share your project [in the discussions](https://github.com/sonalip9/react-native
 ## Installation
 
 ```sh
-npm install react-native-circle-layout react-native-svg
+npm install react-native-circle-layout
 ```
 
 or
 
 ```sh
-yarn add react-native-circle-layout react-native-svg
+yarn add react-native-circle-layout
 ```
 
 or
 
 ```sh
-pnpm add react-native-circle-layout react-native-svg
+pnpm add react-native-circle-layout
 ```
 
-The peer dependencies are React 19 or newer, React Native, and `react-native-svg` 15 (used to draw the background sectors).
+The peer dependencies are React 19 or newer and React Native. To draw background sectors with `bgConfig`, also install `react-native-svg` 15:
+
+```sh
+npm install react-native-svg
+```
+
+Without it, `bgConfig` logs one warning and the components are placed without a background.
 
 ## Usage
 

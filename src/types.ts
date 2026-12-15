@@ -244,8 +244,11 @@ export type CircleLayoutProps<
    */
   animationProps?: AnimationProps<D>;
   /**
-   * The fill color for the background of the circle layout.
+   * The background sectors drawn behind the components.
    * If this prop is not provided, then the background will not be shown.
+   * Drawing it needs the optional peer dependency `react-native-svg`; without
+   * it, one warning is logged and the components are placed without a
+   * background.
    * @default undefined
    */
   bgConfig?: BgConfig | undefined;

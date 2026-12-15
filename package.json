@@ -91,6 +91,11 @@
     "react-native": "*",
     "react-native-svg": "^15.15.4"
   },
+  "peerDependenciesMeta": {
+    "react-native-svg": {
+      "optional": true
+    }
+  },
   "packageManager": "pnpm@11.5.2",
   "react-native-builder-bob": {
     "source": "src",

@@ -8,6 +8,7 @@ import {
 
 import { rnAnimatedDriver } from '../animation/rnAnimatedDriver';
 import { Bg } from '../Bg';
+import { loadSvg } from '../svg';
 import { CircleLayoutContext } from '../CircleLayoutContext';
 import { VisibilityContext } from '../VisibilityContext';
 import {
@@ -16,6 +17,8 @@ import {
   type CircleLayoutContextType,
   type Layout,
 } from '../types';
+
+const svgComponents = loadSvg()!;
 
 const baseContext: CircleLayoutContextType = {
   totalParts: 3,
@@ -58,6 +61,7 @@ const renderBg = (
     <CircleLayoutContext value={ctx}>
       <VisibilityContext value={overrides.visible ?? true}>
         <Bg
+          svg={svgComponents}
           index={overrides.index ?? 0}
           radius={overrides.radius ?? 100}
           largestComponentLayout={
@@ -200,6 +204,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={context}>
           <VisibilityContext value={true}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
@@ -212,6 +217,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={context}>
           <VisibilityContext value={false}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
@@ -345,6 +351,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={ctx}>
           <VisibilityContext value={true}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
@@ -363,6 +370,7 @@ describe('Bg', () => {
           <CircleLayoutContext value={ctx}>
             <VisibilityContext value={true}>
               <Bg
+                svg={svgComponents}
                 index={0}
                 radius={100}
                 largestComponentLayout={zeroLayout}
@@ -399,6 +407,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={ctx}>
           <VisibilityContext value={true}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
@@ -415,6 +424,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={ctx}>
           <VisibilityContext value={true}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
@@ -558,6 +568,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={ctxWithCircular}>
           <VisibilityContext value={true}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
@@ -574,6 +585,7 @@ describe('Bg', () => {
           <CircleLayoutContext value={ctxWithCircular}>
             <VisibilityContext value={true}>
               <Bg
+                svg={svgComponents}
                 index={0}
                 radius={100}
                 largestComponentLayout={zeroLayout}
@@ -612,6 +624,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={baseContext}>
           <VisibilityContext value={true}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
@@ -633,6 +646,7 @@ describe('Bg', () => {
           <CircleLayoutContext value={baseContext}>
             <VisibilityContext value={true}>
               <Bg
+                svg={svgComponents}
                 index={0}
                 radius={100}
                 largestComponentLayout={zeroLayout}
@@ -681,6 +695,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={baseContext}>
           <VisibilityContext value={true}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
@@ -700,6 +715,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={baseContext}>
           <VisibilityContext value={true}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
@@ -719,6 +735,7 @@ describe('Bg', () => {
         <CircleLayoutContext value={baseContext}>
           <VisibilityContext value={true}>
             <Bg
+              svg={svgComponents}
               index={0}
               radius={100}
               largestComponentLayout={zeroLayout}
