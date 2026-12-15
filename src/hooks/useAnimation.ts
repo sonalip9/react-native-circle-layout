@@ -67,8 +67,12 @@ export const useAnimation = <D extends AnimationDriver>({
   const previousInitialValueRef = useRef(initialValue);
   const previousFinalValueRef = useRef(finalValue);
 
-  // Keep track of the current animated value.
+  // Drivers that can't read a resting value on demand need a listener to
+  // know where the value is. A listener costs an update on every frame
+  // (with Animated's native driver, a native-to-JS event per frame), so it
+  // is only added as a fallback.
   useEffect(() => {
+    if (driver.getRestingValue) return;
     return driver.addValueListener(value, (currentValue) => {
       currentValueRef.current = currentValue;
     });
@@ -78,12 +82,18 @@ export const useAnimation = <D extends AnimationDriver>({
     const previousInitialValue = previousInitialValueRef.current;
     const previousFinalValue = previousFinalValueRef.current;
 
-    const currentValue = currentValueRef.current;
+    // `undefined` while an animation is moving the value: it is at neither
+    // end, so nothing snaps.
+    const currentValue = driver.getRestingValue
+      ? driver.getRestingValue(value)
+      : currentValueRef.current;
 
     const isAtPreviousInitial =
+      currentValue !== undefined &&
       Math.abs(currentValue - previousInitialValue) < EPSILON;
 
     const isAtPreviousFinal =
+      currentValue !== undefined &&
       Math.abs(currentValue - previousFinalValue) < EPSILON;
 
     const initialChanged = initialValue !== previousInitialValue;
