@@ -135,6 +135,65 @@ describe('useCombinedAnimation', () => {
     });
   });
 
+  describe.each([AnimationType.LINEAR, AnimationType.CIRCULAR])(
+    'visibility when only %s is set',
+    (type) => {
+      const ctx: CircleLayoutContextType = {
+        ...baseContext,
+        animationProps: {
+          animationConfigs: { [type]: { duration: 300 } },
+          animationCombinationType: AnimationCombinationType.PARALLEL,
+        },
+      };
+
+      beforeEach(() => {
+        jest.useFakeTimers();
+      });
+
+      afterEach(() => {
+        jest.useRealTimers();
+      });
+
+      it('shows the component as soon as the entry starts', async () => {
+        const { result } = await renderHook(
+          () => useCombinedAnimation({ index: 0, radians: Math.PI }),
+          { wrapper: makeWrapper(ctx) }
+        );
+        await act(() => {
+          result.current.hideComponent();
+        });
+        await act(() => {
+          jest.runAllTimers();
+        });
+        expect(result.current.opacityValue).toBe(0);
+
+        await act(() => {
+          result.current.showComponent();
+        });
+
+        expect(result.current.opacityValue).toBe(1);
+      });
+
+      it('stays shown when a show interrupts a hide', async () => {
+        const { result } = await renderHook(
+          () => useCombinedAnimation({ index: 0, radians: Math.PI }),
+          { wrapper: makeWrapper(ctx) }
+        );
+        await act(() => {
+          result.current.hideComponent();
+        });
+        await act(() => {
+          result.current.showComponent();
+        });
+        await act(() => {
+          jest.runAllTimers();
+        });
+
+        expect(result.current.opacityValue).toBe(1);
+      });
+    }
+  );
+
   describe('with circular animation config', () => {
     const ctxWithCircular: CircleLayoutContextType = {
       ...baseContext,

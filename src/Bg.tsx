@@ -86,6 +86,7 @@ export const Bg = ({
         outerRadius: maxOuterRadius,
         minComponentLayout,
         centerComponentLayout,
+        strokeWidth,
       }),
     [
       index,
@@ -96,6 +97,7 @@ export const Bg = ({
       maxOuterRadius,
       minComponentLayout,
       centerComponentLayout,
+      strokeWidth,
     ]
   );
 
