@@ -97,7 +97,7 @@ describe('CircleLayoutComponent', () => {
         component: <Text>Hello</Text>,
         visible: false,
       });
-      expect(getByText('Hello')).toBeTruthy();
+      expect(getByText('Hello', { includeHiddenElements: true })).toBeTruthy();
     });
 
     it('does not throw when VisibilityContext value changes after mount', async () => {

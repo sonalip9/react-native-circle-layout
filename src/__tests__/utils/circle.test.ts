@@ -124,6 +124,22 @@ describe('pointOnCircleAnimated', () => {
     );
   });
 
+  it.each([
+    ['above 2π', 3 * Math.PI],
+    ['just below 4π', 4 * Math.PI - 0.3],
+  ])('places an animated angle %s on the circle', (_label, radians) => {
+    const result = pointOnCircleAnimated({
+      driver: rnAnimatedDriver,
+      radius: 10,
+      radians: new Animated.Value(radians),
+    });
+    const read = (node: unknown) =>
+      (node as { __getValue: () => number }).__getValue();
+
+    expect(read(result.x)).toBeCloseTo(10 * Math.cos(radians), 1);
+    expect(read(result.y)).toBeCloseTo(10 * Math.sin(radians), 1);
+  });
+
   it('interpolates x and y when both radius and radians are Animated.Value', () => {
     const result = pointOnCircleAnimated({
       driver: rnAnimatedDriver,

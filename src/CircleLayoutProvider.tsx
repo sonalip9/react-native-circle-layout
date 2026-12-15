@@ -69,7 +69,7 @@ export const CircleLayoutProvider = ({
       const sectors = weights.map((w) => (w / totalWeight) * effectiveSweep);
       let cumulative = startAngle;
       const angles = sectors.map((s, i) => {
-        const angle = cumulative % (2 * Math.PI);
+        const angle = cumulative;
         if (i < sectors.length - 1 || isCompleteCircle) {
           cumulative += s;
         }
@@ -80,7 +80,7 @@ export const CircleLayoutProvider = ({
     const sectors = Array<number>(componentLength).fill(uniformSector);
     const angles = Array.from(
       { length: componentLength },
-      (_, i) => (startAngle + uniformSector * i) % (2 * Math.PI)
+      (_, i) => startAngle + uniformSector * i
     );
     return { sectorAngles: sectors, componentAngles: angles };
   }, [
