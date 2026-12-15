@@ -126,6 +126,19 @@ describe('Bg', () => {
       expect(arcRadius).toBeCloseTo(100);
     });
 
+    it('sizes the canvas to fit the sector and its stroke under a wide center component', async () => {
+      const { getByTestId } = await renderBg({
+        outerRadius: 100,
+        strokeWidth: 4,
+        minComponentLayout: { width: 20, height: 20 },
+        centerComponentLayout: { width: 200, height: 200 },
+      });
+
+      expect(getByTestId(/^circle-layout-bg-svg-/).props.width).toBeCloseTo(
+        204
+      );
+    });
+
     it('falls back to radius when outerRadius is not provided', async () => {
       const { getByTestId } = await renderBg({
         radius: 80,
