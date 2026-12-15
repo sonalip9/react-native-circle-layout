@@ -200,53 +200,52 @@ export const useCombinedAnimation = ({
     ]);
 
   /**
+   * Counts show/hide requests so a hide that a later show interrupted can't
+   * mark the component hidden when its (stopped) animation calls back.
+   */
+  const visibilityRequestRef = React.useRef(0);
+
+  /**
    * Function to hide the component by performing the animation configs passed.
    */
   const hideComponent = React.useCallback(() => {
+    const request = ++visibilityRequestRef.current;
+    const markHidden = () => {
+      if (visibilityRequestRef.current === request) setComponentVisible(false);
+    };
+
     if (exitAnimationList) {
-      switch (animationProps?.animationCombinationType) {
-        case AnimationCombinationType.SEQUENCE:
-          driver.start(driver.sequence(exitAnimationList), () => {
-            setComponentVisible(false);
-          });
-          break;
-        default:
-          driver.start(driver.parallel(exitAnimationList), () => {
-            setComponentVisible(false);
-          });
-          break;
-      }
+      const animation =
+        animationProps?.animationCombinationType ===
+        AnimationCombinationType.SEQUENCE
+          ? driver.sequence(exitAnimationList)
+          : driver.parallel(exitAnimationList);
+      driver.start(animation, markHidden);
     } else {
-      setComponentVisible(false);
+      markHidden();
     }
   }, [animationProps?.animationCombinationType, driver, exitAnimationList]);
 
   /**
    * Function to show the component by performing the animation configs passed.
+   *
+   * Without an OPACITY config, opacity comes from `componentVisible`, so it
+   * is set before the entry starts: a LINEAR or CIRCULAR entry must be seen
+   * moving in rather than appearing once it has finished.
    */
   const showComponent = React.useCallback(() => {
+    visibilityRequestRef.current += 1;
+    setComponentVisible(true);
+
     if (entryAnimationList) {
-      switch (animationProps?.animationCombinationType) {
-        case AnimationCombinationType.SEQUENCE:
-          driver.start(driver.sequence(entryAnimationList), () => {
-            setComponentVisible(true);
-          });
-          break;
-        default:
-          driver.start(driver.parallel(entryAnimationList), () => {
-            setComponentVisible(true);
-          });
-          break;
-      }
-    } else {
-      setComponentVisible(true);
+      const animation =
+        animationProps?.animationCombinationType ===
+        AnimationCombinationType.SEQUENCE
+          ? driver.sequence(entryAnimationList)
+          : driver.parallel(entryAnimationList);
+      driver.start(animation);
     }
-  }, [
-    animationProps?.animationCombinationType,
-    driver,
-    entryAnimationList,
-    setComponentVisible,
-  ]);
+  }, [animationProps?.animationCombinationType, driver, entryAnimationList]);
 
   return {
     opacityValue,
