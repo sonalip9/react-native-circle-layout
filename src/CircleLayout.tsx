@@ -4,7 +4,7 @@ import type { AnimationDriver } from './animation/types';
 import { CircleLayoutContent } from './CircleLayoutContent';
 import { CircleLayoutProvider } from './CircleLayoutProvider';
 import type { CircleLayoutProps, CircleLayoutRef } from './types';
-import { validateProps } from './utils';
+import { normalizeProps, validateProps } from './utils';
 
 /**
  * A component that places a list of components in a circular layout.
@@ -27,6 +27,7 @@ export const CircleLayout = <D extends AnimationDriver>({
   ref,
   ...circleLayoutProps
 }: CircleLayoutProps<D> & { ref?: React.Ref<CircleLayoutRef> }) => {
+  validateProps<D>(circleLayoutProps);
   const {
     components,
     radius,
@@ -40,7 +41,7 @@ export const CircleLayout = <D extends AnimationDriver>({
     bgConfig,
     weights,
     visible,
-  } = validateProps<D>(circleLayoutProps);
+  } = normalizeProps<D>(circleLayoutProps);
 
   return (
     <CircleLayoutProvider

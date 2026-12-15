@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { pointOnCircle } from '../utils';
-import { computeSectorAngles } from '../utils/circle';
+import { computeSectorAngles, normalizeSweepAngle } from '../utils/circle';
 
 export type CirclePosition = {
   x: number;
@@ -14,12 +14,6 @@ export type CirclePositionsConfig = {
   startAngle?: number;
   sweepAngle?: number;
 };
-
-/** Normalizes multiples of 2π back to 2π, matching validateProps behavior. */
-function normalizeSweepAngle(sweepAngle: number): number {
-  const mod = sweepAngle % (2 * Math.PI);
-  return mod === 0 ? 2 * Math.PI : mod;
-}
 
 /**
  * Computes the position of a point on a circle.

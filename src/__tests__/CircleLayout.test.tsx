@@ -12,7 +12,7 @@ import { CircleLayout } from '../CircleLayout';
 import { CircleLayoutContext } from '../CircleLayoutContext';
 import { CircleLayoutProvider } from '../CircleLayoutProvider';
 import type { CircleLayoutRef } from '../types';
-import { validateProps } from '../utils';
+import { normalizeProps, validateProps } from '../utils';
 
 const makeComponents = (n: number) =>
   Array.from({ length: n }, (_, i) => <Text key={i}>Item {i}</Text>);
@@ -21,7 +21,7 @@ const makeComponents = (n: number) =>
 
 const baseProps = { components: [null, null], radius: 100 };
 
-describe('validateProps', () => {
+describe('normalizeProps and validateProps', () => {
   describe('validation errors', () => {
     it('throws when fewer than 2 components provided', () => {
       expect(() => validateProps({ ...baseProps, components: [null] })).toThrow(
@@ -31,13 +31,13 @@ describe('validateProps', () => {
 
     it('throws when radius is 0', () => {
       expect(() => validateProps({ ...baseProps, radius: 0 })).toThrow(
-        'Radius needs to be greater than 0'
+        'Radius needs to be a finite number greater than 0'
       );
     });
 
     it('throws when radius is negative', () => {
       expect(() => validateProps({ ...baseProps, radius: -1 })).toThrow(
-        'Radius needs to be greater than 0'
+        'Radius needs to be a finite number greater than 0'
       );
     });
 
@@ -49,51 +49,51 @@ describe('validateProps', () => {
 
     it('collects multiple errors into a single throw', () => {
       expect(() => validateProps({ components: [null], radius: -5 })).toThrow(
-        'At least two components need to be passed to CircleLayout\nRadius needs to be greater than 0'
+        'At least two components need to be passed to CircleLayout\nRadius needs to be a finite number greater than 0'
       );
     });
   });
 
   describe('sweepAngle normalization', () => {
     it('defaults to 2π when sweepAngle not provided', () => {
-      const result = validateProps(baseProps);
+      const result = normalizeProps(baseProps);
       expect(result.sweepAngle).toBeCloseTo(2 * Math.PI);
     });
 
     it('returns 2π for exact 2π input', () => {
-      const result = validateProps({ ...baseProps, sweepAngle: 2 * Math.PI });
+      const result = normalizeProps({ ...baseProps, sweepAngle: 2 * Math.PI });
       expect(result.sweepAngle).toBeCloseTo(2 * Math.PI);
     });
 
     it('normalizes sweepAngle > 2π via modulo', () => {
-      const result = validateProps({ ...baseProps, sweepAngle: 3 * Math.PI });
+      const result = normalizeProps({ ...baseProps, sweepAngle: 3 * Math.PI });
       expect(result.sweepAngle).toBeCloseTo(Math.PI);
     });
 
     it('returns 2π when sweepAngle is an exact multiple of 2π', () => {
-      const result = validateProps({ ...baseProps, sweepAngle: 4 * Math.PI });
+      const result = normalizeProps({ ...baseProps, sweepAngle: 4 * Math.PI });
       expect(result.sweepAngle).toBeCloseTo(2 * Math.PI);
     });
 
     it('passes through sweepAngle < 2π unchanged', () => {
-      const result = validateProps({ ...baseProps, sweepAngle: Math.PI });
+      const result = normalizeProps({ ...baseProps, sweepAngle: Math.PI });
       expect(result.sweepAngle).toBeCloseTo(Math.PI);
     });
   });
 
   describe('startAngle normalization', () => {
     it('defaults startAngle to 0 when not provided', () => {
-      const result = validateProps(baseProps);
+      const result = normalizeProps(baseProps);
       expect(result.startAngle).toBe(0);
     });
 
     it('normalizes startAngle > 2π via modulo', () => {
-      const result = validateProps({ ...baseProps, startAngle: 3 * Math.PI });
+      const result = normalizeProps({ ...baseProps, startAngle: 3 * Math.PI });
       expect(result.startAngle).toBeCloseTo(Math.PI);
     });
 
     it('passes through startAngle < 2π unchanged', () => {
-      const result = validateProps({ ...baseProps, startAngle: Math.PI / 4 });
+      const result = normalizeProps({ ...baseProps, startAngle: Math.PI / 4 });
       expect(result.startAngle).toBeCloseTo(Math.PI / 4);
     });
   });
@@ -101,14 +101,14 @@ describe('validateProps', () => {
   describe('prop passthrough', () => {
     it('preserves all other props', () => {
       const containerStyle = { flex: 1 };
-      const result = validateProps({ ...baseProps, containerStyle });
+      const result = normalizeProps({ ...baseProps, containerStyle });
       expect(result.containerStyle).toBe(containerStyle);
       expect(result.radius).toBe(100);
       expect(result.components).toBe(baseProps.components);
     });
 
     it('normalized sweepAngle overrides original value in returned object', () => {
-      const result = validateProps({ ...baseProps, sweepAngle: 4 * Math.PI });
+      const result = normalizeProps({ ...baseProps, sweepAngle: 4 * Math.PI });
       expect(result.sweepAngle).toBeCloseTo(2 * Math.PI);
     });
   });
@@ -121,12 +121,12 @@ describe('validateProps', () => {
     });
 
     it('normalizes startAngle of exactly 2π to 0', () => {
-      const result = validateProps({ ...baseProps, startAngle: 2 * Math.PI });
+      const result = normalizeProps({ ...baseProps, startAngle: 2 * Math.PI });
       expect(result.startAngle).toBeCloseTo(0);
     });
 
     it('normalizes negative startAngle into [0, 2π)', () => {
-      const result = validateProps({
+      const result = normalizeProps({
         ...baseProps,
         startAngle: -Math.PI / 4,
       });
@@ -134,7 +134,7 @@ describe('validateProps', () => {
     });
 
     it('normalizes negative startAngle beyond -2π into [0, 2π)', () => {
-      const result = validateProps({
+      const result = normalizeProps({
         ...baseProps,
         startAngle: -3 * Math.PI,
       });
@@ -142,7 +142,7 @@ describe('validateProps', () => {
     });
 
     it('normalizes exact multiple startAngle (4π) to 0', () => {
-      const result = validateProps({ ...baseProps, startAngle: 4 * Math.PI });
+      const result = normalizeProps({ ...baseProps, startAngle: 4 * Math.PI });
       expect(result.startAngle).toBeCloseTo(0);
     });
 
@@ -153,14 +153,8 @@ describe('validateProps', () => {
     });
 
     it('normalizes negative sweepAngle via modulo (preserves sign)', () => {
-      const result = validateProps({ ...baseProps, sweepAngle: -Math.PI });
+      const result = normalizeProps({ ...baseProps, sweepAngle: -Math.PI });
       expect(result.sweepAngle).toBeCloseTo(-Math.PI);
-    });
-
-    it('passes validation when radius is Infinity', () => {
-      expect(() =>
-        validateProps({ ...baseProps, radius: Infinity })
-      ).not.toThrow();
     });
 
     it('does not throw for a very small positive sweepAngle', () => {
@@ -350,6 +344,91 @@ describe('weights validation', () => {
     expect(() =>
       validateProps({ components: [null], radius: -1, weights: [0] })
     ).toThrow(/At least two.*\nRadius.*\nAll weights/s);
+  });
+});
+
+describe('validateProps value checks', () => {
+  it.each([NaN, Infinity])('throws when radius is %s', (radius) => {
+    expect(() => validateProps({ ...baseProps, radius })).toThrow(
+      'Radius needs to be a finite number greater than 0'
+    );
+  });
+
+  it.each([NaN, Infinity])('throws when sweepAngle is %s', (sweepAngle) => {
+    expect(() => validateProps({ ...baseProps, sweepAngle })).toThrow(
+      'Sweep angle must be a finite number'
+    );
+  });
+
+  it.each([NaN, -Infinity])('throws when startAngle is %s', (startAngle) => {
+    expect(() => validateProps({ ...baseProps, startAngle })).toThrow(
+      'Start angle must be a finite number'
+    );
+  });
+
+  it('throws when innerRadius is not smaller than the default outer radius', () => {
+    expect(() =>
+      validateProps({ ...baseProps, bgConfig: { innerRadius: 100 } })
+    ).toThrow(
+      'bgConfig.innerRadius (100) must be less than outerRadius (100) at index 0'
+    );
+  });
+
+  it('throws when an innerRadius array entry reaches its outerRadius', () => {
+    expect(() =>
+      validateProps({
+        ...baseProps,
+        bgConfig: { innerRadius: [10, 70], outerRadius: [50, 60] },
+      })
+    ).toThrow(
+      'bgConfig.innerRadius (70) must be less than outerRadius (60) at index 1'
+    );
+  });
+
+  it('checks values returned by function props', () => {
+    expect(() =>
+      validateProps({
+        ...baseProps,
+        bgConfig: { outerRadius: (i: number) => (i === 0 ? 80 : NaN) },
+      })
+    ).toThrow(
+      'bgConfig.outerRadius at index 1 must be a finite number greater than 0'
+    );
+  });
+
+  it('throws when strokeWidth is negative', () => {
+    expect(() =>
+      validateProps({ ...baseProps, bgConfig: { strokeWidth: -1 } })
+    ).toThrow(
+      'bgConfig.strokeWidth at index 0 must be a finite number of at least 0'
+    );
+  });
+
+  it('throws when innerRadius is negative', () => {
+    expect(() =>
+      validateProps({ ...baseProps, bgConfig: { innerRadius: [0, -5] } })
+    ).toThrow(
+      'bgConfig.innerRadius at index 1 must be a finite number of at least 0'
+    );
+  });
+
+  it('accepts a donut whose inner radius is below its outer radius', () => {
+    expect(() =>
+      validateProps({
+        ...baseProps,
+        bgConfig: {
+          innerRadius: 40,
+          outerRadius: (i: number) => 60 + i,
+          strokeWidth: 0,
+        },
+      })
+    ).not.toThrow();
+  });
+});
+
+describe('normalizeProps', () => {
+  it('does not validate, so callers must run validateProps first', () => {
+    expect(() => normalizeProps({ ...baseProps, radius: -1 })).not.toThrow();
   });
 });
 
@@ -634,7 +713,7 @@ describe('CircleLayout', () => {
         render(
           <CircleLayout components={makeComponents(2)} radius={0} ref={null} />
         )
-      ).rejects.toThrow('Radius needs to be greater than 0');
+      ).rejects.toThrow('Radius needs to be a finite number greater than 0');
     });
 
     it('throws when sweepAngle is 0', async () => {
