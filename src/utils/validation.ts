@@ -1,35 +1,123 @@
 import type { AnimationDriver } from '../animation/types';
-import type { CircleLayoutProps } from '../types';
-import { normalizeAngle } from './circle';
+import type { BgConfig, CircleLayoutProps } from '../types';
+import { resolveBgConfig } from './bgConfig';
+import { normalizeAngle, normalizeSweepAngle } from './circle';
+
+/** The per-sector bgConfig props that may be given as an array. */
+const PER_SECTOR_KEYS = [
+  'color',
+  'strokeColor',
+  'strokeWidth',
+  'innerRadius',
+  'outerRadius',
+] as const satisfies readonly (keyof BgConfig)[];
 
 /**
- * Validates the props passed to the CircleLayout component and
- * returns the validated props. If any of the props are invalid, an error is thrown.
+ * Checks the per-sector values of bgConfig: array lengths, and for every
+ * sector the resolved stroke width and radii.
+ * @param bgConfig The background configuration passed to CircleLayout
+ * @param count The number of components
+ * @param radius The radius of the circle, used as the default outer radius
+ * @returns The error messages found
+ */
+function validateBgConfig(
+  bgConfig: BgConfig,
+  count: number,
+  radius: number
+): string[] {
+  const errors: string[] = [];
+
+  for (const key of PER_SECTOR_KEYS) {
+    const value = bgConfig[key];
+    if (Array.isArray(value) && value.length !== count) {
+      errors.push(
+        `bgConfig.${key} array length (${value.length}) must match components length (${count})`
+      );
+    }
+  }
+
+  const { selectedIndex, expandedOuterRadius } = bgConfig;
+  if (
+    selectedIndex !== undefined &&
+    (!Number.isInteger(selectedIndex) ||
+      selectedIndex < 0 ||
+      selectedIndex >= count)
+  ) {
+    errors.push(
+      `bgConfig.selectedIndex (${selectedIndex}) must be an integer within [0, ${count})`
+    );
+  }
+  if (
+    expandedOuterRadius !== undefined &&
+    (!Number.isFinite(expandedOuterRadius) || expandedOuterRadius <= 0)
+  ) {
+    errors.push(
+      'bgConfig.expandedOuterRadius must be a finite number greater than 0'
+    );
+  }
+
+  for (let index = 0; index < count; index++) {
+    const {
+      strokeWidth = 0,
+      innerRadius = 0,
+      outerRadius = radius,
+    } = resolveBgConfig(bgConfig, index);
+
+    if (!Number.isFinite(strokeWidth) || strokeWidth < 0) {
+      errors.push(
+        `bgConfig.strokeWidth at index ${index} must be a finite number of at least 0`
+      );
+    }
+    if (!Number.isFinite(innerRadius) || innerRadius < 0) {
+      errors.push(
+        `bgConfig.innerRadius at index ${index} must be a finite number of at least 0`
+      );
+    }
+    if (!Number.isFinite(outerRadius) || outerRadius <= 0) {
+      errors.push(
+        `bgConfig.outerRadius at index ${index} must be a finite number greater than 0`
+      );
+    } else if (innerRadius >= outerRadius) {
+      errors.push(
+        `bgConfig.innerRadius (${innerRadius}) must be less than outerRadius (${outerRadius}) at index ${index}`
+      );
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Validates the props passed to the CircleLayout component.
+ * Throws one error listing every problem found.
  * @param props The properties passed to the component
- * @returns The validated properties
  */
 export function validateProps<D extends AnimationDriver>(
   props: CircleLayoutProps<D>
-): CircleLayoutProps<D> & {
-  sweepAngle: number;
-  startAngle: number;
-} {
+): void {
   const errors: string[] = [];
-  if (props.components.length < 2) {
+  const count = props.components.length;
+
+  if (count < 2) {
     errors.push('At least two components need to be passed to CircleLayout');
   }
-  if (props.radius <= 0) {
-    errors.push('Radius needs to be greater than 0');
+  if (!Number.isFinite(props.radius) || props.radius <= 0) {
+    errors.push('Radius needs to be a finite number greater than 0');
   }
 
-  if (props.sweepAngle === 0) {
+  if (props.sweepAngle !== undefined && !Number.isFinite(props.sweepAngle)) {
+    errors.push('Sweep angle must be a finite number');
+  } else if (props.sweepAngle === 0) {
     errors.push('Sweep angle cannot be 0');
+  }
+  if (props.startAngle !== undefined && !Number.isFinite(props.startAngle)) {
+    errors.push('Start angle must be a finite number');
   }
 
   if (props.weights !== undefined) {
-    if (props.weights.length !== props.components.length) {
+    if (props.weights.length !== count) {
       errors.push(
-        `Weights length (${props.weights.length}) must match components length (${props.components.length})`
+        `Weights length (${props.weights.length}) must match components length (${count})`
       );
     }
     if (props.weights.some((w) => !Number.isFinite(w) || w <= 0)) {
@@ -38,72 +126,29 @@ export function validateProps<D extends AnimationDriver>(
   }
 
   if (props.bgConfig) {
-    const count = props.components.length;
-    const {
-      color,
-      strokeColor,
-      strokeWidth,
-      innerRadius,
-      outerRadius,
-      selectedIndex,
-      expandedOuterRadius,
-    } = props.bgConfig;
-    if (Array.isArray(color) && color.length !== count) {
-      errors.push(
-        `bgConfig.color array length (${color.length}) must match components length (${count})`
-      );
-    }
-    if (Array.isArray(strokeColor) && strokeColor.length !== count) {
-      errors.push(
-        `bgConfig.strokeColor array length (${strokeColor.length}) must match components length (${count})`
-      );
-    }
-    if (Array.isArray(strokeWidth) && strokeWidth.length !== count) {
-      errors.push(
-        `bgConfig.strokeWidth array length (${strokeWidth.length}) must match components length (${count})`
-      );
-    }
-    if (Array.isArray(innerRadius) && innerRadius.length !== count) {
-      errors.push(
-        `bgConfig.innerRadius array length (${innerRadius.length}) must match components length (${count})`
-      );
-    }
-    if (Array.isArray(outerRadius) && outerRadius.length !== count) {
-      errors.push(
-        `bgConfig.outerRadius array length (${outerRadius.length}) must match components length (${count})`
-      );
-    }
-    if (
-      selectedIndex !== undefined &&
-      (!Number.isInteger(selectedIndex) ||
-        selectedIndex < 0 ||
-        selectedIndex >= count)
-    ) {
-      errors.push(
-        `bgConfig.selectedIndex (${selectedIndex}) must be an integer within [0, ${count})`
-      );
-    }
-    if (
-      expandedOuterRadius !== undefined &&
-      (!Number.isFinite(expandedOuterRadius) || expandedOuterRadius <= 0)
-    ) {
-      errors.push(
-        'bgConfig.expandedOuterRadius must be a finite number greater than 0'
-      );
-    }
+    errors.push(...validateBgConfig(props.bgConfig, count, props.radius));
   }
 
   if (errors.length > 0) {
     throw new Error(errors.join('\n'));
   }
+}
 
+/**
+ * Fills in default angles and wraps them into their canonical ranges.
+ * Expects props that already passed {@link validateProps}.
+ * @param props The properties passed to the component
+ * @returns The props with sweepAngle and startAngle normalized
+ */
+export function normalizeProps<D extends AnimationDriver>(
+  props: CircleLayoutProps<D>
+): CircleLayoutProps<D> & {
+  sweepAngle: number;
+  startAngle: number;
+} {
   return {
     ...props,
-    sweepAngle: props.sweepAngle
-      ? props.sweepAngle % (2 * Math.PI) === 0
-        ? 2 * Math.PI
-        : props.sweepAngle % (2 * Math.PI)
-      : 2 * Math.PI,
+    sweepAngle: normalizeSweepAngle(props.sweepAngle ?? 2 * Math.PI),
     startAngle: normalizeAngle(props.startAngle ?? 0),
   };
 }

@@ -146,6 +146,18 @@ export function normalizeAngle(radians: number): number {
 }
 
 /**
+ * Wraps a sweep angle into `(-2π, 2π]`, keeping its sign. Any non-zero
+ * multiple of 2π becomes a full circle (`2π`) rather than `0`.
+ * @param radians The sweep angle to normalize, in radians.
+ * @returns The equivalent sweep angle.
+ */
+export function normalizeSweepAngle(radians: number): number {
+  const fullTurn = 2 * Math.PI;
+  const wrapped = radians % fullTurn;
+  return wrapped === 0 ? fullTurn : wrapped;
+}
+
+/**
  * The input range used to sample an animated angle. Component angles start at
  * a normalized `startAngle` in `[0, 2π)` and run at most one full turn from
  * there (they are not wrapped back below 2π, so CIRCULAR animations always
