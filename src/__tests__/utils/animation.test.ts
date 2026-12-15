@@ -151,4 +151,29 @@ describe('withFunction', () => {
       expect(result.outputRange).toHaveLength(1001);
     });
   });
+
+  describe('breakpoints', () => {
+    it('adds a sample on each side of a breakpoint so a step stays sharp', () => {
+      const result = withFunction((v) => (v >= 0.5 ? 1 : 0), {
+        startValue: 0,
+        endValue: 1,
+        totalIterations: 3,
+        breakpoints: [0.5],
+      });
+
+      expect(result.inputRange).toEqual([0, 1 / 3, 0.5, 0.5, 2 / 3, 1]);
+      expect(result.outputRange).toEqual([0, 0, 0, 1, 1, 1]);
+    });
+
+    it('ignores breakpoints outside the range', () => {
+      const result = withFunction((v) => v, {
+        startValue: 0,
+        endValue: 1,
+        totalIterations: 2,
+        breakpoints: [-1, 2],
+      });
+
+      expect(result.inputRange).toEqual([0, 0.5, 1]);
+    });
+  });
 });
