@@ -154,6 +154,10 @@ export type BgConfig = {
    * position instead of growing/sweeping in — regardless of whether
    * `selectedIndex` is ever set. This is a tradeoff for reliably retargeting
    * the selected sector's radius later; see `Bg`'s seeding effect.
+   *
+   * It is meant to be larger than every sector's resting `outerRadius`
+   * (`radius` by default). A smaller value makes the selected sector shrink
+   * instead, and development builds log a warning naming those sectors.
    * @default undefined
    * @see BgConfig.selectedIndex
    */

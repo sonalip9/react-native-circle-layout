@@ -130,6 +130,38 @@ export function validateProps<D extends AnimationDriver>(
 }
 
 /**
+ * Finds props that pass validation but are probably not what was meant.
+ * Expects props that already passed {@link validateProps}.
+ * @param props The properties passed to the component
+ * @returns One message per problem found, or none
+ */
+export function findPropWarnings<D extends AnimationDriver>(
+  props: CircleLayoutProps<D>
+): string[] {
+  const warnings: string[] = [];
+  const { bgConfig } = props;
+
+  if (bgConfig?.expandedOuterRadius !== undefined) {
+    const { expandedOuterRadius } = bgConfig;
+    const larger: string[] = [];
+    for (let index = 0; index < props.components.length; index++) {
+      const { outerRadius = props.radius } = resolveBgConfig(bgConfig, index);
+      if (expandedOuterRadius < outerRadius) {
+        larger.push(`${index} (${outerRadius})`);
+      }
+    }
+    if (larger.length > 0) {
+      const sectors = larger.length === 1 ? 'sector' : 'sectors';
+      warnings.push(
+        `bgConfig.expandedOuterRadius (${expandedOuterRadius}) is smaller than the resting outer radius of ${sectors} ${larger.join(', ')}, so a selected sector shrinks instead of growing`
+      );
+    }
+  }
+
+  return warnings;
+}
+
+/**
  * Fills in default angles and wraps them into their canonical ranges.
  * Expects props that already passed {@link validateProps}.
  * @param props The properties passed to the component

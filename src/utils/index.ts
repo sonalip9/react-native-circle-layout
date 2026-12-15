@@ -14,4 +14,4 @@ export {
   getLargestLayout,
   hiddenElementProps,
 } from './layout';
-export { normalizeProps, validateProps } from './validation';
+export { findPropWarnings, normalizeProps, validateProps } from './validation';
