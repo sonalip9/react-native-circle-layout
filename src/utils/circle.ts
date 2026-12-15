@@ -242,6 +242,12 @@ export type BgGeometryInput = {
    * since the center component overlaps the middle of the background.
    */
   centerComponentLayout: Layout;
+  /**
+   * The width of the sector's outline. Half of it is drawn outside the
+   * outer radius, so the canvas grows by this much to keep it visible.
+   * @default 0
+   */
+  strokeWidth?: number;
 };
 
 /**
@@ -294,6 +300,7 @@ export type BgGeometry = {
  * @param props.outerRadius The outer radius of the background sector, if overridden. Defaults to radius.
  * @param props.minComponentLayout The largest layout of any component in the circle.
  * @param props.centerComponentLayout The layout of the center component.
+ * @param props.strokeWidth The width of the sector's outline.
  * @returns The resolved angular span and canvas size/center.
  */
 export function resolveBgGeometry({
@@ -305,6 +312,7 @@ export function resolveBgGeometry({
   outerRadius,
   minComponentLayout,
   centerComponentLayout,
+  strokeWidth = 0,
 }: BgGeometryInput): BgGeometry {
   const count = sectorAngles.length;
   const isCompleteCircle = totalParts === count;
@@ -325,7 +333,10 @@ export function resolveBgGeometry({
     diameter + minComponentLayout.width - centerComponentLayout.width / 2;
   const height =
     diameter + minComponentLayout.height - centerComponentLayout.height / 2;
-  const size = Math.max(width, height);
+  // Subtracting the center component can leave less room than the sector
+  // itself needs when the center is much wider than the markers, so never
+  // go below the sector's diameter plus its outline.
+  const size = Math.max(width, height, diameter + strokeWidth);
 
   return {
     startAngleInRadians,

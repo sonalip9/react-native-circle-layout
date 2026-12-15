@@ -419,12 +419,41 @@ describe('resolveBgGeometry', () => {
       componentAngles: [0],
       sectorAngles: [2 * Math.PI],
       radius: 50,
-      minComponentLayout: zeroLayout,
+      minComponentLayout: { width: 40, height: 40 },
       centerComponentLayout: { width: 20, height: 20 },
     });
 
-    // diameter (100) - centerComponentLayout.width / 2 (10) = 90
-    expect(result.size).toBeCloseTo(90);
+    // diameter (100) + minComponentLayout (40) - centerComponentLayout / 2 (10) = 130
+    expect(result.size).toBeCloseTo(130);
+  });
+
+  it('never makes the canvas smaller than the sector', () => {
+    // A center component much wider than the markers used to shrink the
+    // canvas below the circle's diameter and clip the outer ring.
+    const result = resolveBgGeometry({
+      index: 0,
+      componentAngles: [0],
+      sectorAngles: [2 * Math.PI],
+      radius: 100,
+      minComponentLayout: { width: 20, height: 20 },
+      centerComponentLayout: { width: 200, height: 200 },
+    });
+
+    expect(result.size).toBeCloseTo(200);
+  });
+
+  it('leaves room for the stroke around the sector', () => {
+    const result = resolveBgGeometry({
+      index: 0,
+      componentAngles: [0],
+      sectorAngles: [2 * Math.PI],
+      radius: 50,
+      minComponentLayout: zeroLayout,
+      centerComponentLayout: zeroLayout,
+      strokeWidth: 4,
+    });
+
+    expect(result.size).toBeCloseTo(104);
   });
 
   it('picks the larger of the width/height branches for a square canvas', () => {
