@@ -38,6 +38,14 @@ export interface AnimationDriver<
     callback: (current: number) => void
   ): () => void;
   /**
+   * Reads an animated value's current number when no animation is moving
+   * it, or `undefined` while one is. Lets the library check where a value
+   * rests on demand instead of subscribing to every frame with
+   * {@link addValueListener}. Optional: drivers without it fall back to a
+   * listener.
+   */
+  getRestingValue?(value: TValue): number | undefined;
+  /**
    * Builds a runnable timing animation that animates `value` towards `toValue`
    * using the provided driver-specific configuration.
    */
