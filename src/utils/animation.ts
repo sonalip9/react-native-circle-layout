@@ -14,6 +14,14 @@ export type InterpolationConfig = {
    * @default 50
    */
   totalIterations?: number;
+  /**
+   * Input values where the output jumps, such as an SVG arc flag flipping
+   * from 0 to 1. Each breakpoint inside the range gets two samples at the
+   * same input: one with the output just below it and one with the output
+   * at it, so interpolation never blends across the jump.
+   * @default []
+   */
+  breakpoints?: number[];
 };
 
 /**
@@ -43,6 +51,7 @@ export const withFunction = <T extends number | string>(
     startValue = 0,
     endValue = 1,
     totalIterations = 50,
+    breakpoints = [],
   } = interpolationConfig ?? {};
 
   if (totalIterations < 0)
@@ -56,8 +65,29 @@ export const withFunction = <T extends number | string>(
   const step = (index: number) =>
     ((endValue - startValue) * index) / totalIterations;
 
+  const ascending = startValue <= endValue;
+  const [low, high] = ascending
+    ? [startValue, endValue]
+    : [endValue, startValue];
+  const jumps = breakpoints
+    .filter((b) => b > low && b < high)
+    .sort((a, b) => (ascending ? a - b : b - a));
+  // A point just before a breakpoint, in the direction the range runs.
+  const justBefore = (b: number) =>
+    b - (ascending ? 1 : -1) * 1e-9 * Math.max(1, Math.abs(b));
+  const reached = (b: number, key: number) => (ascending ? b <= key : b >= key);
+
   for (let i = 0; i <= totalIterations; i += 1) {
     const key = startValue + step(i);
+    while (jumps.length > 0 && reached(jumps[0]!, key)) {
+      const jump = jumps.shift()!;
+      inputRange.push(jump);
+      outputRange.push(callback(justBefore(jump)));
+      if (jump !== key) {
+        inputRange.push(jump);
+        outputRange.push(callback(jump));
+      }
+    }
     inputRange.push(key);
     outputRange.push(callback(key));
   }

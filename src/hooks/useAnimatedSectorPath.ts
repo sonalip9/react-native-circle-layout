@@ -113,10 +113,13 @@ export const useAnimatedSectorPath = <D extends AnimationDriver>({
       // The end angle sweeps out from this sector's own start angle, which
       // can be below 0 or above 2π, so sample that full turn rather than
       // [0, 2π]: outside its input range the interpolation extrapolates
-      // linearly and distorts the arc.
+      // linearly and distorts the arc. The large-arc flag flips at half a
+      // turn, so that point is a breakpoint: blending across it would give
+      // a fractional flag, which is not a valid arc.
       return driver.interpolate(endAngle, (a) => buildPath(radius, a), {
         startValue: startAngle,
         endValue: startAngle + Math.PI * 2,
+        breakpoints: [startAngle + Math.PI],
       }) as AnimatedNode<D>;
     }
 
