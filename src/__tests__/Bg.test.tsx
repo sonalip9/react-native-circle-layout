@@ -1,5 +1,10 @@
 import { Animated } from 'react-native';
-import { act, fireEvent, render } from '@testing-library/react-native';
+import {
+  act,
+  fireEvent,
+  isHiddenFromAccessibility,
+  render,
+} from '@testing-library/react-native';
 
 import { rnAnimatedDriver } from '../animation/rnAnimatedDriver';
 import { Bg } from '../Bg';
@@ -139,7 +144,11 @@ describe('Bg', () => {
   describe('visibility (via VisibilityContext)', () => {
     it('still mounts (does not unmount) when VisibilityContext is false', async () => {
       const { getAllByTestId } = await renderBg({ visible: false });
-      expect(getAllByTestId(/^circle-layout-bg-svg-/)).toHaveLength(1);
+      expect(
+        getAllByTestId(/^circle-layout-bg-svg-/, {
+          includeHiddenElements: true,
+        })
+      ).toHaveLength(1);
     });
 
     it('does not throw when VisibilityContext value changes after mount', async () => {
@@ -170,7 +179,11 @@ describe('Bg', () => {
           </CircleLayoutContext>
         )
       ).resolves.not.toThrow();
-      expect(getAllByTestId(/^circle-layout-bg-svg-/)).toHaveLength(1);
+      expect(
+        getAllByTestId(/^circle-layout-bg-svg-/, {
+          includeHiddenElements: true,
+        })
+      ).toHaveLength(1);
     });
   });
 
@@ -383,6 +396,49 @@ describe('Bg', () => {
       await fireEvent.press(getByTestId(/^circle-layout-bg-path-/));
 
       expect(onSectorPress).toHaveBeenCalledWith(2);
+    });
+
+    it('ignores presses while hidden', async () => {
+      const onSectorPress = jest.fn();
+      const { getByTestId } = await renderBg({
+        index: 2,
+        onSectorPress,
+        visible: false,
+      });
+
+      await fireEvent.press(
+        getByTestId(/^circle-layout-bg-path-/, { includeHiddenElements: true })
+      );
+
+      expect(onSectorPress).not.toHaveBeenCalled();
+    });
+
+    it('hides the sector from screen readers while hidden', async () => {
+      const { getByTestId } = await renderBg({
+        index: 2,
+        onSectorPress: jest.fn(),
+        visible: false,
+      });
+
+      expect(
+        isHiddenFromAccessibility(
+          getByTestId(/^circle-layout-bg-path-/, {
+            includeHiddenElements: true,
+          })
+        )
+      ).toBe(true);
+    });
+
+    it('lets screen readers reach the sector while visible', async () => {
+      const { getByTestId } = await renderBg({
+        index: 2,
+        onSectorPress: jest.fn(),
+        visible: true,
+      });
+
+      expect(
+        isHiddenFromAccessibility(getByTestId(/^circle-layout-bg-path-/))
+      ).toBe(false);
     });
 
     it('does not set an onPress handler when onSectorPress is not provided', async () => {

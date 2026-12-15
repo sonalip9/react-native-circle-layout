@@ -333,7 +333,9 @@ export type CircleLayoutContextType<
   animationDriver: D;
   /**
    * The absolute angle (in radians) at which each component is placed.
-   * Length equals the number of components.
+   * Length equals the number of components. Angles increase from
+   * `startAngle` and are not wrapped at 2π, so CIRCULAR animations always
+   * move forward; they lie in `[0, 4π)`.
    */
   componentAngles: number[];
   /**

@@ -212,7 +212,11 @@ export const Bg = ({
       // inside it. `box-none` makes the canvas itself untouchable so a
       // touch falls through to whichever sector's `AnimatedPath` really
       // contains it.
-      pointerEvents="box-none"
+      // While hidden the sector is only faded out, so it must not take
+      // touches or be reachable by screen readers either.
+      pointerEvents={isVisible ? 'box-none' : 'none'}
+      accessibilityElementsHidden={!isVisible}
+      importantForAccessibility={isVisible ? 'auto' : 'no-hide-descendants'}
       testID={`circle-layout-bg-svg-${index}`}
     >
       <AnimatedPath
@@ -223,7 +227,9 @@ export const Bg = ({
         strokeOpacity={0.5}
         strokeWidth={strokeWidth}
         opacity={opacityValue as number}
-        onPress={onSectorPress ? () => onSectorPress(index) : undefined}
+        onPress={
+          isVisible && onSectorPress ? () => onSectorPress(index) : undefined
+        }
       />
     </AnimatedSvg>
   );

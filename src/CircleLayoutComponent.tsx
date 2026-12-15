@@ -113,6 +113,11 @@ export const CircleLayoutComponent = ({
           transform: [{ translateX }, { translateY }],
         },
       ]}
+      // Hidden components only fade to opacity 0, so without these they
+      // would still take touches and be read by screen readers.
+      pointerEvents={isVisible ? 'auto' : 'none'}
+      accessibilityElementsHidden={!isVisible}
+      importantForAccessibility={isVisible ? 'auto' : 'no-hide-descendants'}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
         setLayout({ width, height });

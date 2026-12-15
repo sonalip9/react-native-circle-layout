@@ -1,5 +1,6 @@
 import type { AnimationDriver } from '../animation/types';
 import type { CircleLayoutProps } from '../types';
+import { normalizeAngle } from './circle';
 
 /**
  * Validates the props passed to the CircleLayout component and
@@ -103,6 +104,6 @@ export function validateProps<D extends AnimationDriver>(
         ? 2 * Math.PI
         : props.sweepAngle % (2 * Math.PI)
       : 2 * Math.PI,
-    startAngle: (props.startAngle ?? 0) % (2 * Math.PI),
+    startAngle: normalizeAngle(props.startAngle ?? 0),
   };
 }

@@ -147,7 +147,9 @@ describe('CircleLayoutArray', () => {
 
     it('still mounts components when VisibilityContext is false (hidden via animation, not unmount)', async () => {
       const { getAllByText } = await renderArrayWithVisibility(false);
-      expect(getAllByText(/^Item \d$/)).toHaveLength(3);
+      expect(
+        getAllByText(/^Item \d$/, { includeHiddenElements: true })
+      ).toHaveLength(3);
     });
   });
 

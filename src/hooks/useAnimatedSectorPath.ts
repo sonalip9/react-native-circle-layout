@@ -110,8 +110,13 @@ export const useAnimatedSectorPath = <D extends AnimationDriver>({
     }
 
     if (radiusIsNumber && !endAngleIsNumber) {
+      // The end angle sweeps out from this sector's own start angle, which
+      // can be below 0 or above 2π, so sample that full turn rather than
+      // [0, 2π]: outside its input range the interpolation extrapolates
+      // linearly and distorts the arc.
       return driver.interpolate(endAngle, (a) => buildPath(radius, a), {
-        endValue: Math.PI * 2,
+        startValue: startAngle,
+        endValue: startAngle + Math.PI * 2,
       }) as AnimatedNode<D>;
     }
 
@@ -130,6 +135,7 @@ export const useAnimatedSectorPath = <D extends AnimationDriver>({
     driver,
     radius,
     endAngle,
+    startAngle,
     buildPath,
     maxRadius,
   ]);
