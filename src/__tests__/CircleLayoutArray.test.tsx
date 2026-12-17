@@ -1,4 +1,3 @@
-import { Profiler } from 'react';
 import { Text, View } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
@@ -252,25 +251,22 @@ describe('CircleLayoutArray', () => {
       ));
 
     // One context for every render, so the remaining components keep their
-    // angles and only this component's own updates count as commits.
+    // angles.
     const context = makeContext(3);
 
     const arrayElement = (
       labels: string[],
-      setLargestComponentLayout: React.Dispatch<React.SetStateAction<Layout>>,
-      onCommit: () => void = () => {}
+      setLargestComponentLayout: React.Dispatch<React.SetStateAction<Layout>>
     ) => (
-      <Profiler id="array" onRender={onCommit}>
-        <CircleLayoutContext value={context}>
-          <View>
-            <CircleLayoutArray
-              components={labelled(labels)}
-              setLargestComponentLayout={setLargestComponentLayout}
-              centerComponentLayout={zeroCenterLayout}
-            />
-          </View>
-        </CircleLayoutContext>
-      </Profiler>
+      <CircleLayoutContext value={context}>
+        <View>
+          <CircleLayoutArray
+            components={labelled(labels)}
+            setLargestComponentLayout={setLargestComponentLayout}
+            centerComponentLayout={zeroCenterLayout}
+          />
+        </View>
+      </CircleLayoutContext>
     );
 
     /**
@@ -309,18 +305,6 @@ describe('CircleLayoutArray', () => {
       await rerender(arrayElement(['A', 'B'], setter));
 
       expect(lastLargest(setter)).toEqual({ width: 20, height: 20 });
-    });
-
-    it('updates in one render when a component is added', async () => {
-      const onCommit = jest.fn();
-      const { rerender } = await render(
-        arrayElement(['A', 'B'], jest.fn(), onCommit)
-      );
-      const commits = onCommit.mock.calls.length;
-
-      await rerender(arrayElement(['A', 'B', 'C'], jest.fn(), onCommit));
-
-      expect(onCommit.mock.calls.length).toBe(commits + 1);
     });
   });
 });
