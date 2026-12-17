@@ -251,13 +251,17 @@ describe('CircleLayoutArray', () => {
         </Text>
       ));
 
+    // One context for every render, so the remaining components keep their
+    // angles and only this component's own updates count as commits.
+    const context = makeContext(3);
+
     const arrayElement = (
       labels: string[],
       setLargestComponentLayout: React.Dispatch<React.SetStateAction<Layout>>,
       onCommit: () => void = () => {}
     ) => (
       <Profiler id="array" onRender={onCommit}>
-        <CircleLayoutContext value={makeContext(labels.length)}>
+        <CircleLayoutContext value={context}>
           <View>
             <CircleLayoutArray
               components={labelled(labels)}
