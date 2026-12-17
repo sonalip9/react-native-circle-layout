@@ -29,45 +29,26 @@ function CircleLayoutArray({
   setLargestComponentLayout: React.Dispatch<React.SetStateAction<Layout>>;
   centerComponentLayout: Layout;
 }) {
-  /**
-   * Tracks the previous `components.length` so the layout-state resize
-   * effect below can compute a diff without depending on componentLayouts
-   * itself (which onLayout already grows independently).
-   */
-  const previousLengthRef = React.useRef(components.length);
-
-  const [componentLayouts, setComponentLayouts] = React.useState<Layout[]>([]);
+  const [layouts, setLayouts] = React.useState<(Layout | undefined)[]>([]);
+  const count = components.length;
 
   useEffect(() => {
-    const currentLength = previousLengthRef.current;
-    const diff = Math.abs(components.length - currentLength);
-    if (currentLength < components.length) {
-      // New component added — extend layout state.
-      setComponentLayouts((prev) => [
-        ...prev,
-        ...Array<Layout>(diff).fill({ width: 0, height: 0 }),
-      ]);
-    } else if (currentLength > components.length) {
-      // Component removed — trim layout state.
-      setComponentLayouts((prev) => prev.slice(0, components.length));
-    }
-    previousLengthRef.current = components.length;
-  }, [components.length]);
-
-  useEffect(() => {
-    const largest = getLargestLayout(componentLayouts);
+    // Entries past `count` belong to removed components, so they are left out
+    // here instead of being trimmed with another state update.
+    const largest = getLargestLayout(layouts.slice(0, count));
     setLargestComponentLayout((previous) =>
       keepLayoutIfSame(previous, largest)
     );
-  }, [componentLayouts, setLargestComponentLayout]);
+  }, [layouts, count, setLargestComponentLayout]);
 
   /**
    * One stable callback for every component, so a component whose props
    * haven't changed skips re-rendering when another one resizes.
    */
   const handleComponentLayout = useCallback((index: number, layout: Layout) => {
-    setComponentLayouts((previous) => {
+    setLayouts((previous) => {
       if (isSameLayout(previous[index], layout)) return previous;
+      // Sizes can arrive out of order, leaving `undefined` in earlier slots.
       const next = [...previous];
       next[index] = { width: layout.width, height: layout.height };
       return next;

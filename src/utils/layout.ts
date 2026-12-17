@@ -5,15 +5,21 @@ import type { Layout } from '../types';
 /**
  * Finds the largest width and the largest height among the given layouts.
  * The two can come from different layouts.
- * @param layouts The measured layouts.
+ * @param layouts The measured layouts, with `undefined` for a slot that
+ * hasn't been measured yet.
  * @returns The largest width and height, or zero for no layouts.
  */
-export function getLargestLayout(layouts: Layout[]): Layout {
+export function getLargestLayout(
+  layouts: readonly (Layout | undefined)[]
+): Layout {
   return layouts.reduce<Layout>(
-    (largest, layout) => ({
-      width: Math.max(largest.width, layout.width),
-      height: Math.max(largest.height, layout.height),
-    }),
+    (largest, layout) =>
+      layout === undefined
+        ? largest
+        : {
+            width: Math.max(largest.width, layout.width),
+            height: Math.max(largest.height, layout.height),
+          },
     { width: 0, height: 0 }
   );
 }
