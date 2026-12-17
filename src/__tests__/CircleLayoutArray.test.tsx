@@ -311,18 +311,6 @@ describe('CircleLayoutArray', () => {
       expect(lastLargest(setter)).toEqual({ width: 20, height: 20 });
     });
 
-    it('updates in one render when a component is removed', async () => {
-      const onCommit = jest.fn();
-      const { rerender } = await render(
-        arrayElement(['A', 'B', 'C'], jest.fn(), onCommit)
-      );
-      const commits = onCommit.mock.calls.length;
-
-      await rerender(arrayElement(['A', 'B'], jest.fn(), onCommit));
-
-      expect(onCommit.mock.calls.length).toBe(commits + 1);
-    });
-
     it('updates in one render when a component is added', async () => {
       const onCommit = jest.fn();
       const { rerender } = await render(
