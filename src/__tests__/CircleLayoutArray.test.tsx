@@ -1,5 +1,6 @@
+import { Profiler } from 'react';
 import { Text, View } from 'react-native';
-import { render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 import { rnAnimatedDriver } from '../animation/rnAnimatedDriver';
 import CircleLayoutArray from '../CircleLayoutArray';
@@ -229,6 +230,105 @@ describe('CircleLayoutArray', () => {
       expect(
         setLargestComponentLayout.mock.calls.length
       ).toBeGreaterThanOrEqual(callsBefore);
+    });
+  });
+
+  describe('largest component layout', () => {
+    const layoutEvent = (width: number, height: number) => ({
+      nativeEvent: { layout: { x: 0, y: 0, width, height } },
+    });
+
+    const report = (
+      element: Parameters<typeof fireEvent>[0],
+      width: number,
+      height: number
+    ) => act(() => fireEvent(element, 'layout', layoutEvent(width, height)));
+
+    const labelled = (labels: string[]) =>
+      labels.map((label) => (
+        <Text key={label} testID={label}>
+          {label}
+        </Text>
+      ));
+
+    const arrayElement = (
+      labels: string[],
+      setLargestComponentLayout: React.Dispatch<React.SetStateAction<Layout>>,
+      onCommit: () => void = () => {}
+    ) => (
+      <Profiler id="array" onRender={onCommit}>
+        <CircleLayoutContext value={makeContext(labels.length)}>
+          <View>
+            <CircleLayoutArray
+              components={labelled(labels)}
+              setLargestComponentLayout={setLargestComponentLayout}
+              centerComponentLayout={zeroCenterLayout}
+            />
+          </View>
+        </CircleLayoutContext>
+      </Profiler>
+    );
+
+    /**
+     * Applies the last update given to the setter to an empty layout.
+     * @param setter The mocked setter.
+     * @returns The largest layout the component asked for last.
+     */
+    const lastLargest = (setter: jest.Mock): Layout => {
+      const update = setter.mock.lastCall?.[0] as React.SetStateAction<Layout>;
+      return typeof update === 'function'
+        ? update({ width: 0, height: 0 })
+        : update;
+    };
+
+    it('takes sizes reported out of order', async () => {
+      const setter = jest.fn();
+      const { getByTestId } = await render(
+        arrayElement(['A', 'B', 'C'], setter)
+      );
+
+      await report(getByTestId('C'), 50, 10);
+      await report(getByTestId('A'), 10, 40);
+
+      expect(lastLargest(setter)).toEqual({ width: 50, height: 40 });
+    });
+
+    it('drops a removed component from the largest size', async () => {
+      const setter = jest.fn();
+      const { getByTestId, rerender } = await render(
+        arrayElement(['A', 'B', 'C'], setter)
+      );
+      await report(getByTestId('A'), 10, 10);
+      await report(getByTestId('B'), 20, 20);
+      await report(getByTestId('C'), 50, 50);
+
+      await rerender(arrayElement(['A', 'B'], setter));
+
+      expect(lastLargest(setter)).toEqual({ width: 20, height: 20 });
+    });
+
+    it('updates in one render when a component is removed', async () => {
+      const onCommit = jest.fn();
+      const { rerender } = await render(
+        arrayElement(['A', 'B', 'C'], jest.fn(), onCommit)
+      );
+      const commits = onCommit.mock.calls.length;
+
+      await rerender(arrayElement(['A', 'B'], jest.fn(), onCommit));
+
+      expect(onCommit.mock.calls.length).toBe(commits + 1);
+    });
+
+    it('updates in one render when a component is added', async () => {
+      const onCommit = jest.fn();
+      const { rerender } = await render(
+        arrayElement(['A', 'B'], jest.fn(), onCommit)
+      );
+      const commits = onCommit.mock.calls.length;
+
+      await rerender(arrayElement(['A', 'B', 'C'], jest.fn(), onCommit));
+
+      expect(onCommit.mock.calls.length).toBe(commits + 1);
     });
   });
 });

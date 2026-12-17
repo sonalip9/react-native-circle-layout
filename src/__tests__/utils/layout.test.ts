@@ -17,6 +17,12 @@ describe('getLargestLayout', () => {
   it('is zero for no layouts', () => {
     expect(getLargestLayout([])).toEqual({ width: 0, height: 0 });
   });
+
+  it('skips slots that have not been measured yet', () => {
+    expect(
+      getLargestLayout([undefined, { width: 30, height: 5 }, undefined])
+    ).toEqual({ width: 30, height: 5 });
+  });
 });
 
 describe('getContainerLayout', () => {
