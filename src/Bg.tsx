@@ -37,6 +37,7 @@ export const Bg = memo(function BgSector({
     componentAngles,
     totalParts,
     animationDriver: driver,
+    reduceMotion = false,
   } = use(CircleLayoutContext);
 
   /* eslint-disable @eslint-react/static-components -- AnimatedSvg/AnimatedPath are memoized on `driver` (a dynamic, pluggable prop), not module-level constants, so they're necessarily defined inside the component; their identity stays stable across renders as long as `driver` doesn't change. */
@@ -153,7 +154,8 @@ export const Bg = memo(function BgSector({
   // resting value. The path starts from those same values (see
   // initialRadius and initialEndAngle above), so it no longer matters
   // whether this runs before or after the path's listeners are set up.
-  // Later selection changes animate the radius to its new target.
+  // Later selection changes animate the radius to its new target, or jump
+  // straight to it while reduce motion is on.
   useEffect(() => {
     if (!canExpand) return;
     if (previousTargetOuterRadiusRef.current === undefined) {
@@ -165,9 +167,13 @@ export const Bg = memo(function BgSector({
       // `start` doesn't replace a running animation never has two timings
       // driving the same value when the selection changes quickly.
       driver.stopAnimation?.(expandRadiusValue);
-      driver.start(
-        driver.timing(expandRadiusValue, targetOuterRadius, {}, false)
-      );
+      if (reduceMotion) {
+        driver.setValue(expandRadiusValue, targetOuterRadius);
+      } else {
+        driver.start(
+          driver.timing(expandRadiusValue, targetOuterRadius, {}, false)
+        );
+      }
     }
     previousTargetOuterRadiusRef.current = targetOuterRadius;
   }, [
@@ -177,6 +183,7 @@ export const Bg = memo(function BgSector({
     expandRadiusValue,
     radiansValue,
     endAngleInRadians,
+    reduceMotion,
   ]);
 
   // Don't leave the expand animation running on a sector that has gone.

@@ -4,6 +4,7 @@ import type { AnimationDriver } from './animation/types';
 import { rnAnimatedDriver } from './animation/rnAnimatedDriver';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import type { CircleLayoutContextType, CircleLayoutProps } from './types';
+import { useReduceMotion } from './hooks/useReduceMotion';
 import { computeComponentAngles } from './utils/circle';
 
 type CircleLayoutProviderProps = Required<
@@ -18,13 +19,14 @@ type CircleLayoutProviderProps = Required<
     | 'animationDriver'
     | 'weights'
     | 'visible'
+    | 'reduceMotion'
   > & {
     componentLength: number;
   }
 > &
   Pick<
     CircleLayoutProps<AnimationDriver>,
-    'animationProps' | 'animationDriver' | 'weights'
+    'animationProps' | 'animationDriver' | 'weights' | 'reduceMotion'
   >;
 /**
  * A component that places a list of components in a circular layout.
@@ -37,6 +39,7 @@ type CircleLayoutProviderProps = Required<
  * @param props.animationProps The props for the animation.
  * @param props.animationDriver The animation driver used to power animations. Defaults to {@link rnAnimatedDriver}.
  * @param props.weights Optional weights for data-proportional angular placement.
+ * @param props.reduceMotion When to skip animations for reduce motion. Defaults to `'system'`.
  * @see AnimationProps
  * @returns A component that places the passed components in a circular view.
  */
@@ -49,7 +52,10 @@ export const CircleLayoutProvider = ({
   animationProps,
   animationDriver = rnAnimatedDriver,
   weights,
+  reduceMotion: reduceMotionMode,
 }: React.PropsWithChildren<CircleLayoutProviderProps>) => {
+  const reduceMotion = useReduceMotion(reduceMotionMode);
+
   const { totalParts, sectorAngles, componentAngles } = useMemo(
     () =>
       computeComponentAngles({
@@ -69,14 +75,18 @@ export const CircleLayoutProvider = ({
       totalParts,
       radius,
       startAngle,
-      animationProps,
+      // Without animationProps every entry and exit is instant, which is
+      // what reduce motion asks for, whatever the driver.
+      animationProps: reduceMotion ? undefined : animationProps,
       animationDriver,
       sectorAngles,
       componentAngles,
+      reduceMotion,
     }),
     [
       animationDriver,
       animationProps,
+      reduceMotion,
       radius,
       startAngle,
       totalParts,

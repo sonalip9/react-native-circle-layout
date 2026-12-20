@@ -21,6 +21,7 @@ import {
  * @param props.containerStyle The styling of the entire component's container.
  * @param props.centerComponentContainerStyle The styling of the center component's container.
  * @param props.animationProps The props for the animation.
+ * @param props.reduceMotion When to skip animations for people who asked their device to reduce motion.
  * @param props.ref The ref that is used to expose the show and hide function of the
  * component to parent components.
  * @see AnimationProps
@@ -53,6 +54,7 @@ export const CircleLayout = <D extends AnimationDriver>({
     bgConfig,
     weights,
     visible,
+    reduceMotion,
   } = normalizeProps<D>(circleLayoutProps);
 
   return (
@@ -64,6 +66,7 @@ export const CircleLayout = <D extends AnimationDriver>({
       animationProps={animationProps}
       animationDriver={animationDriver}
       weights={weights}
+      reduceMotion={reduceMotion}
     >
       <CircleLayoutContent
         ref={ref}

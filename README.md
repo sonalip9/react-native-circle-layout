@@ -90,6 +90,7 @@ Angles are in radians.
 | `animationProps` | [`AnimationProps`](https://sonalip9.github.io/react-native-circle-layout/api/types/AnimationProps.html) | none | Entry and exit animations. |
 | `bgConfig` | [`BgConfig`](https://sonalip9.github.io/react-native-circle-layout/api/types/BgConfig.html) | none | Background sectors behind the components. With no value, no background is drawn. |
 | `animationDriver` | [`AnimationDriver`](https://sonalip9.github.io/react-native-circle-layout/api/interfaces/AnimationDriver.html) | `rnAnimatedDriver` | The animation engine. The default uses React Native's `Animated`; pass your own to use another library. |
+| `reduceMotion` | `'system' \| 'always' \| 'never'` | `'system'` | When to skip animations for people who turned on reduce motion. `'system'` follows the device setting. |
 
 ### Animations
 
@@ -115,6 +116,8 @@ import {
 ```
 
 `AnimationType` is `OPACITY` (fade), `LINEAR` (from the centre outwards) or `CIRCULAR` (along the circle from the first component). `AnimationCombinationType` is `PARALLEL` or `SEQUENCE`; a sequence follows the key order of `animationConfigs`.
+
+When the device's reduce-motion setting is on, the layout skips these animations: components appear and disappear at once, and a selected background sector jumps to its `expandedOuterRadius`. Set `reduceMotion="never"` to keep animating anyway, or `"always"` to never animate.
 
 ### Background
 

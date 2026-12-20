@@ -202,6 +202,16 @@ export type ResolvedBgConfig = {
     : BgConfig[K];
 };
 
+/**
+ * When the layout skips its animations for people who asked their device to
+ * reduce motion.
+ * - `'system'` follows the device's reduce-motion setting, and keeps
+ *   following it if it changes while the layout is shown.
+ * - `'always'` skips animations whatever the device says.
+ * - `'never'` always plays animations.
+ */
+export type ReduceMotion = 'system' | 'always' | 'never';
+
 export type CircleLayoutProps<
   D extends AnimationDriver = typeof rnAnimatedDriver,
 > = {
@@ -286,6 +296,15 @@ export type CircleLayoutProps<
    * @default undefined
    */
   visible?: boolean;
+  /**
+   * Whether to skip animations for people who asked their device to reduce
+   * motion. While animations are skipped, components appear and disappear
+   * at once and a selected background sector jumps straight to its
+   * `expandedOuterRadius`.
+   * @default 'system'
+   * @see ReduceMotion
+   */
+  reduceMotion?: ReduceMotion;
 };
 
 export type CircleLayoutRef = {
@@ -361,6 +380,12 @@ export type CircleLayoutContextType<
    * The animation driver used to power entry/exit and background animations.
    */
   animationDriver: D;
+  /**
+   * Whether animations are skipped right now because of `reduceMotion`.
+   * While it is `true`, `animationProps` is left out as well.
+   * @default false
+   */
+  reduceMotion?: boolean;
   /**
    * The absolute angle (in radians) at which each component is placed.
    * Length equals the number of components. Angles increase from
