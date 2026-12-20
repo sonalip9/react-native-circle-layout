@@ -58,6 +58,8 @@ export const rnAnimatedDriver: AnimationDriver<
 
   start: (animation, onComplete) => animation.start(onComplete),
 
+  stopAnimation: (value) => value.stopAnimation(),
+
   multiply: (a, b) =>
     Animated.multiply(
       a as Animated.Value | Animated.AnimatedInterpolation<number> | number,
