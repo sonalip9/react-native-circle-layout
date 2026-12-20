@@ -70,8 +70,17 @@ export interface AnimationDriver<
   delay(durationMs: number): TComposite;
   /**
    * Starts a runnable animation, invoking `onComplete` once it finishes.
+   * Starting an animation on a value that is already animating should
+   * replace the running one, as React Native's `Animated` does.
    */
   start(animation: TComposite, onComplete?: () => void): void;
+  /**
+   * Stops any animation currently moving `value`, leaving it at its current
+   * number. Optional: without it, the library relies on {@link start}
+   * replacing a running animation on the same value, and an animation still
+   * running when a component unmounts plays out on its own.
+   */
+  stopAnimation?(value: TValue): void;
   /**
    * Multiplies two animated nodes and/or numbers, producing a derived node.
    */

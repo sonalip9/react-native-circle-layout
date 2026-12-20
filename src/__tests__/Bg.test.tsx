@@ -441,6 +441,118 @@ describe('Bg', () => {
       timingSpy.mockRestore();
     });
 
+    describe('stopping the expand animation', () => {
+      const expandableBg = (
+        ctx: CircleLayoutContextType,
+        selectedIndex: number | undefined
+      ) => (
+        <CircleLayoutContext value={ctx}>
+          <VisibilityContext value={true}>
+            <Bg
+              svg={svgComponents}
+              index={0}
+              radius={100}
+              largestComponentLayout={zeroLayout}
+              centerComponentLayout={zeroLayout}
+              outerRadius={100}
+              expandedOuterRadius={150}
+              selectedIndex={selectedIndex}
+            />
+          </VisibilityContext>
+        </CircleLayoutContext>
+      );
+
+      const spyDriver = () => {
+        const timing = jest.fn(rnAnimatedDriver.timing);
+        const stopAnimation = jest.fn((value: Animated.Value) =>
+          rnAnimatedDriver.stopAnimation?.(value)
+        );
+        const driver = { ...rnAnimatedDriver, timing, stopAnimation };
+        return {
+          ctx: { ...baseContext, animationDriver: driver },
+          timing,
+          stopAnimation,
+        };
+      };
+
+      beforeEach(() => jest.useFakeTimers());
+      afterEach(() => jest.useRealTimers());
+
+      it('stops the running animation before each retarget when the selection changes quickly', async () => {
+        const { ctx, timing, stopAnimation } = spyDriver();
+        const { rerender, getByTestId } = await render(
+          expandableBg(ctx, undefined)
+        );
+
+        await act(async () => {
+          await rerender(expandableBg(ctx, 0));
+        });
+        await act(() => {
+          jest.advanceTimersByTime(100);
+        });
+        await act(async () => {
+          await rerender(expandableBg(ctx, undefined));
+        });
+
+        expect(timing).toHaveBeenCalledTimes(2);
+        const expandValue = timing.mock.calls[0]![0];
+        expect(timing.mock.calls[1]![0]).toBe(expandValue);
+        expect(stopAnimation).toHaveBeenCalledWith(expandValue);
+        // A stop comes right before each of the two timings.
+        const stops = stopAnimation.mock.invocationCallOrder;
+        const timings = timing.mock.invocationCallOrder;
+        expect(stops.some((order) => order < timings[0]!)).toBe(true);
+        expect(
+          stops.some((order) => order > timings[0]! && order < timings[1]!)
+        ).toBe(true);
+
+        await act(() => {
+          jest.runAllTimers();
+        });
+        const path = getByTestId(/^circle-layout-bg-path-/).props.d as string;
+        expect(Number(path.split(' ')[7])).toBeCloseTo(100);
+      });
+
+      it('stops the expand animation when the sector unmounts mid-animation', async () => {
+        const { ctx, timing, stopAnimation } = spyDriver();
+        const { rerender, unmount } = await render(
+          expandableBg(ctx, undefined)
+        );
+        await act(async () => {
+          await rerender(expandableBg(ctx, 0));
+        });
+        const expandValue = timing.mock.calls[0]![0];
+        stopAnimation.mockClear();
+
+        await act(async () => {
+          await unmount();
+        });
+
+        expect(stopAnimation).toHaveBeenCalledWith(expandValue);
+        jest.runAllTimers();
+      });
+
+      it('still retargets with a driver that has no stopAnimation', async () => {
+        const ctx = {
+          ...baseContext,
+          animationDriver: { ...rnAnimatedDriver, stopAnimation: undefined },
+        };
+        const { rerender, getByTestId } = await render(
+          expandableBg(ctx, undefined)
+        );
+
+        await act(async () => {
+          await rerender(expandableBg(ctx, 0));
+        });
+        await act(() => {
+          jest.runAllTimers();
+        });
+
+        const path = getByTestId(/^circle-layout-bg-path-/).props.d as string;
+        expect(Number(path.split(' ')[7])).toBeCloseTo(150);
+      });
+    });
+
     it('keeps the selected sector at outerRadius when expandedOuterRadius is not set', async () => {
       const { getByTestId } = await renderBg({
         index: 0,

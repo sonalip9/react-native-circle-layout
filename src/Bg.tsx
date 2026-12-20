@@ -161,6 +161,10 @@ export const Bg = memo(function BgSector({
         driver.setValue(radiansValue, endAngleInRadians);
       }
     } else if (previousTargetOuterRadiusRef.current !== targetOuterRadius) {
+      // Stop whatever is still moving the radius first, so a driver whose
+      // `start` doesn't replace a running animation never has two timings
+      // driving the same value when the selection changes quickly.
+      driver.stopAnimation?.(expandRadiusValue);
       driver.start(
         driver.timing(expandRadiusValue, targetOuterRadius, {}, false)
       );
@@ -174,6 +178,12 @@ export const Bg = memo(function BgSector({
     radiansValue,
     endAngleInRadians,
   ]);
+
+  // Don't leave the expand animation running on a sector that has gone.
+  useEffect(
+    () => () => driver.stopAnimation?.(expandRadiusValue),
+    [driver, expandRadiusValue]
+  );
 
   return (
     <AnimatedSvg

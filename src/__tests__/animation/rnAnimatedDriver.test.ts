@@ -62,6 +62,38 @@ describe('rnAnimatedDriver', () => {
     });
   });
 
+  describe('stopAnimation', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('stops a running timing where it is, without reaching toValue', () => {
+      const value = rnAnimatedDriver.createValue(0);
+      const onComplete = jest.fn();
+      rnAnimatedDriver.start(
+        rnAnimatedDriver.timing(value, 100, { duration: 300 }, false),
+        onComplete
+      );
+      jest.advanceTimersByTime(100);
+
+      rnAnimatedDriver.stopAnimation?.(value);
+      const stoppedAt = rnAnimatedDriver.getRestingValue?.(value);
+      jest.runAllTimers();
+
+      expect(stoppedAt).toBeGreaterThan(0);
+      expect(stoppedAt).toBeLessThan(100);
+      expect(rnAnimatedDriver.getRestingValue?.(value)).toBe(stoppedAt);
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing to a value that is not animating', () => {
+      const value = rnAnimatedDriver.createValue(7);
+
+      rnAnimatedDriver.stopAnimation?.(value);
+
+      expect(rnAnimatedDriver.getRestingValue?.(value)).toBe(7);
+    });
+  });
+
   describe('timing / sequence / parallel / delay / start', () => {
     beforeEach(() => jest.useFakeTimers());
     afterEach(() => jest.useRealTimers());
