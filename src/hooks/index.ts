@@ -7,4 +7,5 @@ export type {
 } from './useCirclePositions';
 export { useCombinedAnimation } from './useCombinedAnimation';
 export { useImperativeVisibility } from './useImperativeVisibility';
+export { useReduceMotion } from './useReduceMotion';
 export { useVisibilityAnimation } from './useVisibilityAnimation';

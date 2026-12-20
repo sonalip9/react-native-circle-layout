@@ -15,6 +15,7 @@ export type {
   BgConfig,
   CircleLayoutProps,
   CircleLayoutRef,
+  ReduceMotion,
   ResolvedBgConfig,
 } from './types';
 export { pointOnCircle, pointOnCircleX, pointOnCircleY } from './utils';

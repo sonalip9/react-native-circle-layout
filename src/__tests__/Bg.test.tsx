@@ -553,6 +553,37 @@ describe('Bg', () => {
       });
     });
 
+    it('jumps straight to expandedOuterRadius, with no timing, while reduce motion is on', async () => {
+      const timingSpy = jest.spyOn(Animated, 'timing');
+      const ctx = { ...baseContext, reduceMotion: true };
+      const sector = (selectedIndex: number | undefined) => (
+        <CircleLayoutContext value={ctx}>
+          <VisibilityContext value={true}>
+            <Bg
+              svg={svgComponents}
+              index={0}
+              radius={100}
+              largestComponentLayout={zeroLayout}
+              centerComponentLayout={zeroLayout}
+              outerRadius={100}
+              expandedOuterRadius={150}
+              selectedIndex={selectedIndex}
+            />
+          </VisibilityContext>
+        </CircleLayoutContext>
+      );
+      const { rerender, getByTestId } = await render(sector(undefined));
+
+      await act(async () => {
+        await rerender(sector(0));
+      });
+
+      expect(timingSpy).not.toHaveBeenCalled();
+      const path = getByTestId(/^circle-layout-bg-path-/).props.d as string;
+      expect(Number(path.split(' ')[7])).toBeCloseTo(150);
+      timingSpy.mockRestore();
+    });
+
     it('keeps the selected sector at outerRadius when expandedOuterRadius is not set', async () => {
       const { getByTestId } = await renderBg({
         index: 0,
