@@ -39,6 +39,12 @@ const renderLayout = async (onCommit: () => void) =>
 const callsFor = (index: number) =>
   hookCalls.mock.calls.filter(([props]) => props.index === index).length;
 
+// Only the background sectors pass `useNativeDriver: false`.
+const sectorCallsFor = (index: number) =>
+  hookCalls.mock.calls.filter(
+    ([props]) => props.index === index && props.useNativeDriver === false
+  ).length;
+
 describe('re-renders on layout', () => {
   beforeEach(() => hookCalls.mockClear());
 
@@ -84,5 +90,40 @@ describe('re-renders on layout', () => {
     );
 
     expect(callsFor(2)).toBe(before);
+  });
+});
+
+describe('re-renders of background sectors', () => {
+  beforeEach(() => hookCalls.mockClear());
+
+  const sectorLayout = (color: string[], containerStyle: object = {}) => (
+    <CircleLayout
+      components={components}
+      radius={100}
+      bgConfig={{ color }}
+      containerStyle={containerStyle}
+    />
+  );
+
+  it('does not re-render sectors when the parent re-renders with the same config', async () => {
+    const color = ['red', 'green', 'blue'];
+    const { rerender } = await render(sectorLayout(color));
+    const before = [0, 1, 2].map(sectorCallsFor);
+
+    await rerender(sectorLayout([...color], { padding: 1 }));
+
+    expect([0, 1, 2].map(sectorCallsFor)).toEqual(before);
+  });
+
+  it('re-renders only the sector whose config changed', async () => {
+    const { rerender } = await render(sectorLayout(['red', 'green', 'blue']));
+    const before = [0, 1, 2].map(sectorCallsFor);
+
+    await rerender(sectorLayout(['red', 'black', 'blue']));
+
+    const after = [0, 1, 2].map(sectorCallsFor);
+    expect(after[0]).toBe(before[0]);
+    expect(after[1]).toBeGreaterThan(before[1]!);
+    expect(after[2]).toBe(before[2]);
   });
 });

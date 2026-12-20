@@ -1,13 +1,17 @@
 import type { ResolvedBgConfig, Layout } from './types';
 import type { SvgComponents } from './svg';
-import { use, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, use, useEffect, useMemo, useRef, useState } from 'react';
 import { asAnimatedProp } from './animation/animatedProp';
 import { useAnimatedSectorPath, useVisibilityAnimation } from './hooks';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import { resolveBgGeometry } from './utils/circle';
 import { hiddenElementProps } from './utils/layout';
 
-export const Bg = ({
+// One background sector. Memoized so a sector re-renders only when its own
+// resolved config, the layout sizes or the selection change, not on every
+// re-render of the parent. The resolved config holds only scalars and the
+// caller's `onSectorPress`, so a shallow comparison is enough.
+export const Bg = memo(function BgSector({
   index,
   radius,
   largestComponentLayout,
@@ -27,7 +31,7 @@ export const Bg = ({
   radius: number;
   largestComponentLayout: Layout;
   centerComponentLayout: Layout;
-} & ResolvedBgConfig) => {
+} & ResolvedBgConfig) {
   const {
     sectorAngles,
     componentAngles,
@@ -35,7 +39,7 @@ export const Bg = ({
     animationDriver: driver,
   } = use(CircleLayoutContext);
 
-  /* eslint-disable react-hooks/static-components, @eslint-react/static-components -- AnimatedSvg/AnimatedPath are memoized on `driver` (a dynamic, pluggable prop), not module-level constants, so they're necessarily defined inside the component; their identity stays stable across renders as long as `driver` doesn't change. */
+  /* eslint-disable @eslint-react/static-components -- AnimatedSvg/AnimatedPath are memoized on `driver` (a dynamic, pluggable prop), not module-level constants, so they're necessarily defined inside the component; their identity stays stable across renders as long as `driver` doesn't change. */
   const AnimatedSvg = useMemo(
     () => driver.createAnimatedComponent(Svg),
     [driver, Svg]
@@ -210,5 +214,5 @@ export const Bg = ({
       />
     </AnimatedSvg>
   );
-  /* eslint-enable react-hooks/static-components, @eslint-react/static-components -- end of the driver-dependent animated component region (see disable comment above AnimatedSvg/AnimatedPath). */
-};
+  /* eslint-enable @eslint-react/static-components -- end of the driver-dependent animated component region (see disable comment above AnimatedSvg/AnimatedPath). */
+});
