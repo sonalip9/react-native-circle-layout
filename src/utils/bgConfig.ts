@@ -38,5 +38,8 @@ export function resolveBgConfig(
     selectedIndex: bgConfig.selectedIndex,
     expandedOuterRadius: bgConfig.expandedOuterRadius,
     onSectorPress: bgConfig.onSectorPress,
+    onSectorLongPress: bgConfig.onSectorLongPress,
+    accessibilityLabel: resolveValue(bgConfig.accessibilityLabel, index),
+    disabled: resolveValue(bgConfig.disabled, index),
   };
 }

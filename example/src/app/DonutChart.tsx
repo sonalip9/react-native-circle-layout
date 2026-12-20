@@ -33,6 +33,7 @@ const TOTAL = DATA.reduce((sum, d) => sum + d.value, 0);
 
 const DonutChart = () => {
   const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null);
+  const [longPressed, setLongPressed] = React.useState<string | null>(null);
 
   const selected = selectedIndex !== null ? DATA[selectedIndex] : null;
 
@@ -81,6 +82,13 @@ const DonutChart = () => {
               expandedOuterRadius: EXPANDED_OUTER,
               onSectorPress: (index: number) =>
                 setSelectedIndex((prev) => (prev === index ? null : index)),
+              // Screen reader test for issue #97: every sector has a label,
+              // a long press shows below the chart, and "Other" is disabled.
+              onSectorLongPress: (index: number) =>
+                setLongPressed(DATA[index]!.label),
+              accessibilityLabel: (i) =>
+                `${DATA[i]!.label}, ${DATA[i]!.value} percent`,
+              disabled: (i) => DATA[i]!.label === 'Other',
             }}
             centerComponent={
               <View
@@ -119,6 +127,12 @@ const DonutChart = () => {
             visible={true}
           />
         </RNView>
+
+        <Text style={styles.legendText}>
+          {longPressed
+            ? `Long-pressed: ${longPressed}`
+            : 'Long-press a sector to test onSectorLongPress'}
+        </Text>
 
         <RNView style={styles.legend}>
           {DATA.map((item, i) => (

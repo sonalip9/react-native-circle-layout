@@ -167,6 +167,25 @@ export type BgConfig = {
    * @default undefined
    */
   onSectorPress?: (index: number) => void;
+  /**
+   * Called with a sector's index when its wedge is long-pressed.
+   * @default undefined
+   */
+  onSectorLongPress?: (index: number) => void;
+  /**
+   * What a screen reader reads for a sector that can be pressed.
+   * A single value applies to all sectors. An array or function
+   * provides per-sector labels (length must match components).
+   * @default undefined
+   */
+  accessibilityLabel?: string | string[] | ((index: number) => string);
+  /**
+   * Whether a sector ignores presses and long presses.
+   * A single value applies to all sectors. An array or function
+   * provides per-sector values (length must match components).
+   * @default false
+   */
+  disabled?: boolean | boolean[] | ((index: number) => boolean);
 };
 
 /**
@@ -179,6 +198,8 @@ export const PER_SECTOR_BG_KEYS = [
   'strokeWidth',
   'innerRadius',
   'outerRadius',
+  'accessibilityLabel',
+  'disabled',
 ] as const satisfies readonly (keyof BgConfig)[];
 
 type PerSectorBgKey = (typeof PER_SECTOR_BG_KEYS)[number];

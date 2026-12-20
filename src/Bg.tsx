@@ -24,6 +24,9 @@ export const Bg = memo(function BgSector({
   selectedIndex,
   expandedOuterRadius,
   onSectorPress,
+  onSectorLongPress,
+  accessibilityLabel,
+  disabled = false,
   svg: { Svg, Path },
 }: {
   svg: SvgComponents;
@@ -192,6 +195,22 @@ export const Bg = memo(function BgSector({
     [driver, expandRadiusValue]
   );
 
+  const canPress = isVisible && !disabled;
+  const isPressable =
+    onSectorPress !== undefined || onSectorLongPress !== undefined;
+  // react-native-svg's Path types take `accessible` and
+  // `accessibilityLabel` but not `accessibilityRole` or
+  // `accessibilityState`; they are passed through untyped here to find out
+  // which ones each platform's screen reader actually honours (issue #97).
+  const accessibilityProps = isPressable
+    ? ({
+        accessible: true,
+        accessibilityLabel,
+        accessibilityRole: 'button',
+        accessibilityState: { disabled },
+      } as Record<string, unknown>)
+    : {};
+
   return (
     <AnimatedSvg
       style={{
@@ -226,8 +245,14 @@ export const Bg = memo(function BgSector({
         strokeWidth={strokeWidth}
         opacity={asAnimatedProp<number>(opacityValue)}
         onPress={
-          isVisible && onSectorPress ? () => onSectorPress(index) : undefined
+          canPress && onSectorPress ? () => onSectorPress(index) : undefined
         }
+        onLongPress={
+          canPress && onSectorLongPress
+            ? () => onSectorLongPress(index)
+            : undefined
+        }
+        {...accessibilityProps}
       />
     </AnimatedSvg>
   );
