@@ -37,7 +37,7 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
-    "eas-cli": "^28.3.0",
+    "eas-cli": "^28.5.0",
     "react-native-monorepo-config": "^0.4.0"
   }
 }
