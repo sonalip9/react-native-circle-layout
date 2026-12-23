@@ -88,6 +88,7 @@ const DonutChart = () => {
               color: (i) => colors[DATA[i]!.color],
               strokeWidth: 0,
               gapAngle: 0.04,
+              cornerRadius: 6,
               selectedIndex: selectedIndex ?? undefined,
               expandedOuterRadius: EXPANDED_OUTER,
               onSectorPress: (index: number) =>

@@ -2,7 +2,11 @@ import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 
 import type { AnimatedNode, AnimationDriver } from '../animation/types';
 import { getDonutSectorPath, getSectorPath } from '../utils';
-import { type SectorTrim, trimSector } from '../utils/sectorShape';
+import {
+  getRoundedSectorPath,
+  type SectorTrim,
+  trimSector,
+} from '../utils/sectorShape';
 
 type UseAnimatedSectorPath<D extends AnimationDriver> = {
   /**
@@ -36,6 +40,11 @@ type UseAnimatedSectorPath<D extends AnimationDriver> = {
    * @default { start: 0, end: 0 }
    */
   trim?: SectorTrim;
+  /**
+   * The radius of the sector's corners.
+   * @default 0
+   */
+  cornerRadius?: number;
   /**
    * The maximum value `radius` will animate through. Required for a correct
    * path whenever `radius` is an animated node: the interpolation samples
@@ -250,6 +259,7 @@ function useListenedSectorPath<D extends AnimationDriver>({
  * @param props.center The center point of the circle on which the sector is drawn.
  * @param props.innerRadius When provided and > 0, the path describes an annular sector (donut slice) instead of a full sector pie slice.
  * @param props.trim The angle left out at each edge.
+ * @param props.cornerRadius The radius of the sector's corners.
  * @param props.maxRadius The maximum value `radius` will animate through. Required for a correct path whenever `radius` is an animated node.
  * @param props.initialStartAngle The start angle the path starts from when it is animated.
  * @param props.initialRadius The radius the path starts from when both values are animated.
@@ -264,6 +274,7 @@ export const useAnimatedSectorPath = <D extends AnimationDriver>({
   center,
   innerRadius,
   trim,
+  cornerRadius = 0,
   maxRadius,
   initialRadius,
   initialStartAngle,
@@ -274,17 +285,24 @@ export const useAnimatedSectorPath = <D extends AnimationDriver>({
   const buildPath = useCallback(
     (r: number, from: number, to: number) => {
       const angles = trimSector(from, to, { start: trimStart, end: trimEnd });
-      return innerRadius && innerRadius > 0
-        ? getDonutSectorPath({
-            radius: r,
-            // A shrinking sector can pass through its new inner radius.
-            innerRadius: Math.max(Math.min(innerRadius, r), MIN_INNER_RADIUS),
-            ...angles,
-            center,
-          })
-        : getSectorPath({ radius: r, ...angles, center });
+      // A shrinking sector can pass through its new inner radius.
+      const inner =
+        innerRadius && innerRadius > 0
+          ? Math.max(Math.min(innerRadius, r), MIN_INNER_RADIUS)
+          : 0;
+      const sector = { radius: r, ...angles, center };
+      if (cornerRadius > 0) {
+        return getRoundedSectorPath({
+          ...sector,
+          innerRadius: inner,
+          cornerRadius,
+        });
+      }
+      return inner > 0
+        ? getDonutSectorPath({ ...sector, innerRadius: inner })
+        : getSectorPath(sector);
     },
-    [innerRadius, center, trimStart, trimEnd]
+    [innerRadius, center, trimStart, trimEnd, cornerRadius]
   );
   const followsStart = driver.isAnimatedValue(startAngle);
   const isListened =

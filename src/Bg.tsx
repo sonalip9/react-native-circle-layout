@@ -31,6 +31,7 @@ export const Bg = memo(function BgSector({
   outerRadius,
   innerRadius = 0,
   gapAngle = 0,
+  cornerRadius = 0,
   selectedIndex,
   expandedOuterRadius,
   onSectorPress,
@@ -194,6 +195,7 @@ export const Bg = memo(function BgSector({
     center,
     innerRadius,
     trim,
+    cornerRadius,
     // The animated radius node (expandRadiusValue, or radiusValue during a
     // LINEAR entry animation) carries real pixel values, not a 0-1 progress,
     // so the interpolation domain must be seeded with the actual resting
