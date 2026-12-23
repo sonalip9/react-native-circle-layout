@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 
 import type { AnimatedNode, AnimationDriver } from '../animation/types';
 import { getDonutSectorPath, getSectorPath } from '../utils';
+import { type SectorTrim, trimSector } from '../utils/sectorShape';
 
 type UseAnimatedSectorPath<D extends AnimationDriver> = {
   /**
@@ -30,6 +31,11 @@ type UseAnimatedSectorPath<D extends AnimationDriver> = {
    * instead of a full sector pie slice.
    */
   innerRadius?: number;
+  /**
+   * The angle left out at each edge, for a gap between sectors.
+   * @default { start: 0, end: 0 }
+   */
+  trim?: SectorTrim;
   /**
    * The maximum value `radius` will animate through. Required for a correct
    * path whenever `radius` is an animated node: the interpolation samples
@@ -81,6 +87,7 @@ type PathBuilder = (
  * @param input.endAngle The end angle, a number or an animated node.
  * @param input.startAngle The angle at which the sector starts.
  * @param input.maxRadius The largest value an animated radius reaches.
+ * @param input.trimmedAngle The angle the path leaves out of the sweep.
  * @returns The path, or undefined when both values are animated.
  */
 function deriveSectorPath<D extends AnimationDriver>({
@@ -90,6 +97,7 @@ function deriveSectorPath<D extends AnimationDriver>({
   endAngle,
   startAngle,
   maxRadius,
+  trimmedAngle,
 }: {
   driver: D;
   buildPath: PathBuilder;
@@ -97,6 +105,7 @@ function deriveSectorPath<D extends AnimationDriver>({
   endAngle: AnimatedNode<D> | number;
   startAngle: number;
   maxRadius: number | undefined;
+  trimmedAngle: number;
 }): AnimatedNode<D> | string | undefined {
   if (typeof radius === 'number' && typeof endAngle === 'number') {
     return buildPath(radius, startAngle, endAngle);
@@ -125,15 +134,22 @@ function deriveSectorPath<D extends AnimationDriver>({
     // can be below 0 or above 2π, so sample that full turn rather than
     // [0, 2π]: outside its input range the interpolation extrapolates
     // linearly and distorts the arc. The large-arc flag flips at half a
-    // turn, so that point is a breakpoint: blending across it would give
-    // a fractional flag, which is not a valid arc.
+    // turn of what is drawn, so that point is a breakpoint: blending across
+    // it would give a fractional flag, which is not a valid arc.
     return driver.interpolate(
       endAngle,
       (a) => buildPath(radius, startAngle, a),
       {
         startValue: startAngle,
         endValue: startAngle + Math.PI * 2,
-        breakpoints: [startAngle + Math.PI],
+        // With a trim, step just past the flip: rounding in the trimmed
+        // angles could otherwise leave both samples on the same side.
+        breakpoints: trimmedAngle
+          ? [
+              startAngle + trimmedAngle,
+              startAngle + Math.PI + trimmedAngle + 1e-9,
+            ]
+          : [startAngle + Math.PI],
       }
     ) as AnimatedNode<D>;
   }
@@ -233,6 +249,7 @@ function useListenedSectorPath<D extends AnimationDriver>({
  * @param props.endAngle The angle at which the sector ends. Can be a static number or an animated node.
  * @param props.center The center point of the circle on which the sector is drawn.
  * @param props.innerRadius When provided and > 0, the path describes an annular sector (donut slice) instead of a full sector pie slice.
+ * @param props.trim The angle left out at each edge.
  * @param props.maxRadius The maximum value `radius` will animate through. Required for a correct path whenever `radius` is an animated node.
  * @param props.initialStartAngle The start angle the path starts from when it is animated.
  * @param props.initialRadius The radius the path starts from when both values are animated.
@@ -246,29 +263,28 @@ export const useAnimatedSectorPath = <D extends AnimationDriver>({
   endAngle,
   center,
   innerRadius,
+  trim,
   maxRadius,
   initialRadius,
   initialStartAngle,
   initialEndAngle,
 }: UseAnimatedSectorPath<D>): AnimatedNode<D> | string => {
+  const trimStart = trim?.start ?? 0;
+  const trimEnd = trim?.end ?? 0;
   const buildPath = useCallback(
-    (r: number, from: number, to: number) =>
-      innerRadius && innerRadius > 0
+    (r: number, from: number, to: number) => {
+      const angles = trimSector(from, to, { start: trimStart, end: trimEnd });
+      return innerRadius && innerRadius > 0
         ? getDonutSectorPath({
             radius: r,
             // A shrinking sector can pass through its new inner radius.
             innerRadius: Math.max(Math.min(innerRadius, r), MIN_INNER_RADIUS),
-            startAngle: from,
-            endAngle: to,
+            ...angles,
             center,
           })
-        : getSectorPath({
-            radius: r,
-            startAngle: from,
-            endAngle: to,
-            center,
-          }),
-    [innerRadius, center]
+        : getSectorPath({ radius: r, ...angles, center });
+    },
+    [innerRadius, center, trimStart, trimEnd]
   );
   const followsStart = driver.isAnimatedValue(startAngle);
   const isListened =
@@ -286,8 +302,19 @@ export const useAnimatedSectorPath = <D extends AnimationDriver>({
             endAngle,
             startAngle: startAngle as number,
             maxRadius,
+            trimmedAngle: trimStart + trimEnd,
           }),
-    [isListened, driver, buildPath, radius, endAngle, startAngle, maxRadius]
+    [
+      isListened,
+      driver,
+      buildPath,
+      radius,
+      endAngle,
+      startAngle,
+      maxRadius,
+      trimStart,
+      trimEnd,
+    ]
   );
 
   const listenedPath = useListenedSectorPath({

@@ -6,6 +6,7 @@ import { CircleLayoutProvider } from './CircleLayoutProvider';
 import type { CircleLayoutProps, CircleLayoutRef } from './types';
 import {
   getExpandedRadiusWarning,
+  getSectorGapWarning,
   normalizeProps,
   validateProps,
 } from './utils';
@@ -46,6 +47,12 @@ export const CircleLayout = <D extends AnimationDriver>({
   useEffect(() => {
     if (warning) console.warn(`react-native-circle-layout: ${warning}`);
   }, [warning]);
+  const gapWarning = __DEV__
+    ? getSectorGapWarning<D>(circleLayoutProps)
+    : undefined;
+  useEffect(() => {
+    if (gapWarning) console.warn(`react-native-circle-layout: ${gapWarning}`);
+  }, [gapWarning]);
   const duplicateKeys = __DEV__
     ? getDuplicateKeys(circleLayoutProps.components).join(', ')
     : '';

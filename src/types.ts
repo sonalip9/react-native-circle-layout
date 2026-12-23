@@ -127,6 +127,14 @@ export type BgConfig = {
    */
   strokeWidth?: number | number[] | ((index: number) => number);
   /**
+   * The angle left empty between neighbouring sectors, in radians. Each gives
+   * up half of it, and the two ends of a partial arc are not trimmed. A sector
+   * no wider than what it gives up is not filled. The outline of each sector
+   * covers `strokeWidth` of the gap in all.
+   * @default 0
+   */
+  gapAngle?: number;
+  /**
    * The radius of the inner circle in the background.
    * A single value applies to all sectors. An array or function provides
    * per-sector radii (length must match components).

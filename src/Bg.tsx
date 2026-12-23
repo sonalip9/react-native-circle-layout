@@ -14,6 +14,7 @@ import { CircleLayoutContext } from './CircleLayoutContext';
 import { resolveBgGeometry } from './utils/circle';
 import { hiddenElementProps } from './utils/layout';
 import { toNode } from './utils/rotation';
+import { getSectorBounds, getSectorTrim } from './utils/sectorShape';
 
 // One background sector. Memoized so a sector re-renders only when its own
 // resolved config, the layout sizes or the selection change, not on every
@@ -29,6 +30,7 @@ export const Bg = memo(function BgSector({
   strokeWidth = 1,
   outerRadius,
   innerRadius = 0,
+  gapAngle = 0,
   selectedIndex,
   expandedOuterRadius,
   onSectorPress,
@@ -132,6 +134,11 @@ export const Bg = memo(function BgSector({
     ]
   );
 
+  const trim = getSectorTrim(
+    gapAngle,
+    getSectorBounds({ index, componentAngles, sectorAngles, totalParts })
+  );
+
   const { isVisible, opacityValue, radiansValue, radiusValue } =
     useVisibilityAnimation(
       {
@@ -186,6 +193,7 @@ export const Bg = memo(function BgSector({
     endAngle: radiansValue,
     center,
     innerRadius,
+    trim,
     // The animated radius node (expandRadiusValue, or radiusValue during a
     // LINEAR entry animation) carries real pixel values, not a 0-1 progress,
     // so the interpolation domain must be seeded with the actual resting
