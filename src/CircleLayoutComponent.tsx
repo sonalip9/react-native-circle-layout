@@ -2,11 +2,13 @@ import { memo, use, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { CircleLayoutContext } from './CircleLayoutContext';
+import { CircleLayoutItemContext } from './CircleLayoutItemContext';
 import { asAnimatedProp } from './animation/animatedProp';
 import { useVisibilityAnimation } from './hooks';
 import { circleComponentStyles } from './styles';
 import type { ComponentProps, Layout } from './types';
 import { pointOnCircle, pointOnCircleAnimated } from './utils';
+import { normalizeAngle } from './utils/circle';
 import { hiddenElementProps, keepLayoutIfSame } from './utils/layout';
 
 /**
@@ -15,6 +17,8 @@ import { hiddenElementProps, keepLayoutIfSame } from './utils/layout';
  * @param props.component The component to be displayed.
  * @param props.index The position of the component in the circle layout.
  * @param props.radians The angle at which this component will be placed on the circle.
+ * @param props.count The number of components in the layout.
+ * @param props.sectorAngle The angle from this component to the next one.
  * @param props.onLayout Called with the component's index and size whenever its
  * layout is measured.
  * @param props.centerComponentLayout The layout of the center component which is used to
@@ -25,6 +29,8 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
   component,
   index,
   radians,
+  count,
+  sectorAngle,
   onLayout,
   centerComponentLayout,
 }: ComponentProps) {
@@ -46,6 +52,13 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
     radiansValue,
     radiusValue,
   } = useVisibilityAnimation({ index, radians });
+
+  // Memoized so that components reading it only re-render when they move, not
+  // whenever this wrapper re-renders.
+  const item = useMemo(
+    () => ({ index, count, angle: normalizeAngle(radians), sectorAngle }),
+    [index, count, radians, sectorAngle]
+  );
 
   // The position of the component.
   // This is animated if either linear or circular animation config is passed.
@@ -108,7 +121,9 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
         onLayout?.(index, measured);
       }}
     >
-      {component}
+      <CircleLayoutItemContext value={item}>
+        {component}
+      </CircleLayoutItemContext>
     </AnimatedView>
   );
   /* eslint-enable @eslint-react/static-components -- end of the driver-dependent animated component region (see disable comment above AnimatedView). */

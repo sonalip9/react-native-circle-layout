@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { type StyleProp, type ViewStyle, Animated, View } from 'react-native';
 import CircleLayoutArray from './CircleLayoutArray';
+import { CircleLayoutItemContext } from './CircleLayoutItemContext';
 import type { BgConfig, CircleLayoutRef, Layout } from './types';
 import React from 'react';
 import { Bg } from './Bg';
@@ -118,17 +119,20 @@ export function CircleLayoutContent({
               setLargestComponentLayout={setLargestComponentLayout}
               centerComponentLayout={centerComponentLayout}
             />
-            <Animated.View
-              style={[centerComponentContainerStyle]}
-              onLayout={(event) => {
-                const measured = event.nativeEvent.layout;
-                setCenterComponentLayout((previous) =>
-                  keepLayoutIfSame(previous, measured)
-                );
-              }}
-            >
-              {centerComponent}
-            </Animated.View>
+            {/* Not one of the items, even when this layout is nested in one. */}
+            <CircleLayoutItemContext value={null}>
+              <Animated.View
+                style={[centerComponentContainerStyle]}
+                onLayout={(event) => {
+                  const measured = event.nativeEvent.layout;
+                  setCenterComponentLayout((previous) =>
+                    keepLayoutIfSame(previous, measured)
+                  );
+                }}
+              >
+                {centerComponent}
+              </Animated.View>
+            </CircleLayoutItemContext>
           </View>
         </TransitionContext>
       </VisibilityContext>

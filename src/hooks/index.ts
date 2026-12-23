@@ -1,5 +1,6 @@
 export { useAnimatedSectorPath } from './useAnimatedSectorPath';
 export { useAnimation } from './useAnimation';
+export { useCircleLayoutItem } from './useCircleLayoutItem';
 export { useCirclePosition, useCirclePositions } from './useCirclePositions';
 export type {
   CirclePosition,

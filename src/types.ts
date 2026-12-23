@@ -349,6 +349,33 @@ export type CircleLayoutRef = {
   hideComponents: () => void;
 };
 
+/**
+ * Where a component sits in its circle layout. This is its resting place: the
+ * values don't change frame by frame during an animation.
+ * @see useCircleLayoutItem
+ */
+export type CircleLayoutItem = {
+  /**
+   * The component's position in `components`.
+   */
+  index: number;
+  /**
+   * The number of components in the layout.
+   */
+  count: number;
+  /**
+   * The angle of the component, in radians, in `[0, 2π)`. Angle 0 is the
+   * leftmost point of the circle and angles increase clockwise.
+   */
+  angle: number;
+  /**
+   * The angle, in radians, from this component to the next one: its share of
+   * the sweep. Negative when `sweepAngle` is negative. On a partial arc, the
+   * last component's share lies beyond the end of the arc.
+   */
+  sectorAngle: number;
+};
+
 export type ComponentProps = {
   /**
    * The component to be displayed.
@@ -362,6 +389,14 @@ export type ComponentProps = {
    * The angle at which this component will be placed on the circle.
    */
   radians: number;
+  /**
+   * The number of components in the layout.
+   */
+  count: number;
+  /**
+   * The angle, in radians, from this component to the next one.
+   */
+  sectorAngle: number;
   /**
    * Called with the component's index and size whenever its layout is
    * measured. One callback serves every component, so it can stay stable

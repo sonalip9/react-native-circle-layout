@@ -49,6 +49,8 @@ const renderComponent = (
           }
           index={overrides.index ?? 0}
           radians={overrides.radians ?? 0}
+          count={baseContext.totalParts}
+          sectorAngle={baseContext.sectorAngles[0]!}
           centerComponentLayout={
             overrides.centerComponentLayout ?? zeroCenterLayout
           }
@@ -115,6 +117,8 @@ describe('CircleLayoutComponent', () => {
               component={<Text>Node</Text>}
               index={0}
               radians={0}
+              count={3}
+              sectorAngle={(2 * Math.PI) / 3}
               centerComponentLayout={zeroCenterLayout}
             />
           </VisibilityContext>
@@ -129,6 +133,8 @@ describe('CircleLayoutComponent', () => {
               component={<Text>Node</Text>}
               index={0}
               radians={0}
+              count={3}
+              sectorAngle={(2 * Math.PI) / 3}
               centerComponentLayout={zeroCenterLayout}
             />
           </VisibilityContext>
