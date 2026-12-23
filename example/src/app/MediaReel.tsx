@@ -236,6 +236,7 @@ const MediaReel = () => {
   const centerX = focusX - RADIUS;
   const rotation = useSharedValue(0);
   const rotationStart = useSharedValue(0);
+  const isDragging = useSharedValue(false);
   const stageHeight = useSharedValue(0);
   const [focusedIndex, setFocusedIndex] = React.useState(0);
 
@@ -253,15 +254,21 @@ const MediaReel = () => {
   const panGesture = Gesture.Pan()
     .minDistance(4)
     .onBegin(() => {
+      isDragging.value = false;
       rotationStart.value = rotation.value;
+    })
+    .onStart(() => {
+      isDragging.value = true;
     })
     .onUpdate((e) => {
       // Drag distance along the reel converts to arc length: θ = s / r.
       rotation.value = rotationStart.value + e.translationY / RADIUS;
     })
     // onFinalize rather than onEnd: the reel must settle on a slot even when
-    // the gesture is cancelled rather than cleanly ended.
+    // the gesture is cancelled rather than cleanly ended. A tap also
+    // finalizes the pan without starting it, and must be left to the tap.
     .onFinalize((e) => {
+      if (!isDragging.value) return;
       const projected = rotation.value + (e.velocityY / RADIUS) * 0.12;
       rotation.value = withSpring(nearestSlot(projected), SNAP_SPRING);
     });

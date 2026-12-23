@@ -152,7 +152,7 @@ const GestureSelector = () => {
         </RNView>
 
         <GestureDetector gesture={panGesture}>
-          <RNView style={styles.wheel}>
+          <RNView style={styles.wheel} collapsable={false}>
             <AnimView style={[styles.wheelInner, wheelStyle]}>
               <CircleLayout
                 components={COLORS.map((color, index) => (
@@ -160,11 +160,13 @@ const GestureSelector = () => {
                     key={color.name}
                     gesture={selectGesture(index)}
                   >
-                    <CircleBadge size={44} color={color.hex} shadow="item">
-                      <AnimView style={iconCounterStyle}>
-                        <AntDesign name={color.icon} size={20} color="#fff" />
-                      </AnimView>
-                    </CircleBadge>
+                    <RNView collapsable={false}>
+                      <CircleBadge size={44} color={color.hex} shadow="item">
+                        <AnimView style={iconCounterStyle}>
+                          <AntDesign name={color.icon} size={20} color="#fff" />
+                        </AnimView>
+                      </CircleBadge>
+                    </RNView>
                   </GestureDetector>
                 ))}
                 radius={RADIUS}
