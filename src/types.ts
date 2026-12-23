@@ -1,8 +1,13 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { AnimationDriver, DriverConfig } from './animation/types';
+import type {
+  AnimatedNode,
+  AnimationDriver,
+  DriverConfig,
+} from './animation/types';
 import type { rnAnimatedDriver } from './animation/rnAnimatedDriver';
+import type { RotationNodes } from './utils/rotation';
 
 export enum AnimationType {
   /**
@@ -251,6 +256,30 @@ export type CircleLayoutProps<
    */
   startAngle?: number;
   /**
+   * Turns the components and background sectors round the centre, in radians,
+   * clockwise. A rotation of `r` puts them where `startAngle + r` would,
+   * without placing them again, so it suits an angle that changes often, such
+   * as a wheel that follows a gesture. Components stay upright unless
+   * `rotateItems` is set. Gestures are left to the app.
+   *
+   * Pass a number, or an animated node of the `animationDriver`. With the
+   * default driver, set an animated value with `setValue` or animate it with
+   * `useNativeDriver: true`: once a component has animated natively, React
+   * Native rejects a JavaScript-driven animation on the same value.
+   *
+   * While this is set, the container is sized for the whole circle, whatever
+   * the `sweepAngle`.
+   * @default undefined
+   * @see CircleLayoutProps.rotateItems
+   */
+  rotation?: AnimatedNode<D> | number | undefined;
+  /**
+   * Whether components turn with `rotation`, like the spokes of a wheel,
+   * instead of staying upright.
+   * @default false
+   */
+  rotateItems?: boolean;
+  /**
    * The styling of the entire component's container.
    * @default undefined
    */
@@ -452,6 +481,10 @@ export type CircleLayoutContextType<
    * @default false
    */
   reduceMotion?: boolean;
+  /**
+   * How the layout is turned, or `undefined` without a `rotation`.
+   */
+  rotation?: (RotationNodes<D> & { rotateItems: boolean }) | undefined;
   /**
    * The absolute angle (in radians) at which each component is placed.
    * Length equals the number of components. Angles increase from

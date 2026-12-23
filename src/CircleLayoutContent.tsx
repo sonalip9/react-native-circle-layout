@@ -94,18 +94,24 @@ export function CircleLayoutContent({
 
   // While a layout animation shrinks the circle, the container keeps the
   // larger size.
-  const { animationDriver: driver, animationProps } = use(CircleLayoutContext);
+  const {
+    animationDriver: driver,
+    animationProps,
+    rotation,
+  } = use(CircleLayoutContext);
   const config = animationProps?.layoutAnimationConfig;
   const heldRadius = useHeldMax({ value: radius, driver, config });
   const heldSweepAngle = useHeldMax({ value: sweepAngle, driver, config });
+  // A layout that can turn may put a component anywhere on the circle.
+  const reservedSweepAngle = rotation ? 2 * Math.PI : heldSweepAngle;
   const containerLayout = useMemo(
     () =>
       getContainerLayout({
         radius: heldRadius,
-        sweepAngle: heldSweepAngle,
+        sweepAngle: reservedSweepAngle,
         largestComponentLayout,
       }),
-    [largestComponentLayout, heldRadius, heldSweepAngle]
+    [largestComponentLayout, heldRadius, reservedSweepAngle]
   );
 
   return (

@@ -9,6 +9,7 @@ import { AnimationType } from './types';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import { resolveBgGeometry } from './utils/circle';
 import { hiddenElementProps } from './utils/layout';
+import { toNode } from './utils/rotation';
 
 // One background sector. Memoized so a sector re-renders only when its own
 // resolved config, the layout sizes or the selection change, not on every
@@ -42,6 +43,7 @@ export const Bg = memo(function BgSector({
     animationDriver: driver,
     animationProps,
     reduceMotion = false,
+    rotation,
   } = use(CircleLayoutContext);
   const layoutAnimationConfig = animationProps?.layoutAnimationConfig;
 
@@ -244,16 +246,29 @@ export const Bg = memo(function BgSector({
     [driver, expandRadiusValue]
   );
 
+  const canvasX = (-size + centerComponentLayout.width) / 2;
+  const canvasY = (-size + centerComponentLayout.height) / 2;
+  // The canvas is centred on the circle, so turning it turns the sector
+  // without redrawing its path.
+  const canvasTransform = useMemo(
+    () =>
+      rotation
+        ? [
+            { translateX: asAnimatedProp<number>(toNode(driver, canvasX)) },
+            { translateY: asAnimatedProp<number>(toNode(driver, canvasY)) },
+            { rotate: asAnimatedProp<string>(rotation.turn) },
+          ]
+        : [{ translateX: canvasX }, { translateY: canvasY }],
+    [driver, rotation, canvasX, canvasY]
+  );
+
   return (
     <AnimatedSvg
       style={{
         position: 'absolute',
         top: 0,
         left: 0,
-        transform: [
-          { translateX: (-size + centerComponentLayout.width) / 2 },
-          { translateY: (-size + centerComponentLayout.height) / 2 },
-        ],
+        transform: canvasTransform,
       }}
       width={size}
       height={size}

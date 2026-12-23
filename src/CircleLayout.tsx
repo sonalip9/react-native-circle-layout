@@ -18,6 +18,8 @@ import {
  * @param props.centerComponent The component to be placed at the center of the circle layout.
  * @param props.sweepAngle The distance in radians to be covered from the starting point. The value needs to be in radians.
  * @param props.startAngle The angle at which the first component will be placed. The value needs to be in radians.
+ * @param props.rotation How far to turn the layout, a number or an animated node.
+ * @param props.rotateItems Whether components turn with the layout.
  * @param props.containerStyle The styling of the entire component's container.
  * @param props.centerComponentContainerStyle The styling of the center component's container.
  * @param props.animationProps The props for the animation.
@@ -59,6 +61,8 @@ export const CircleLayout = <D extends AnimationDriver>({
     reduceMotion,
     onShowEnd,
     onHideEnd,
+    rotation,
+    rotateItems,
   } = normalizeProps<D>(circleLayoutProps);
 
   return (
@@ -71,6 +75,8 @@ export const CircleLayout = <D extends AnimationDriver>({
       animationDriver={animationDriver}
       weights={weights}
       reduceMotion={reduceMotion}
+      rotation={rotation}
+      rotateItems={rotateItems}
     >
       <CircleLayoutContent
         ref={ref}
