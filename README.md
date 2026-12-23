@@ -74,7 +74,7 @@ The full API reference, with every type, default and example, is generated from 
 
 ## Props
 
-Angles are in radians.
+Angles are in radians. Angle 0 is the leftmost point of the circle (9 o'clock) and angles increase clockwise.
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -143,6 +143,7 @@ ref.current?.hideComponents();
 The library also exports the geometry it uses, for your own layouts:
 
 - `pointOnCircle`, `pointOnCircleX`, `pointOnCircleY` work out a point on a circle from a radius and an angle.
+- All of these return `x` and `y` as offsets from the centre in screen coordinates, with angle 0 on the left and angles increasing clockwise, as `CircleLayout` does.
 - `useCirclePosition` and `useCirclePositions` give the x, y and angle of one point or of `count` evenly spread points, the same spacing `CircleLayout` uses.
 - `rnAnimatedDriver` is the default animation driver, to wrap or extend.
 

@@ -17,7 +17,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm prepare
 
 ## Architecture
 
-Components are positioned using polar-to-Cartesian conversion (x = r·cosθ, y = r·sinθ). Each child is wrapped in `CircleLayoutComponent` which handles absolute positioning and animation. Shared layout/animation props flow via React Context rather than prop-drilling.
+Components are positioned using polar-to-Cartesian conversion (x = -r·cosθ, y = -r·sinθ in screen coordinates, so angle 0 is leftward and angles increase clockwise). Each child is wrapped in `CircleLayoutComponent` which handles absolute positioning and animation. Shared layout/animation props flow via React Context rather than prop-drilling.
 
 ```
 CircleLayout (validates props, ref prop)

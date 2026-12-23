@@ -26,30 +26,34 @@ export type PointOnCircle = {
 };
 
 /**
- * Computes the x co-ordinate of a point on a circle. x = r cos θ
+ * Computes the x co-ordinate of a point on a circle, in screen co-ordinates.
+ * Angle 0 is the leftmost point, so x = -r cos θ.
  * @param props The property of the circle
  * @param props.radius The radius of the circle.
  * @param props.radians The angle of the point on the circle.
  * @returns The x co-ordinate of the point on the circle.
  */
 export function pointOnCircleX({ radius, radians }: PointOnCircle): number {
-  return radius * Math.cos(radians);
+  return -radius * Math.cos(radians);
 }
 
 /**
- * Computes the y co-ordinate of a point on a circle. y = r sin θ
+ * Computes the y co-ordinate of a point on a circle, in screen co-ordinates
+ * (y grows downwards). Angles increase clockwise from the leftmost point, so
+ * y = -r sin θ and π/2 is the top.
  * @param props The property of the circle
  * @param props.radius The radius of the circle.
  * @param props.radians The angle of the point on the circle.
  * @returns The y co-ordinate of the point on the circle.
  */
 export function pointOnCircleY({ radius, radians }: PointOnCircle): number {
-  return radius * Math.sin(radians);
+  return -radius * Math.sin(radians);
 }
 
 /**
  * Converts the polar co-ordinates of a point on a circle to its Cartesian co-ordinate.
- * x = r cos θ, y = r sin θ
+ * Angle 0 is the leftmost point and angles increase clockwise on screen:
+ * x = -r cos θ, y = -r sin θ
  * @param props The property of the circle
  * @param props.radius The radius of the circle.
  * @param props.radians The angle of the point on the circle.
@@ -83,7 +87,7 @@ export type PointOnCircleAnimated<D extends AnimationDriver> = {
 /**
  * Converts the polar co-ordinates of a point on a circle to its Cartesian co-ordinate,
  * supporting animated nodes (produced by the given driver) for radius and/or radians.
- * x = r cos θ, y = r sin θ
+ * x = -r cos θ, y = -r sin θ
  * @param props The property of the circle
  * @param props.driver The driver used to power the animated interpolations.
  * @param props.radius The radius of the circle. Can be a number or an animated node.
@@ -478,8 +482,8 @@ export function getSectorPath({
     cx,
     cy,
     'L',
-    -startPoint.x + cx,
-    -startPoint.y + cy,
+    startPoint.x + cx,
+    startPoint.y + cy,
     'A',
     ...arc,
     'Z',
@@ -538,13 +542,13 @@ export function getDonutSectorPath({
 
   return [
     'M',
-    -outerStart.x + cx,
-    -outerStart.y + cy,
+    outerStart.x + cx,
+    outerStart.y + cy,
     'A',
     ...outerArc,
     'L',
-    -innerEnd.x + cx,
-    -innerEnd.y + cy,
+    innerEnd.x + cx,
+    innerEnd.y + cy,
     'A',
     ...innerArc,
     'Z',
@@ -593,8 +597,8 @@ function getArc({
       0,
       Math.abs(endAngle - startAngle) >= Math.PI ? 1 : 0,
       isClockwise ? 1 : 0,
-      -endPoint.x + cx,
-      -endPoint.y + cy,
+      endPoint.x + cx,
+      endPoint.y + cy,
     ],
   };
 }

@@ -346,8 +346,8 @@ const MediaReel = () => {
                 <CircleLayout
                   visible
                   radius={RADIUS}
-                  // CircleLayout mirrors its placement through the center, so
-                  // a startAngle of π puts item 0 at the arc's rightmost point.
+                  // Angle 0 is the leftmost point, so a startAngle of π puts item 0
+                  // at the arc's rightmost point.
                   startAngle={Math.PI}
                   animationProps={REEL_ANIMATION}
                   // The albums themselves are the library's background

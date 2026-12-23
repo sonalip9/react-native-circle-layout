@@ -199,8 +199,8 @@ describe('CircleLayoutArray', () => {
       for (let i = 0; i < 3; i++) {
         const point = pointAt(100, ((2 * Math.PI) / 3) * i);
         expectPlacedAt(getByText(`Item ${i}`), {
-          x: point.x + 25,
-          y: point.y + 25,
+          x: point.x - 25,
+          y: point.y - 25,
         });
       }
     });

@@ -6,11 +6,11 @@
 |---|---|
 | circle layout | Container component that positions children on a circle, evenly or in proportion to `weights` |
 | sweep angle | Arc in radians the layout spans; default `2π` (full circle). Prop: `sweepAngle` |
-| start angle | Radian offset of the first component from the 9 o'clock position (0 = leftward). Prop: `startAngle` |
+| start angle | Radian offset, clockwise, of the first component from the 9 o'clock position (0 = leftward). The same convention applies to every angle in the library. Prop: `startAngle` |
 | total parts | Number of angular divisions used for even spacing. `n` for full circles, `n-1` for partial arcs. See ADR-0002 |
 | weights | Optional per-component numbers that size each component's share of the sweep. Prop: `weights` |
 | sector | The wedge of background drawn behind one component when `bgConfig` is set |
-| polar-to-Cartesian | Coordinate transform `x = r·cosθ, y = r·sinθ` used to position each component. Implemented in `src/utils/circle.ts` |
+| polar-to-Cartesian | Coordinate transform `x = -r·cosθ, y = -r·sinθ` (screen coordinates, so angle 0 is leftward) used to position each component. Implemented in `src/utils/circle.ts` |
 | entry animation | Transition played when components are shown, by `visible={true}` or `showComponents()` on the ref |
 | exit animation | Transition played when components are hidden, by `visible={false}` or `hideComponents()` on the ref |
 | animation gap | Millisecond delay between consecutive component animations (`animationProps.animationGap`) |

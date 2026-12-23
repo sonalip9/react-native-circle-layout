@@ -15,24 +15,24 @@ describe('useCirclePositions', () => {
     );
     expect(result.current).toHaveLength(4);
 
-    // First item at angle 0: x=100, y=0
-    expect(result.current[0]!.x).toBeCloseTo(100);
+    // First item at angle 0: x=-100, y=0
+    expect(result.current[0]!.x).toBeCloseTo(-100);
     expect(result.current[0]!.y).toBeCloseTo(0);
     expect(result.current[0]!.angle).toBeCloseTo(0);
 
-    // Second item at π/2: x=0, y=100
+    // Second item at π/2: x=0, y=-100
     expect(result.current[1]!.x).toBeCloseTo(0);
-    expect(result.current[1]!.y).toBeCloseTo(100);
+    expect(result.current[1]!.y).toBeCloseTo(-100);
     expect(result.current[1]!.angle).toBeCloseTo(Math.PI / 2);
 
-    // Third item at π: x=-100, y=0
-    expect(result.current[2]!.x).toBeCloseTo(-100);
+    // Third item at π: x=100, y=0
+    expect(result.current[2]!.x).toBeCloseTo(100);
     expect(result.current[2]!.y).toBeCloseTo(0);
     expect(result.current[2]!.angle).toBeCloseTo(Math.PI);
 
-    // Fourth item at 3π/2: x=0, y=-100
+    // Fourth item at 3π/2: x=0, y=100
     expect(result.current[3]!.x).toBeCloseTo(0);
-    expect(result.current[3]!.y).toBeCloseTo(-100);
+    expect(result.current[3]!.y).toBeCloseTo(100);
     expect(result.current[3]!.angle).toBeCloseTo((3 * Math.PI) / 2);
   });
 
@@ -47,7 +47,7 @@ describe('useCirclePositions', () => {
     // First item at π/2
     expect(result.current[0]!.angle).toBeCloseTo(Math.PI / 2);
     expect(result.current[0]!.x).toBeCloseTo(0);
-    expect(result.current[0]!.y).toBeCloseTo(100);
+    expect(result.current[0]!.y).toBeCloseTo(-100);
   });
 
   it('distributes over partial sweep (not complete circle)', async () => {
@@ -73,7 +73,7 @@ describe('useCirclePositions', () => {
       useCirclePositions({ count: 1, radius: 50 })
     );
     expect(result.current).toHaveLength(1);
-    expect(result.current[0]!.x).toBeCloseTo(50);
+    expect(result.current[0]!.x).toBeCloseTo(-50);
     expect(result.current[0]!.y).toBeCloseTo(0);
   });
 });
@@ -86,7 +86,7 @@ describe('useCirclePosition', () => {
     // Second item in 4-item full circle: angle = π/2
     expect(result.current.angle).toBeCloseTo(Math.PI / 2);
     expect(result.current.x).toBeCloseTo(0);
-    expect(result.current.y).toBeCloseTo(100);
+    expect(result.current.y).toBeCloseTo(-100);
   });
 
   it('matches useCirclePositions output', async () => {

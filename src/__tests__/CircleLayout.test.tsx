@@ -34,12 +34,13 @@ type Screen = Awaited<ReturnType<typeof render>>;
  * Reads the angle each `Item i` sits at.
  * @param screen The rendered layout.
  * @param count How many items to read.
- * @returns Each item's angle, in whole degrees from 0 to 359.
+ * @returns Each item's angle, in whole degrees from 0 to 359, measured
+ * clockwise from the left as the library does.
  */
 const placedDegrees = (screen: Screen, count: number) =>
   Array.from({ length: count }, (_, i) => {
     const { x, y } = readPlacement(screen.getByText(`Item ${i}`, withHidden));
-    return Math.round(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
+    return Math.round(((Math.atan2(-y, -x) * 180) / Math.PI + 360) % 360);
   });
 
 /**
