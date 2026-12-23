@@ -31,6 +31,7 @@ export function resolveBgConfig(
 ): ResolvedBgConfig {
   return {
     color: resolveValue(bgConfig.color, index),
+    gradient: resolveValue(bgConfig.gradient, index),
     strokeColor: resolveValue(bgConfig.strokeColor, index),
     strokeWidth: resolveValue(bgConfig.strokeWidth, index),
     innerRadius: resolveValue(bgConfig.innerRadius, index),
