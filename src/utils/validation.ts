@@ -83,6 +83,26 @@ function validateBgConfig(
 }
 
 /**
+ * Checks that there is one weight per component and that every weight is
+ * usable.
+ * @param weights The weights to check
+ * @param count The number of components
+ * @returns The error messages found
+ */
+export function validateWeights(weights: number[], count: number): string[] {
+  const errors: string[] = [];
+  if (weights.length !== count) {
+    errors.push(
+      `Weights length (${weights.length}) must match components length (${count})`
+    );
+  }
+  if (weights.some((w) => !Number.isFinite(w) || w <= 0)) {
+    errors.push('All weights must be finite numbers greater than 0');
+  }
+  return errors;
+}
+
+/**
  * Validates the props passed to the CircleLayout component.
  * Throws one error listing every problem found.
  * @param props The properties passed to the component
@@ -110,14 +130,7 @@ export function validateProps<D extends AnimationDriver>(
   }
 
   if (props.weights !== undefined) {
-    if (props.weights.length !== count) {
-      errors.push(
-        `Weights length (${props.weights.length}) must match components length (${count})`
-      );
-    }
-    if (props.weights.some((w) => !Number.isFinite(w) || w <= 0)) {
-      errors.push('All weights must be finite numbers greater than 0');
-    }
+    errors.push(...validateWeights(props.weights, count));
   }
 
   if (props.bgConfig) {

@@ -160,7 +160,7 @@ The library also exports the geometry it uses, for your own layouts:
 
 - `pointOnCircle`, `pointOnCircleX`, `pointOnCircleY` work out a point on a circle from a radius and an angle.
 - All of these return `x` and `y` as offsets from the centre in screen coordinates, with angle 0 on the left and angles increasing clockwise, as `CircleLayout` does.
-- `useCirclePosition` and `useCirclePositions` give the x, y and angle of one point or of `count` evenly spread points, the same spacing `CircleLayout` uses.
+- `useCirclePosition` and `useCirclePositions` give the x, y and angle of one point or of `count` points, placed as `CircleLayout` places its components. They take the same `startAngle`, `sweepAngle` and `weights`, for example to label a donut chart.
 - `rnAnimatedDriver` is the default animation driver, to wrap or extend.
 
 See the [API reference](https://sonalip9.github.io/react-native-circle-layout/api/) for their signatures.
