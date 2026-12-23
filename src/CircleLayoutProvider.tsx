@@ -6,6 +6,7 @@ import { CircleLayoutContext } from './CircleLayoutContext';
 import type { CircleLayoutContextType, CircleLayoutProps } from './types';
 import { useReduceMotion } from './hooks/useReduceMotion';
 import { computeComponentAngles, nearestEquivalentAngle } from './utils/circle';
+import { useRotationNodes } from './hooks/useRotationNodes';
 
 type CircleLayoutProviderProps = Required<
   Omit<
@@ -22,13 +23,20 @@ type CircleLayoutProviderProps = Required<
     | 'reduceMotion'
     | 'onShowEnd'
     | 'onHideEnd'
+    | 'rotation'
+    | 'rotateItems'
   > & {
     componentLength: number;
   }
 > &
   Pick<
     CircleLayoutProps<AnimationDriver>,
-    'animationProps' | 'animationDriver' | 'weights' | 'reduceMotion'
+    | 'animationProps'
+    | 'animationDriver'
+    | 'weights'
+    | 'reduceMotion'
+    | 'rotation'
+    | 'rotateItems'
   >;
 /**
  * A component that places a list of components in a circular layout.
@@ -40,6 +48,8 @@ type CircleLayoutProviderProps = Required<
  * @param props.children The child components to be rendered inside the circle layout.
  * @param props.animationProps The props for the animation.
  * @param props.animationDriver The animation driver used to power animations. Defaults to {@link rnAnimatedDriver}.
+ * @param props.rotation How far to turn the layout, a number or an animated node.
+ * @param props.rotateItems Whether components turn with the layout.
  * @param props.weights Optional weights for data-proportional angular placement.
  * @param props.reduceMotion When to skip animations for reduce motion. Defaults to `'system'`.
  * @see AnimationProps
@@ -55,6 +65,8 @@ export const CircleLayoutProvider = ({
   animationDriver = rnAnimatedDriver,
   weights,
   reduceMotion: reduceMotionMode,
+  rotation,
+  rotateItems = false,
 }: React.PropsWithChildren<CircleLayoutProviderProps>) => {
   const reduceMotion = useReduceMotion(reduceMotionMode);
 
@@ -84,6 +96,12 @@ export const CircleLayoutProvider = ({
     [componentLength, sweepAngle, continuedStartAngle, weights]
   );
 
+  const rotationNodes = useRotationNodes(animationDriver, rotation);
+  const turned = useMemo(
+    () => rotationNodes && { ...rotationNodes, rotateItems },
+    [rotationNodes, rotateItems]
+  );
+
   /**
    * The value passed to the context of the circle layout.
    */
@@ -99,6 +117,7 @@ export const CircleLayoutProvider = ({
       sectorAngles,
       componentAngles,
       reduceMotion,
+      rotation: turned,
     }),
     [
       animationDriver,
@@ -109,6 +128,7 @@ export const CircleLayoutProvider = ({
       totalParts,
       sectorAngles,
       componentAngles,
+      turned,
     ]
   );
 

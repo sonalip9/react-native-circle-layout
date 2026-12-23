@@ -10,6 +10,7 @@ import type { ComponentProps, Layout } from './types';
 import { pointOnCircle, pointOnCircleAnimated } from './utils';
 import { animatedAngleRange, normalizeAngle } from './utils/circle';
 import { hiddenElementProps, keepLayoutIfSame } from './utils/layout';
+import { getItemTransform, toNode } from './utils/rotation';
 
 /**
  * A component that positions one component in the circle layout.
@@ -34,7 +35,11 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
   onLayout,
   centerComponentLayout,
 }: ComponentProps) {
-  const { animationDriver: driver, animationProps } = use(CircleLayoutContext);
+  const {
+    animationDriver: driver,
+    animationProps,
+    rotation,
+  } = use(CircleLayoutContext);
 
   /* eslint-disable @eslint-react/static-components -- AnimatedView is memoized on `driver` (a dynamic, pluggable prop), not a module-level constant, so it's necessarily defined inside the component; its identity stays stable across renders as long as `driver` doesn't change. */
   const AnimatedView = useMemo(
@@ -92,28 +97,51 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
     [driver, radiansValue, radiusValue, angleTurn]
   );
 
+  // Moves the component from where the styles put it to the centre of the
+  // circle.
+  const anchorX = (layout.width - centerComponentLayout.width) / 2;
+  const anchorY = (layout.height - centerComponentLayout.height) / 2;
+  const isTurned = rotation !== undefined;
+
   // Same leak concern as `position` above: memoized on the actual inputs,
-  // not recomputed on every unrelated re-render.
+  // not recomputed on every unrelated re-render. A turned component keeps the
+  // anchor as its own step, before the turn.
   const translateX = useMemo(
     () =>
       asAnimatedProp<number>(
-        driver.subtract(
-          position.x,
-          (centerComponentLayout.width - layout.width) / 2
-        )
+        isTurned
+          ? toNode(driver, position.x)
+          : driver.subtract(position.x, -anchorX)
       ),
-    [driver, position.x, layout.width, centerComponentLayout.width]
+    [driver, isTurned, position.x, anchorX]
   );
   const translateY = useMemo(
     () =>
       asAnimatedProp<number>(
-        driver.subtract(
-          position.y,
-          (centerComponentLayout.height - layout.height) / 2
-        )
+        isTurned
+          ? toNode(driver, position.y)
+          : driver.subtract(position.y, -anchorY)
       ),
-    [driver, position.y, layout.height, centerComponentLayout.height]
+    [driver, isTurned, position.y, anchorY]
   );
+  const anchor = useMemo(
+    () => ({
+      x: asAnimatedProp<number>(toNode(driver, anchorX)),
+      y: asAnimatedProp<number>(toNode(driver, anchorY)),
+    }),
+    [driver, anchorX, anchorY]
+  );
+  const transform = rotation
+    ? getItemTransform({
+        anchor,
+        position: { x: translateX, y: translateY },
+        nodes: {
+          turn: asAnimatedProp<string>(rotation.turn),
+          counterTurn: asAnimatedProp<string>(rotation.counterTurn),
+        },
+        rotateItems: rotation.rotateItems,
+      })
+    : [{ translateX }, { translateY }];
 
   return (
     <AnimatedView
@@ -121,7 +149,7 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
         circleComponentStyles.componentContainer,
         {
           opacity: asAnimatedProp<number>(opacity),
-          transform: [{ translateX }, { translateY }],
+          transform,
         },
       ]}
       {...hiddenElementProps(isVisible)}

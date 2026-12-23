@@ -140,6 +140,10 @@ export function validateProps<D extends AnimationDriver>(
     errors.push('Start angle must be a finite number');
   }
 
+  if (typeof props.rotation === 'number' && !Number.isFinite(props.rotation)) {
+    errors.push('Rotation must be a finite number');
+  }
+
   if (props.weights !== undefined) {
     errors.push(...validateWeights(props.weights, count));
   }

@@ -14,6 +14,7 @@
 | entry animation | Transition played when components are shown, by `visible={true}` or `showComponents()` on the ref |
 | exit animation | Transition played when components are hidden, by `visible={false}` or `hideComponents()` on the ref |
 | layout animation | Transition played when `radius`, `startAngle`, `sweepAngle` or `weights` change. Opt-in with `animationProps.layoutAnimationConfig` |
+| rotation | Offset in radians, clockwise, that turns the components and sectors after they are placed. Components stay upright unless `rotateItems`. May be an animated node. Prop: `rotation` |
 | animation gap | Millisecond delay between consecutive component animations (`animationProps.animationGap`) |
 | animation combination type | Whether multiple animation types run in `PARALLEL` or `SEQUENCE` (`AnimationCombinationType`) |
 | center component | Optional component rendered at the centre of the circle. Prop: `centerComponent` |

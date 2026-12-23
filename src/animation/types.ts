@@ -101,6 +101,10 @@ export interface AnimationDriver<
    * Derives a value of type `T` from a numeric animated node by sampling
    * `callback` over a generated input range. Used to drive non-numeric
    * outputs (e.g. SVG path strings) from a numeric animated node.
+   *
+   * A value outside the sampled range must continue the line through the
+   * nearest samples, as React Native's `Animated` does: `rotation` samples one
+   * turn and relies on this for every other angle.
    */
   interpolate<T extends number | string>(
     value: TValue | TInterpolated,

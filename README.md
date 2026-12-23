@@ -107,6 +107,8 @@ Angles are in radians. Angle 0 is the leftmost point of the circle (9 o'clock) a
 | `startAngle` | `number` | `0` | Where the first component goes. |
 | `sweepAngle` | `number` | `2 * Math.PI` | How much of the circle to cover, e.g. `Math.PI` for a semicircle. |
 | `weights` | `number[]` | equal spacing | One positive weight per component, to space them in proportion. |
+| `rotation` | `number` or animated value | none | Turns the components and sectors round the centre. See [Rotation](#rotation). |
+| `rotateItems` | `boolean` | `false` | Whether components turn with `rotation` instead of staying upright. |
 | `visible` | `boolean` | none | Shows or hides the components declaratively. While set, the ref methods do nothing. |
 | `onShowEnd` | `() => void` | none | Called once the last entry animation has finished. |
 | `onHideEnd` | `() => void` | none | Called once the last exit animation has finished. |
@@ -175,6 +177,26 @@ Entry and exit animations don't run again when `radius`, `startAngle`, `sweepAng
 ```
 
 Items and background sectors move together from where they are, without `animationGap`. `startAngle` takes the shortest way round, and the container keeps the larger size until a shrink has finished. Without `layoutAnimationConfig`, or while reduce motion skips animations, everything jumps to its new place.
+
+### Rotation
+
+`rotation` turns the components and background sectors round the centre, clockwise, in radians. Components stay upright unless `rotateItems` is set. Unlike a change to `startAngle`, it doesn't place anything again, so it suits a wheel that follows a gesture. The library doesn't handle gestures; set the value from your own.
+
+```tsx
+const [rotation] = useState(() => new Animated.Value(0));
+
+<CircleLayout components={components} radius={100} rotation={rotation} />;
+
+// from a gesture
+rotation.setValue(angle);
+// or snap to a slot
+Animated.spring(rotation, { toValue: slot, useNativeDriver: true }).start();
+```
+
+- Animate the value with `useNativeDriver: true`. Once a component has animated natively, React Native rejects a JavaScript-driven animation on the same value.
+- A custom `animationDriver` takes its own animated values. Its `interpolate` must continue the line outside the range it samples, as React Native's does.
+- While `rotation` is set, the container is sized for the whole circle, whatever the `sweepAngle`.
+- The `angle` from `useCircleLayoutItem` doesn't include the rotation.
 
 ### Background
 

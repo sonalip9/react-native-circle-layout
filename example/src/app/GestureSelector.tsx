@@ -4,19 +4,10 @@ import {
   type AntDesignIconName,
 } from '@react-native-vector-icons/ant-design';
 import * as React from 'react';
-import { StyleSheet, Text, View as RNView } from 'react-native';
+import { Animated, StyleSheet, Text, View as RNView } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  useDerivedValue,
-} from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 
 import { CircleLayout } from 'react-native-circle-layout';
-
-import { AnimView } from '../AnimatedComponents';
 
 import { CircleBadge, View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
@@ -88,7 +79,7 @@ const COLORS: {
 const RADIUS = 130;
 const SNAP_ANGLE = (2 * Math.PI) / COLORS.length;
 const TWO_PI = 2 * Math.PI;
-const SNAP_SPRING = { damping: 20, stiffness: 150 };
+const SNAP_SPRING = { damping: 20, stiffness: 150, useNativeDriver: true };
 
 /**
  * Normalizes an angle to the range [0, 2π).
@@ -96,8 +87,6 @@ const SNAP_SPRING = { damping: 20, stiffness: 150 };
  * @returns The normalized angle in the range [0, 2π).
  */
 function normalizeAngle(angle: number): number {
-  'worklet';
-
   return ((angle % TWO_PI) + TWO_PI) % TWO_PI;
 }
 
@@ -107,7 +96,6 @@ function normalizeAngle(angle: number): number {
  * @returns The snapped angle.
  */
 function nearestSnap(angle: number): number {
-  'worklet';
   return Math.round(angle / SNAP_ANGLE) * SNAP_ANGLE;
 }
 
@@ -118,7 +106,6 @@ function nearestSnap(angle: number): number {
  * @returns The nearest equivalent angle to the target relative to the reference.
  */
 function nearestEquivalentAngle(target: number, reference: number): number {
-  'worklet';
   const diff = target - reference;
   return reference + diff - TWO_PI * Math.round(diff / TWO_PI);
 }
@@ -133,62 +120,108 @@ const WHEEL_CENTER = WHEEL_SIZE / 2;
  * @returns The angle in radians relative to the center of the wheel.
  */
 function angleAt(x: number, y: number): number {
-  'worklet';
   return Math.atan2(y - WHEEL_CENTER, x - WHEEL_CENTER);
+}
+
+/**
+ * Finds which color sits under the pointer at the top of the wheel.
+ * @param rotation The wheel's rotation in radians.
+ * @returns The index of the color.
+ */
+function indexAtTop(rotation: number): number {
+  const slot = Math.round(normalizeAngle(-rotation - Math.PI) / SNAP_ANGLE);
+  return slot % COLORS.length;
+}
+
+/**
+ * The wheel's rotation and the ways to move it. The library turns the layout;
+ * reading the touches is left to the app.
+ * @returns The animated rotation and the functions that change it.
+ */
+function createWheel() {
+  const rotation = new Animated.Value(0);
+  // Follows the animated value, so a gesture can read where the wheel is,
+  // even in the middle of a spring.
+  let angle = 0;
+  let touchAngle = 0;
+  rotation.addListener(({ value }) => {
+    angle = value;
+  });
+
+  const springTo = (toValue: number) => {
+    Animated.spring(rotation, { ...SNAP_SPRING, toValue }).start();
+  };
+
+  return {
+    rotation,
+    touch: (x: number, y: number) => {
+      touchAngle = angleAt(x, y);
+    },
+    grab: () => rotation.stopAnimation(),
+    drag: (x: number, y: number) => {
+      const next = angleAt(x, y);
+      let delta = next - touchAngle;
+      delta -= TWO_PI * Math.round(delta / TWO_PI);
+      touchAngle = next;
+      angle += delta;
+      rotation.setValue(angle);
+    },
+    release: () => springTo(nearestSnap(angle)),
+    select: (index: number) => {
+      const target = -index * SNAP_ANGLE - Math.PI;
+      springTo(nearestEquivalentAngle(target, angle));
+    },
+  };
+}
+
+/**
+ * Connects the wheel to the gestures that move it.
+ * @returns The animated rotation, the selected color and the gestures.
+ */
+function useWheel() {
+  const [wheel] = React.useState(createWheel);
+  const [selectedIndex, setSelectedIndex] = React.useState(() => indexAtTop(0));
+
+  React.useEffect(() => {
+    const id = wheel.rotation.addListener(({ value }) => {
+      setSelectedIndex(indexAtTop(value));
+    });
+    return () => wheel.rotation.removeListener(id);
+  }, [wheel]);
+
+  const panGesture = React.useMemo(
+    () =>
+      Gesture.Pan()
+        .runOnJS(true)
+        .minDistance(10)
+        .onBegin((e) => wheel.touch(e.x, e.y))
+        .onStart(wheel.grab)
+        .onUpdate((e) => wheel.drag(e.x, e.y))
+        .onEnd(wheel.release),
+    [wheel]
+  );
+
+  const selectGesture = React.useCallback(
+    (index: number) =>
+      Gesture.Tap()
+        .runOnJS(true)
+        .onEnd(() => wheel.select(index)),
+    [wheel]
+  );
+
+  return {
+    rotation: wheel.rotation,
+    selectedIndex,
+    panGesture,
+    selectGesture,
+  };
 }
 
 const GestureSelector = () => {
   const styles = useThemedStyles(createStyles);
   const { colors } = useTheme<Theme>();
-  const rotation = useSharedValue(0);
-  const lastAngle = useSharedValue(0);
-  const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const { rotation, selectedIndex, panGesture, selectGesture } = useWheel();
   const circleLayoutRef = useShowOnMount();
-
-  const updateSelected = React.useCallback((index: number) => {
-    setSelectedIndex(index);
-  }, []);
-
-  useDerivedValue(() => {
-    const normalized = normalizeAngle(-rotation.value - Math.PI);
-    const idx = Math.round(normalized / SNAP_ANGLE) % COLORS.length;
-    scheduleOnRN(updateSelected, idx);
-  });
-
-  const panGesture = Gesture.Pan()
-    .minDistance(10)
-    .onBegin((e) => {
-      lastAngle.value = angleAt(e.x, e.y);
-    })
-    .onUpdate((e) => {
-      const current = angleAt(e.x, e.y);
-      let delta = current - lastAngle.value;
-      delta -= TWO_PI * Math.round(delta / TWO_PI);
-      rotation.value += delta;
-      lastAngle.value = current;
-    })
-    .onEnd(() => {
-      const snapped = nearestSnap(rotation.value);
-      rotation.value = withSpring(snapped, SNAP_SPRING);
-    });
-
-  const wheelStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${rotation.value}rad` }],
-  }));
-
-  const iconCounterStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${-rotation.value}rad` }],
-  }));
-
-  const selectGesture = React.useCallback(
-    (index: number) =>
-      Gesture.Tap().onEnd(() => {
-        const target = -index * SNAP_ANGLE - Math.PI;
-        const nearest = nearestEquivalentAngle(target, rotation.value);
-        rotation.value = withSpring(nearest, SNAP_SPRING);
-      }),
-    [rotation]
-  );
 
   const selected = COLORS[selectedIndex]!;
 
@@ -206,31 +239,28 @@ const GestureSelector = () => {
 
         <GestureDetector gesture={panGesture}>
           <RNView style={styles.wheel} collapsable={false}>
-            <AnimView style={[styles.wheelInner, wheelStyle]}>
-              <CircleLayout
-                components={COLORS.map((color, index) => (
-                  <GestureDetector
-                    key={color.name}
-                    gesture={selectGesture(index)}
-                  >
-                    <RNView collapsable={false}>
-                      <CircleBadge size={44} color={colors[color.color]}>
-                        <AnimView style={iconCounterStyle}>
-                          <AntDesign
-                            name={color.icon}
-                            size={20}
-                            color={colors[color.onColor]}
-                          />
-                        </AnimView>
-                      </CircleBadge>
-                    </RNView>
-                  </GestureDetector>
-                ))}
-                radius={RADIUS}
-                startAngle={-Math.PI / 2}
-                ref={circleLayoutRef}
-              />
-            </AnimView>
+            <CircleLayout
+              components={COLORS.map((color, index) => (
+                <GestureDetector
+                  key={color.name}
+                  gesture={selectGesture(index)}
+                >
+                  <RNView collapsable={false}>
+                    <CircleBadge size={44} color={colors[color.color]}>
+                      <AntDesign
+                        name={color.icon}
+                        size={20}
+                        color={colors[color.onColor]}
+                      />
+                    </CircleBadge>
+                  </RNView>
+                </GestureDetector>
+              ))}
+              radius={RADIUS}
+              startAngle={-Math.PI / 2}
+              rotation={rotation}
+              ref={circleLayoutRef}
+            />
           </RNView>
         </GestureDetector>
 
@@ -249,15 +279,6 @@ const createStyles = (colors: Colors) =>
     wheel: {
       width: WHEEL_SIZE,
       height: WHEEL_SIZE,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    wheelInner: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
       alignItems: 'center',
       justifyContent: 'center',
     },
