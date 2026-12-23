@@ -30,6 +30,7 @@ import {
 
 import { DriverMetricsFooter, useMountedGuard } from '../DriverMetrics';
 import { CircleBadge, View } from '../design_system/atoms';
+import { fonts, palette } from '../design_system/style';
 import { sequenceAnimation } from '../utils/animationPresets';
 
 const METRICS_ITEMS = [
@@ -70,9 +71,9 @@ type SpringPreset = {
 };
 
 const PRESETS: SpringPreset[] = [
-  { label: 'GENTLE', damping: 20, stiffness: 80, mass: 1 },
-  { label: 'BOUNCY', damping: 6, stiffness: 180, mass: 0.5 },
-  { label: 'STIFF', damping: 30, stiffness: 300, mass: 0.8 },
+  { label: 'Gentle', damping: 20, stiffness: 80, mass: 1 },
+  { label: 'Bouncy', damping: 6, stiffness: 180, mass: 0.5 },
+  { label: 'Stiff', damping: 30, stiffness: 300, mass: 0.8 },
 ];
 
 type SpringConfig = {
@@ -337,14 +338,14 @@ const ReanimatedDriver = () => {
   }, [showSpring]);
 
   const iconComponents = ICONS.map((icon) => (
-    <CircleBadge key={icon} size={36} color="#5A31F4">
-      <AntDesign name={icon} size={18} color="#fff" />
+    <CircleBadge key={icon} size={36} color={palette.blue}>
+      <AntDesign name={icon} size={18} color={palette.paper} />
     </CircleBadge>
   ));
 
   const springIconComponents = ICONS.map((icon) => (
-    <CircleBadge key={icon} size={36} color="#6366f1">
-      <AntDesign name={icon} size={18} color="#fff" />
+    <CircleBadge key={icon} size={36} color={palette.plum}>
+      <AntDesign name={icon} size={18} color={palette.paper} />
     </CircleBadge>
   ));
 
@@ -382,11 +383,11 @@ const ReanimatedDriver = () => {
             components={iconComponents}
             centerComponent={
               <TouchableOpacity onPress={() => setShowTiming((v) => !v)}>
-                <CircleBadge size={44} color="#1e1e2e">
+                <CircleBadge size={44} color={palette.ink}>
                   <AntDesign
                     name={showTiming ? 'close' : 'appstore'}
                     size={22}
-                    color="#fff"
+                    color={palette.paper}
                   />
                 </CircleBadge>
               </TouchableOpacity>
@@ -410,11 +411,11 @@ const ReanimatedDriver = () => {
             components={springIconComponents}
             centerComponent={
               <TouchableOpacity onPress={() => setShowSpring((v) => !v)}>
-                <CircleBadge size={44} color="#4f46e5">
+                <CircleBadge size={44} color={palette.ink}>
                   <AntDesign
                     name={showSpring ? 'close' : 'appstore'}
                     size={22}
-                    color="#fff"
+                    color={palette.paper}
                   />
                 </CircleBadge>
               </TouchableOpacity>
@@ -481,24 +482,24 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#6366f1',
+    borderColor: palette.blue,
   },
   presetBtnActive: {
-    backgroundColor: '#6366f1',
+    backgroundColor: palette.blue,
   },
   presetText: {
-    color: '#6366f1',
-    fontWeight: '600',
+    color: palette.blue,
+    fontFamily: fonts.sansBold,
     fontSize: 13,
   },
   presetTextActive: {
-    color: '#fff',
+    color: palette.paper,
   },
   label: {
-    color: '#0B0B0B',
+    color: palette.ink,
     fontSize: 13,
     marginBottom: 8,
-    fontWeight: '600',
+    fontFamily: fonts.sansBold,
   },
   footer: {
     padding: 12,
@@ -506,8 +507,8 @@ const styles = StyleSheet.create({
   },
   footerText: {
     fontSize: 12,
-    color: '#9E9E9E',
-    fontFamily: 'monospace',
+    color: palette.muted,
+    fontFamily: fonts.mono,
   },
 });
 

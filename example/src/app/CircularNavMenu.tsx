@@ -17,15 +17,16 @@ import { AnimView } from '../AnimatedComponents';
 
 import { CircleBadge, View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
+import { fonts, palette } from '../design_system/style';
 import { useCircleVisibilityRef } from '../hooks/useCircleVisibilityRef';
 import { sequenceAnimation } from '../utils/animationPresets';
 
 const NAV_ITEMS: { icon: AntDesignIconName; label: string; color: string }[] = [
-  { icon: 'home', label: 'Home', color: '#6366f1' },
-  { icon: 'search', label: 'Search', color: '#3b82f6' },
-  { icon: 'heart', label: 'Favorites', color: '#ec4899' },
-  { icon: 'user', label: 'Profile', color: '#10b981' },
-  { icon: 'setting', label: 'Settings', color: '#f59e0b' },
+  { icon: 'home', label: 'Home', color: palette.blue },
+  { icon: 'search', label: 'Search', color: palette.plum },
+  { icon: 'heart', label: 'Favorites', color: palette.ink },
+  { icon: 'user', label: 'Profile', color: palette.muted },
+  { icon: 'setting', label: 'Settings', color: palette.blue },
 ];
 
 const RADIUS = 140;
@@ -66,12 +67,12 @@ const CircularNavMenu = () => {
     <View flex={1}>
       <View flex={1}>
         <ScreenHeader
-          title="Circular Navigation"
+          title="Circular navigation"
           subtitle="CircleLayout half-circle fan-out from bottom"
         />
 
         <RNView style={styles.pageContent}>
-          <AntDesign name="home" size={48} color="#6366f1" />
+          <AntDesign name="home" size={48} color={palette.blue} />
           <Text style={styles.pageTitle}>Home</Text>
           <Text style={styles.subtitle}>Tap the + button below</Text>
         </RNView>
@@ -86,8 +87,8 @@ const CircularNavMenu = () => {
       <CircleLayout
         components={NAV_ITEMS.map((item) => (
           <Pressable key={item.label}>
-            <CircleBadge size={50} color={item.color} shadow="item">
-              <AntDesign name={item.icon} size={22} color="#fff" />
+            <CircleBadge size={50} color={item.color}>
+              <AntDesign name={item.icon} size={22} color={palette.paper} />
               <Text style={styles.navLabel}>{item.label}</Text>
             </CircleBadge>
           </Pressable>
@@ -96,8 +97,8 @@ const CircularNavMenu = () => {
           <RNView style={styles.fabContainer}>
             <Pressable onPress={toggle}>
               <AnimView style={fabRotation}>
-                <CircleBadge size={56} color="#6366f1" shadow="fab">
-                  <AntDesign name="plus" size={28} color="#fff" />
+                <CircleBadge size={56} color={palette.ink}>
+                  <AntDesign name="plus" size={28} color={palette.paper} />
                 </CircleBadge>
               </AnimView>
             </Pressable>
@@ -122,7 +123,8 @@ const CircularNavMenu = () => {
 const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
-    color: '#9E9E9E',
+    color: palette.muted,
+    fontFamily: fonts.sans,
   },
   pageContent: {
     flex: 1,
@@ -132,13 +134,13 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 24,
-    fontWeight: '700',
-    color: '#0B0B0B',
+    fontFamily: fonts.serif,
+    color: palette.ink,
     marginTop: 16,
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#000',
+    backgroundColor: palette.ink,
   },
   menuContainer: {
     position: 'absolute',
@@ -147,9 +149,9 @@ const styles = StyleSheet.create({
     right: 0,
   },
   navLabel: {
-    color: '#fff',
+    color: palette.paper,
     fontSize: 9,
-    fontWeight: '600',
+    fontFamily: fonts.sansBold,
     marginTop: 2,
   },
   fabContainer: {

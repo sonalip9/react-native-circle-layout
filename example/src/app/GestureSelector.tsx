@@ -19,19 +19,63 @@ import { AnimView } from '../AnimatedComponents';
 
 import { CircleBadge, View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
+import { fonts, palette } from '../design_system/style';
 import { useShowOnMount } from '../hooks/useShowOnMount';
 
-const COLORS: { name: string; hex: string; icon: AntDesignIconName }[] = [
-  { name: 'Red', hex: '#ef4444', icon: 'heart' },
-  { name: 'Orange', hex: '#f97316', icon: 'fire' },
-  { name: 'Yellow', hex: '#eab308', icon: 'star' },
-  { name: 'Green', hex: '#22c55e', icon: 'like' },
-  { name: 'Teal', hex: '#14b8a6', icon: 'trophy' },
-  { name: 'Blue', hex: '#3b82f6', icon: 'cloud' },
-  { name: 'Indigo', hex: '#6366f1', icon: 'rocket' },
-  { name: 'Purple', hex: '#a855f7', icon: 'experiment' },
-  { name: 'Pink', hex: '#ec4899', icon: 'gift' },
-  { name: 'Rose', hex: '#f43f5e', icon: 'customer-service' },
+const COLORS: {
+  name: string;
+  hex: string;
+  onHex: string;
+  icon: AntDesignIconName;
+}[] = [
+  {
+    name: 'Cobalt ink',
+    hex: palette.ink,
+    onHex: palette.paper,
+    icon: 'heart',
+  },
+  {
+    name: 'Amalfi blue',
+    hex: palette.blue,
+    onHex: palette.paper,
+    icon: 'fire',
+  },
+  {
+    name: 'Plum',
+    hex: palette.plum,
+    onHex: palette.paper,
+    icon: 'star',
+  },
+  {
+    name: 'Muted',
+    hex: palette.muted,
+    onHex: palette.paper,
+    icon: 'like',
+  },
+  {
+    name: 'Ember text',
+    hex: palette.emberText,
+    onHex: palette.paper,
+    icon: 'trophy',
+  },
+  {
+    name: 'Ember',
+    hex: palette.ember,
+    onHex: palette.ink,
+    icon: 'cloud',
+  },
+  {
+    name: 'Apricot',
+    hex: palette.apricot,
+    onHex: palette.ink,
+    icon: 'rocket',
+  },
+  {
+    name: 'Gelato',
+    hex: palette.gelato,
+    onHex: palette.ink,
+    icon: 'gift',
+  },
 ];
 
 const RADIUS = 130;
@@ -142,7 +186,7 @@ const GestureSelector = () => {
   return (
     <View flex={1}>
       <ScreenHeader
-        title="Color Wheel Selector"
+        title="Color wheel selector"
         subtitle="CircleLayout + gesture rotation · Snaps to nearest"
       />
 
@@ -161,9 +205,13 @@ const GestureSelector = () => {
                     gesture={selectGesture(index)}
                   >
                     <RNView collapsable={false}>
-                      <CircleBadge size={44} color={color.hex} shadow="item">
+                      <CircleBadge size={44} color={color.hex}>
                         <AnimView style={iconCounterStyle}>
-                          <AntDesign name={color.icon} size={20} color="#fff" />
+                          <AntDesign
+                            name={color.icon}
+                            size={20}
+                            color={color.onHex}
+                          />
                         </AnimView>
                       </CircleBadge>
                     </RNView>
@@ -178,13 +226,7 @@ const GestureSelector = () => {
         </GestureDetector>
 
         <RNView style={styles.selectedCard}>
-          <CircleBadge
-            size={60}
-            color={selected.hex}
-            shadow="fab"
-            shadowColor="#000"
-            style={styles.selectedSwatchShadow}
-          />
+          <CircleBadge size={60} color={selected.hex} />
           <Text style={styles.selectedName}>{selected.name}</Text>
           <Text style={styles.hexText}>{selected.hex}</Text>
         </RNView>
@@ -223,25 +265,21 @@ const styles = StyleSheet.create({
     borderTopWidth: 14,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: '#6366f1',
+    borderTopColor: palette.ink,
   },
   selectedCard: {
     marginTop: 30,
     alignItems: 'center',
     gap: 8,
   },
-  selectedSwatchShadow: {
-    shadowOpacity: 0.3,
-    elevation: 6,
-  },
   selectedName: {
     fontSize: 20,
-    fontWeight: '700',
-    color: '#0B0B0B',
+    fontFamily: fonts.serif,
+    color: palette.ink,
   },
   hexText: {
-    fontFamily: 'monospace',
-    color: '#9E9E9E',
+    fontFamily: fonts.mono,
+    color: palette.muted,
     fontSize: 14,
   },
 });

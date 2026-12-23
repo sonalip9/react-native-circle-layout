@@ -18,12 +18,12 @@ import { Dropdown, SliderWithLabel, Switch } from '../design_system/molecules';
 import theme, { palette } from '../design_system/style';
 
 const colorOptions = Object.entries(palette)
-  .filter(([name]) => name !== 'transparent')
+  .filter(([name]) => !['transparent', 'hairline'].includes(name))
   .map(([name, value]) => ({ label: name, value }));
 
 const DEFAULT_OUTER_RADIUS = 100;
 const DEFAULT_EXPANDED_OUTER_RADIUS = 130;
-const DEFAULT_BG_COLOR = palette.purplePrimary;
+const DEFAULT_BG_COLOR = palette.blue;
 
 type State = {
   isCenterClickable: boolean;
@@ -142,7 +142,7 @@ const Playground = () => {
     for (let i = 0; i < n; i += 1) {
       components.push(
         <View key={i} alignItems="center">
-          <View bg="black" borderRadius={'xl'} height={10} width={10} />
+          <View bg="blue" borderRadius={'xl'} height={10} width={10} />
           <Text>Point {i}</Text>
         </View>
       );
@@ -209,7 +209,7 @@ const Playground = () => {
         centerComponent={
           <TouchableOpacity
             style={{
-              backgroundColor: theme.colors.purplePrimary,
+              backgroundColor: theme.colors.ink,
               borderRadius: theme.borderRadii.xl,
               height: 25,
               width: 25,
@@ -222,7 +222,7 @@ const Playground = () => {
           state.highlightCenterComponent
             ? {
                 borderWidth: 2,
-                borderColor: palette.greenPrimary,
+                borderColor: palette.ember,
                 borderRadius: 999,
               }
             : undefined
@@ -232,10 +232,10 @@ const Playground = () => {
           height: maxRadius * 2.2,
           width: maxRadius * 2.2,
           borderWidth: 1,
-          borderColor: 'grey',
+          borderColor: palette.hairline,
           borderRadius: 12,
           backgroundColor: state.showContainerBackground
-            ? palette.disabled
+            ? palette.gelato
             : 'transparent',
         }}
         radius={state.radius}
@@ -248,14 +248,14 @@ const Playground = () => {
         gap="xl"
         alignItems="center"
         borderWidth={1}
-        borderColor="grey"
+        borderColor="hairline"
         padding="m"
         borderRadius="m"
       >
         <View gap="s">
-          <Text fontWeight="bold">Layout</Text>
+          <Text variant="label">Layout</Text>
           <Switch
-            leftLabel="Center Clickable"
+            leftLabel="Center clickable"
             value={state.isCenterClickable}
             onValueChange={set('isCenterClickable')}
           />
@@ -268,7 +268,7 @@ const Playground = () => {
             value={state.radius}
           />
           <SliderWithLabel
-            label="Sweep Angle"
+            label="Sweep angle"
             maximumValue={360}
             minimumValue={0}
             onValueChange={(value) =>
@@ -283,7 +283,7 @@ const Playground = () => {
             unit="°"
           />
           <SliderWithLabel
-            label="Start Angle"
+            label="Start angle"
             maximumValue={360}
             minimumValue={0}
             onValueChange={(value) =>
@@ -298,7 +298,7 @@ const Playground = () => {
             unit="°"
           />
           <SliderWithLabel
-            label="Number of Points"
+            label="Number of points"
             maximumValue={20}
             minimumValue={2}
             onValueChange={set('numberOfPoints')}
@@ -336,7 +336,7 @@ const Playground = () => {
           />
           {hasWeights && (
             <View gap="s">
-              <Text fontWeight="bold">Weights</Text>
+              <Text variant="label">Weights</Text>
               {state.weights?.map((weight, index) => (
                 <SliderWithLabel
                   key={index}
@@ -361,7 +361,7 @@ const Playground = () => {
         </View>
 
         <View gap="s">
-          <Text fontWeight="bold">Background</Text>
+          <Text variant="label">Background</Text>
           <Switch
             leftLabel="Background off"
             rightLabel="Background on"
@@ -372,7 +372,7 @@ const Playground = () => {
             onValueChange={(value) =>
               dispatch({ type: 'SET', field: 'bgColor', value })
             }
-            label="Background Color"
+            label="Background color"
             options={colorOptions}
             placeholder="Select a color"
             value={state.bgColor}
@@ -384,7 +384,7 @@ const Playground = () => {
             onValueChange={(value) =>
               dispatch({ type: 'SET', field: 'strokeColor', value })
             }
-            label="Stroke Color"
+            label="Stroke color"
             options={colorOptions}
             placeholder="Select a color"
             value={state.strokeColor}
@@ -393,7 +393,7 @@ const Playground = () => {
             width={'100%'}
           />
           <SliderWithLabel
-            label="Stroke Width"
+            label="Stroke width"
             maximumValue={10}
             minimumValue={0}
             onValueChange={set('strokeWidth')}
@@ -402,7 +402,7 @@ const Playground = () => {
             isDisabled={!state.showBackground}
           />
           <SliderWithLabel
-            label="Inner Radius"
+            label="Inner radius"
             maximumValue={maxRadius}
             minimumValue={0}
             onValueChange={set('innerRadius')}
@@ -411,7 +411,7 @@ const Playground = () => {
             isDisabled={!state.showBackground}
           />
           <SliderWithLabel
-            label="Outer Radius"
+            label="Outer radius"
             maximumValue={maxRadius}
             minimumValue={0}
             onValueChange={set('outerRadius')}
@@ -427,7 +427,7 @@ const Playground = () => {
             isDisabled={!state.showBackground}
           />
           <SliderWithLabel
-            label="Expanded Outer Radius"
+            label="Expanded outer radius"
             maximumValue={maxRadius}
             minimumValue={state.outerRadius}
             onValueChange={set('expandedOuterRadius')}
@@ -445,10 +445,10 @@ const Playground = () => {
         </View>
 
         <View gap="s">
-          <Text fontWeight="bold">Animation</Text>
+          <Text variant="label">Animation</Text>
           <Switch
-            leftLabel="Sequential Animation"
-            rightLabel="Parallel Animation"
+            leftLabel="Sequential animation"
+            rightLabel="Parallel animation"
             value={state.isParallelAnimation}
             onValueChange={set('isParallelAnimation')}
           />
@@ -460,7 +460,7 @@ const Playground = () => {
                 value: value as AnimationType[],
               })
             }
-            label="Animation Types"
+            label="Animation types"
             options={Object.values(AnimationType).map(
               (animationType: AnimationType) => ({
                 label: animationType,
@@ -474,7 +474,7 @@ const Playground = () => {
             width={'100%'}
           />
           <SliderWithLabel
-            label="Animation Duration"
+            label="Animation duration"
             maximumValue={2000}
             minimumValue={0}
             onValueChange={set('animationDuration')}
@@ -483,7 +483,7 @@ const Playground = () => {
             unit="ms"
           />
           <SliderWithLabel
-            label="Animation Gap"
+            label="Animation gap"
             maximumValue={300}
             minimumValue={0}
             onValueChange={set('animationGap')}
@@ -492,7 +492,7 @@ const Playground = () => {
             unit="ms"
           />
           <SliderWithLabel
-            label="Animation Delay"
+            label="Animation delay"
             maximumValue={1000}
             minimumValue={0}
             onValueChange={set('animationDelay')}

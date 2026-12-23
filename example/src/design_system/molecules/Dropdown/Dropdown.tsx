@@ -116,18 +116,22 @@ const DropdownComponent = ({
           alignItems="center"
           justifyContent="space-between"
           padding="m"
-          backgroundColor={isDisabled ? 'disabled' : 'white'}
+          backgroundColor={isDisabled ? 'gelato' : 'white'}
           flex={2}
-          style={{ borderWidth: 1, borderColor: palette.grey, borderRadius: 8 }}
+          style={{
+            borderWidth: 1,
+            borderColor: palette.hairline,
+            borderRadius: 8,
+          }}
         >
           <Text
-            color={isDisabled ? 'grey' : 'black'}
+            color={isDisabled ? 'muted' : 'ink'}
             style={{ flex: 1 }}
             numberOfLines={1}
           >
             {displayLabel()}
           </Text>
-          <Text color="grey">{isOpen ? '▲' : '▼'}</Text>
+          <Text color="muted">{isOpen ? '▲' : '▼'}</Text>
         </View>
       </TouchableOpacity>
 
@@ -136,7 +140,7 @@ const DropdownComponent = ({
           backgroundColor="white"
           style={{
             borderWidth: 1,
-            borderColor: palette.grey,
+            borderColor: palette.hairline,
             borderRadius: 8,
             marginTop: 4,
           }}
@@ -157,26 +161,24 @@ const DropdownComponent = ({
               >
                 <View
                   padding="m"
-                  backgroundColor={selected ? 'purpleDark' : 'white'}
+                  backgroundColor={selected ? 'blue' : 'white'}
                   flexDirection="row"
                   alignItems="center"
                   justifyContent="space-between"
                 >
-                  <Text color={selected ? 'white' : 'black'}>
-                    {option.label}
-                  </Text>
+                  <Text color={selected ? 'paper' : 'ink'}>{option.label}</Text>
                   {selectionIndex !== null && (
                     <View
                       style={{
                         width: 20,
                         height: 20,
                         borderRadius: 10,
-                        backgroundColor: palette.purpleLight,
+                        backgroundColor: palette.plum,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <Text color="white" style={{ fontSize: 11 }}>
+                      <Text color="paper" style={{ fontSize: 11 }}>
                         {String(selectionIndex)}
                       </Text>
                     </View>

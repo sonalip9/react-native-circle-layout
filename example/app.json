@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "scheme": "circlelayoutexample",
     "ios": {
       "supportsTablet": true,
@@ -30,7 +30,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#908CFF",
+          "backgroundColor": "#FBF7F0",
           "android": {
             "image": "./assets/splash-icon.png",
             "imageWidth": 76
@@ -38,7 +38,8 @@
         }
       ],
       "@react-native-vector-icons/ant-design",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,
