@@ -68,6 +68,14 @@ export const useCombinedAnimation = ({
     animationProps?.animationConfigs[AnimationType.LINEAR];
   const circularAnimationConfig =
     animationProps?.animationConfigs[AnimationType.CIRCULAR];
+  const layoutAnimationConfig = animationProps?.layoutAnimationConfig;
+
+  // The visibility last asked for, and the `onEnd` of an entry or exit that
+  // is still running.
+  const shownRef = React.useRef(true);
+  const movingRef = React.useRef<{ onEnd: (() => void) | undefined }>(null);
+  const isShown = React.useCallback(() => shownRef.current, []);
+  const isMoving = React.useCallback(() => movingRef.current !== null, []);
 
   /**
    * A flag to determine the visibility state of the component.
@@ -106,15 +114,31 @@ export const useCombinedAnimation = ({
     exitAnimation: linearExitAnimation,
   } = useAnimation({
     driver,
-    initialValue: 0,
+    // Without a LINEAR entry, a transitioning radius has nowhere else to be.
+    initialValue:
+      layoutAnimationConfig && !linearAnimationConfig
+        ? (radius ?? contextRadius)
+        : 0,
     finalValue: radius ?? contextRadius,
     entryAnimationConfig: linearAnimationConfig ?? {},
     useNativeDriver,
+    transitionConfig: layoutAnimationConfig,
+    isShown,
+    isMoving: linearAnimationConfig ? isMoving : undefined,
   });
   // The value of radius depending on the props of the component.
   const radiusValue = useMemo(
-    () => (linearAnimationConfig && animatedRadius) || radius || contextRadius,
-    [linearAnimationConfig, radius, animatedRadius, contextRadius]
+    () =>
+      ((linearAnimationConfig || layoutAnimationConfig) && animatedRadius) ||
+      radius ||
+      contextRadius,
+    [
+      linearAnimationConfig,
+      layoutAnimationConfig,
+      radius,
+      animatedRadius,
+      contextRadius,
+    ]
   );
 
   /**
@@ -128,76 +152,85 @@ export const useCombinedAnimation = ({
     exitAnimation: circularExitAnimation,
   } = useAnimation({
     driver,
-    initialValue: startAngle ?? contextStartAngle,
+    initialValue:
+      layoutAnimationConfig && !circularAnimationConfig
+        ? radians
+        : (startAngle ?? contextStartAngle),
     finalValue: radians,
     entryAnimationConfig: circularAnimationConfig ?? {},
     useNativeDriver,
+    transitionConfig: layoutAnimationConfig,
+    isShown,
+    isMoving: circularAnimationConfig ? isMoving : undefined,
   });
-  // The value of radians depending on the props of the component.
+  // The value of radians depending on the props of the component. An angle of
+  // 0 is falsy, so this can't fall back with `||`.
   const radiansValue = useMemo(
-    () => (circularAnimationConfig && animatedRadians) || radians,
-    [circularAnimationConfig, radians, animatedRadians]
+    () =>
+      circularAnimationConfig || layoutAnimationConfig
+        ? animatedRadians
+        : radians,
+    [circularAnimationConfig, layoutAnimationConfig, radians, animatedRadians]
   );
 
   type Composite = ReturnType<typeof driver.delay>;
 
-  const { entryList: entryAnimationList, exitList: exitAnimationList } =
-    React.useMemo(() => {
-      if (animationProps === undefined)
-        return { entryList: undefined, exitList: undefined };
+  /**
+   * Builds the composite that enters or exits the component with the current
+   * numbers, or nothing when there are no animationProps.
+   * @param entering Whether to build the entry or the exit.
+   * @param staggered Whether to wait this component's turn, per `animationGap`.
+   * @returns The composite, or undefined.
+   */
+  const buildAnimation = (entering: boolean, staggered: boolean) => {
+    if (animationProps === undefined) return undefined;
 
-      const { entryList, exitList } = (
-        Object.keys(animationProps.animationConfigs) as AnimationType[]
-      )
-        .filter((type) => animationProps.animationConfigs[type] !== undefined)
-        .reduce(
-          ({ entryList: entry, exitList: exit }, type) => {
-            switch (type) {
-              case AnimationType.OPACITY:
-                entry.push(opacityEntryAnimation());
-                exit.unshift(opacityExitAnimation());
-                break;
-              case AnimationType.LINEAR:
-                entry.push(linearEntryAnimation());
-                exit.unshift(linearExitAnimation());
-                break;
-              case AnimationType.CIRCULAR:
-                entry.push(circularEntryAnimation());
-                exit.unshift(circularExitAnimation());
-                break;
-              default:
-                throw new Error('Unrecognized config type');
-            }
-            return { entryList: entry, exitList: exit };
-          },
-          {
-            entryList: [] as Composite[],
-            exitList: [] as Composite[],
-          }
-        );
+    const animations: Composite[] = [];
+    const types = Object.keys(
+      animationProps.animationConfigs
+    ) as AnimationType[];
+    for (const type of types) {
+      if (animationProps.animationConfigs[type] === undefined) continue;
+      switch (type) {
+        case AnimationType.OPACITY:
+          animations.push(
+            entering ? opacityEntryAnimation() : opacityExitAnimation()
+          );
+          break;
+        case AnimationType.LINEAR:
+          animations.push(
+            entering ? linearEntryAnimation() : linearExitAnimation()
+          );
+          break;
+        case AnimationType.CIRCULAR:
+          animations.push(
+            entering ? circularEntryAnimation() : circularExitAnimation()
+          );
+          break;
+        default:
+          throw new Error('Unrecognized config type');
+      }
+    }
+    // Exits run in the reverse order of entries.
+    if (!entering) animations.reverse();
 
-      entryList.unshift(
-        driver.delay(index * (animationProps.animationGap ?? 0))
-      );
-      exitList.unshift(
-        driver.delay(
-          (totalParts - index - 1) * (animationProps.animationGap ?? 0)
-        )
-      );
+    const turn = entering ? index : totalParts - index - 1;
+    animations.unshift(
+      driver.delay(staggered ? turn * (animationProps.animationGap ?? 0) : 0)
+    );
 
-      return { entryList, exitList };
-    }, [
-      animationProps,
-      circularEntryAnimation,
-      circularExitAnimation,
-      driver,
-      index,
-      linearEntryAnimation,
-      linearExitAnimation,
-      opacityEntryAnimation,
-      opacityExitAnimation,
-      totalParts,
-    ]);
+    return animationProps.animationCombinationType ===
+      AnimationCombinationType.SEQUENCE
+      ? driver.sequence(animations)
+      : driver.parallel(animations);
+  };
+
+  // Read when an animation starts, so that showing and hiding keep the same
+  // identity when a number changes and nothing replays on its own.
+  const buildAnimationRef = React.useRef(buildAnimation);
+  React.useLayoutEffect(() => {
+    buildAnimationRef.current = buildAnimation;
+  });
 
   /**
    * Counts show/hide requests so a hide that a later show interrupted can't
@@ -205,32 +238,45 @@ export const useCombinedAnimation = ({
    */
   const visibilityRequestRef = React.useRef(0);
 
+  const move = React.useCallback(
+    (
+      entering: boolean,
+      onEnd: (() => void) | undefined,
+      staggered: boolean
+    ) => {
+      const request = ++visibilityRequestRef.current;
+      shownRef.current = entering;
+      const finish = () => {
+        if (visibilityRequestRef.current !== request) return;
+        movingRef.current = null;
+        if (!entering) setComponentVisible(false);
+        onEnd?.();
+      };
+
+      const animation = buildAnimationRef.current(entering, staggered);
+      if (animation === undefined) {
+        finish();
+        return;
+      }
+      movingRef.current = { onEnd };
+      driver.start(animation, finish);
+    },
+    [driver]
+  );
+
+  const animates = animationProps !== undefined;
+
   /**
    * Function to hide the component by performing the animation configs passed.
    * `onEnd` is called once it is hidden, unless a later show or hide replaced
    * this one.
    */
   const hideComponent = React.useCallback(
-    (onEnd?: () => void) => {
-      const request = ++visibilityRequestRef.current;
-      const markHidden = () => {
-        if (visibilityRequestRef.current !== request) return;
-        setComponentVisible(false);
-        onEnd?.();
-      };
-
-      if (exitAnimationList) {
-        const animation =
-          animationProps?.animationCombinationType ===
-          AnimationCombinationType.SEQUENCE
-            ? driver.sequence(exitAnimationList)
-            : driver.parallel(exitAnimationList);
-        driver.start(animation, markHidden);
-      } else {
-        markHidden();
-      }
-    },
-    [animationProps?.animationCombinationType, driver, exitAnimationList]
+    (onEnd?: () => void) => move(false, onEnd, true),
+    // A new identity when animations are switched on or off, so that a
+    // running one is replaced.
+    // eslint-disable-next-line react-hooks/exhaustive-deps, @eslint-react/exhaustive-deps -- a new identity when animations are switched on or off.
+    [move, animates]
   );
 
   /**
@@ -245,25 +291,28 @@ export const useCombinedAnimation = ({
    */
   const showComponent = React.useCallback(
     (onEnd?: () => void) => {
-      const request = ++visibilityRequestRef.current;
       setComponentVisible(true);
-      const markShown = () => {
-        if (visibilityRequestRef.current === request) onEnd?.();
-      };
-
-      if (entryAnimationList) {
-        const animation =
-          animationProps?.animationCombinationType ===
-          AnimationCombinationType.SEQUENCE
-            ? driver.sequence(entryAnimationList)
-            : driver.parallel(entryAnimationList);
-        driver.start(animation, markShown);
-      } else {
-        markShown();
-      }
+      move(true, onEnd, true);
     },
-    [animationProps?.animationCombinationType, driver, entryAnimationList]
+    // eslint-disable-next-line react-hooks/exhaustive-deps, @eslint-react/exhaustive-deps -- a new identity when animations are switched on or off.
+    [move, animates]
   );
+
+  // An entry or exit that is running was built for the old numbers, so it
+  // starts again from where it is, without waiting its turn a second time.
+  const targetRadius = radius ?? contextRadius;
+  const fromAngle = startAngle ?? contextStartAngle;
+  const builtForRef = React.useRef([targetRadius, radians, fromAngle]);
+  React.useEffect(() => {
+    const [builtRadius, builtRadians, builtFrom] = builtForRef.current;
+    builtForRef.current = [targetRadius, radians, fromAngle];
+    const changed =
+      builtRadius !== targetRadius ||
+      builtRadians !== radians ||
+      builtFrom !== fromAngle;
+    if (!changed || movingRef.current === null) return;
+    move(shownRef.current, movingRef.current.onEnd, false);
+  }, [move, targetRadius, radians, fromAngle]);
 
   return {
     opacityValue,

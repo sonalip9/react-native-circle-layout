@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 
 import type { AnimatedNode, AnimationDriver } from '../animation/types';
 import { getDonutSectorPath, getSectorPath } from '../utils';
@@ -13,9 +13,10 @@ type UseAnimatedSectorPath<D extends AnimationDriver> = {
    */
   radius: AnimatedNode<D> | number;
   /**
-   * The angle at which the sector starts, in radians.
+   * The angle at which the sector starts, in radians. When this is an animated
+   * node, the path follows it, the radius and the end angle with listeners.
    */
-  startAngle: number;
+  startAngle: AnimatedNode<D> | number;
   /**
    * The angle at which the sector ends. Can be a static number or an animated node.
    */
@@ -40,6 +41,11 @@ type UseAnimatedSectorPath<D extends AnimationDriver> = {
    */
   maxRadius?: number;
   /**
+   * The start angle the path starts from when `startAngle` is animated.
+   * @default 0
+   */
+  initialStartAngle?: number;
+  /**
    * The radius the path starts from when both `radius` and `endAngle` are
    * animated. A listener only learns a value when the value changes, so
    * without this the path starts from 0 until the radius first moves.
@@ -54,7 +60,11 @@ type UseAnimatedSectorPath<D extends AnimationDriver> = {
   initialEndAngle?: number;
 };
 
-type PathBuilder = (radius: number, endAngle: number) => string;
+type PathBuilder = (
+  radius: number,
+  startAngle: number,
+  endAngle: number
+) => string;
 
 /**
  * Derives the sector path when at most one of `radius` and `endAngle` is
@@ -85,7 +95,7 @@ function deriveSectorPath<D extends AnimationDriver>({
   maxRadius: number | undefined;
 }): AnimatedNode<D> | string | undefined {
   if (typeof radius === 'number' && typeof endAngle === 'number') {
-    return buildPath(radius, endAngle);
+    return buildPath(radius, startAngle, endAngle);
   }
 
   if (typeof endAngle === 'number') {
@@ -97,9 +107,13 @@ function deriveSectorPath<D extends AnimationDriver>({
           'resting radius) to fix this.'
       );
     }
-    return driver.interpolate(radius, (s) => buildPath(s, endAngle), {
-      endValue: maxRadius,
-    }) as AnimatedNode<D>;
+    return driver.interpolate(
+      radius,
+      (s) => buildPath(s, startAngle, endAngle),
+      {
+        endValue: maxRadius,
+      }
+    ) as AnimatedNode<D>;
   }
 
   if (typeof radius === 'number') {
@@ -109,11 +123,15 @@ function deriveSectorPath<D extends AnimationDriver>({
     // linearly and distorts the arc. The large-arc flag flips at half a
     // turn, so that point is a breakpoint: blending across it would give
     // a fractional flag, which is not a valid arc.
-    return driver.interpolate(endAngle, (a) => buildPath(radius, a), {
-      startValue: startAngle,
-      endValue: startAngle + Math.PI * 2,
-      breakpoints: [startAngle + Math.PI],
-    }) as AnimatedNode<D>;
+    return driver.interpolate(
+      endAngle,
+      (a) => buildPath(radius, startAngle, a),
+      {
+        startValue: startAngle,
+        endValue: startAngle + Math.PI * 2,
+        breakpoints: [startAngle + Math.PI],
+      }
+    ) as AnimatedNode<D>;
   }
 
   // Both are animated. Listeners can only follow plain animated values, so
@@ -121,71 +139,76 @@ function deriveSectorPath<D extends AnimationDriver>({
   return undefined;
 }
 
+/** The numbers a sector path is built from. */
+type SectorNumbers = { radius: number; startAngle: number; endAngle: number };
+
+const SECTOR_KEYS = ['radius', 'startAngle', 'endAngle'] as const;
+
 /**
- * Follows two animated values with listeners and rebuilds the path whenever
- * either one moves.
+ * Follows a sector's animated values with listeners and rebuilds the path
+ * whenever one moves.
  * @param input The driver, the values to follow and where they start.
  * @param input.driver The driver whose listeners are used.
- * @param input.buildPath Builds the path for a radius and an end angle.
- * @param input.radius The animated radius, or undefined to follow nothing.
- * @param input.endAngle The animated end angle, or undefined to follow nothing.
- * @param input.initialRadius The radius to start from.
- * @param input.initialEndAngle The end angle to start from.
- * @returns The latest path.
+ * @param input.buildPath Builds the path for a sector's numbers.
+ * @param input.values The sector's numbers and animated nodes, or undefined
+ * to follow nothing. A plain number is used as it is.
+ * @param input.initial The numbers each node starts from.
+ * @returns The latest path, or an empty one until something is known.
  */
 function useListenedSectorPath<D extends AnimationDriver>({
   driver,
   buildPath,
-  radius,
-  endAngle,
-  initialRadius,
-  initialEndAngle,
+  values,
+  initial,
 }: {
   driver: D;
   buildPath: PathBuilder;
-  radius: AnimatedNode<D> | undefined;
-  endAngle: AnimatedNode<D> | undefined;
-  initialRadius: number | undefined;
-  initialEndAngle: number | undefined;
+  values: Record<keyof SectorNumbers, AnimatedNode<D> | number> | undefined;
+  initial: Partial<SectorNumbers>;
 }): string {
-  const isSeeded = initialRadius !== undefined || initialEndAngle !== undefined;
-  const [path, setPath] = useState(() =>
-    isSeeded ? buildPath(initialRadius ?? 0, initialEndAngle ?? 0) : ''
-  );
-  const currentRadiusRef = useRef(initialRadius ?? 0);
-  const currentEndAngleRef = useRef(initialEndAngle ?? 0);
+  const [heard, setHeard] = useState<Partial<SectorNumbers>>({});
+  const radius = values?.radius;
+  const startAngle = values?.startAngle;
+  const endAngle = values?.endAngle;
 
-  useEffect(() => {
-    if (radius === undefined || endAngle === undefined) return;
-
-    const recalculatePath = () => {
-      setPath(buildPath(currentRadiusRef.current, currentEndAngleRef.current));
-    };
-
-    const removeRadiusListener = driver.addValueListener(radius, (value) => {
-      currentRadiusRef.current = value;
-      recalculatePath();
+  // A layout effect, so that it listens before anything sets these values
+  // from an effect.
+  useLayoutEffect(() => {
+    const nodes = { radius, startAngle, endAngle };
+    const removers = SECTOR_KEYS.flatMap((key) => {
+      const node = nodes[key];
+      if (node === undefined || typeof node === 'number') return [];
+      return driver.addValueListener(node, (value) => {
+        setHeard((previous) => ({ ...previous, [key]: value }));
+      });
     });
-    const removeEndAngleListener = driver.addValueListener(
-      endAngle,
-      (value) => {
-        currentEndAngleRef.current = value;
-        recalculatePath();
-      }
-    );
 
     return () => {
-      removeRadiusListener();
-      removeEndAngleListener();
+      removers.forEach((remove) => remove());
+      // Whatever follows next starts from `initial`, not from old numbers.
+      if (removers.length > 0) setHeard({});
     };
-  }, [driver, radius, endAngle, buildPath]);
+  }, [driver, radius, startAngle, endAngle]);
 
-  return path;
+  if (values === undefined) return '';
+  const isSeeded = SECTOR_KEYS.some((key) => initial[key] !== undefined);
+  if (!isSeeded && Object.keys(heard).length === 0) return '';
+
+  const read = (key: keyof SectorNumbers) => {
+    const value = values[key];
+    return typeof value === 'number'
+      ? value
+      : (heard[key] ?? initial[key] ?? 0);
+  };
+  return buildPath(read('radius'), read('startAngle'), read('endAngle'));
 }
 
 /**
  * Derives the SVG path for an animated sector from a (possibly animated)
  * radius and end angle.
+ *
+ * With an animated `startAngle`, all three values are followed with
+ * listeners.
  *
  * Animated numeric nodes only carry numbers, so a path string can't be
  * driven by a single animated node. When only one of `radius`/`endAngle` is
@@ -202,11 +225,12 @@ function useListenedSectorPath<D extends AnimationDriver>({
  * @param props The properties for deriving the animated sector path.
  * @param props.driver The driver used to power the animated interpolations.
  * @param props.radius The radius of the sector. Can be a static number or an animated node.
- * @param props.startAngle The angle at which the sector starts, in radians.
+ * @param props.startAngle The angle at which the sector starts, in radians. Can be a static number or an animated node.
  * @param props.endAngle The angle at which the sector ends. Can be a static number or an animated node.
  * @param props.center The center point of the circle on which the sector is drawn.
  * @param props.innerRadius When provided and > 0, the path describes an annular sector (donut slice) instead of a full sector pie slice.
  * @param props.maxRadius The maximum value `radius` will animate through. Required for a correct path whenever `radius` is an animated node.
+ * @param props.initialStartAngle The start angle the path starts from when it is animated.
  * @param props.initialRadius The radius the path starts from when both values are animated.
  * @param props.initialEndAngle The end angle the path starts from when both values are animated.
  * @returns The animated (or static) SVG path for the sector.
@@ -220,47 +244,65 @@ export const useAnimatedSectorPath = <D extends AnimationDriver>({
   innerRadius,
   maxRadius,
   initialRadius,
+  initialStartAngle,
   initialEndAngle,
 }: UseAnimatedSectorPath<D>): AnimatedNode<D> | string => {
   const buildPath = useCallback(
-    (r: number, a: number) =>
+    (r: number, from: number, to: number) =>
       innerRadius && innerRadius > 0
         ? getDonutSectorPath({
             radius: r,
-            innerRadius,
-            startAngle,
-            endAngle: a,
+            // A shrinking sector can pass through its new inner radius.
+            innerRadius: Math.min(innerRadius, r),
+            startAngle: from,
+            endAngle: to,
             center,
           })
-        : getSectorPath({ radius: r, startAngle, endAngle: a, center }),
-    [innerRadius, startAngle, center]
+        : getSectorPath({
+            radius: r,
+            startAngle: from,
+            endAngle: to,
+            center,
+          }),
+    [innerRadius, center]
   );
-  const bothListenable =
-    driver.isAnimatedValue(radius) && driver.isAnimatedValue(endAngle);
+  const followsStart = driver.isAnimatedValue(startAngle);
+  const isListened =
+    followsStart ||
+    (driver.isAnimatedValue(radius) && driver.isAnimatedValue(endAngle));
 
   const derivedPath = useMemo(
     () =>
-      bothListenable
+      isListened
         ? undefined
         : deriveSectorPath({
             driver,
             buildPath,
             radius,
             endAngle,
-            startAngle,
+            startAngle: startAngle as number,
             maxRadius,
           }),
-    [bothListenable, driver, buildPath, radius, endAngle, startAngle, maxRadius]
+    [isListened, driver, buildPath, radius, endAngle, startAngle, maxRadius]
   );
 
-  const listenerPath = useListenedSectorPath({
+  const listenedPath = useListenedSectorPath({
     driver,
     buildPath,
-    radius: bothListenable ? (radius as AnimatedNode<D>) : undefined,
-    endAngle: bothListenable ? (endAngle as AnimatedNode<D>) : undefined,
-    initialRadius,
-    initialEndAngle,
+    values: isListened
+      ? {
+          radius: radius as AnimatedNode<D> | number,
+          startAngle: startAngle as AnimatedNode<D> | number,
+          endAngle: endAngle as AnimatedNode<D> | number,
+        }
+      : undefined,
+    initial: {
+      radius: initialRadius,
+      // A plain start angle is read directly.
+      startAngle: followsStart ? initialStartAngle : undefined,
+      endAngle: initialEndAngle,
+    },
   });
 
-  return bothListenable ? listenerPath : (derivedPath ?? '');
+  return isListened ? listenedPath : (derivedPath ?? '');
 };
