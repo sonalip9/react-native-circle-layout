@@ -103,6 +103,17 @@ export function validateWeights(weights: number[], count: number): string[] {
 }
 
 /**
+ * Throws one error listing every problem found, if there is any.
+ * @param errors The error messages found
+ * @throws {Error} If `errors` is not empty
+ */
+export function throwIfErrors(errors: string[]): void {
+  if (errors.length > 0) {
+    throw new Error(errors.join('\n'));
+  }
+}
+
+/**
  * Validates the props passed to the CircleLayout component.
  * Throws one error listing every problem found.
  * @param props The properties passed to the component
@@ -137,9 +148,7 @@ export function validateProps<D extends AnimationDriver>(
     errors.push(...validateBgConfig(props.bgConfig, count, props.radius));
   }
 
-  if (errors.length > 0) {
-    throw new Error(errors.join('\n'));
-  }
+  throwIfErrors(errors);
 }
 
 /**
@@ -171,6 +180,26 @@ export function getExpandedRadiusWarning<D extends AnimationDriver>({
 }
 
 /**
+ * Fills in the default angles and wraps them into their canonical ranges.
+ * @param angles The angles as passed by the caller
+ * @param angles.startAngle The starting angle, in radians
+ * @param angles.sweepAngle The sweep angle, in radians
+ * @returns The normalized startAngle and sweepAngle
+ */
+export function normalizeAngles({
+  startAngle = 0,
+  sweepAngle = 2 * Math.PI,
+}: {
+  startAngle?: number;
+  sweepAngle?: number;
+}): { startAngle: number; sweepAngle: number } {
+  return {
+    startAngle: normalizeAngle(startAngle),
+    sweepAngle: normalizeSweepAngle(sweepAngle),
+  };
+}
+
+/**
  * Fills in default angles and wraps them into their canonical ranges.
  * Expects props that already passed {@link validateProps}.
  * @param props The properties passed to the component
@@ -184,7 +213,6 @@ export function normalizeProps<D extends AnimationDriver>(
 } {
   return {
     ...props,
-    sweepAngle: normalizeSweepAngle(props.sweepAngle ?? 2 * Math.PI),
-    startAngle: normalizeAngle(props.startAngle ?? 0),
+    ...normalizeAngles(props),
   };
 }

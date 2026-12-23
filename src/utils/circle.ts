@@ -212,6 +212,21 @@ export function computeSectorAngles(
 }
 
 /**
+ * The angle of the point `index` even steps after the start angle.
+ * @param startAngle The angle of the first point, in radians.
+ * @param sectorAngle The angle between two consecutive points, in radians.
+ * @param index How many steps from the first point.
+ * @returns The angle, in radians, not wrapped to one turn.
+ */
+export function evenAngle(
+  startAngle: number,
+  sectorAngle: number,
+  index: number
+): number {
+  return startAngle + sectorAngle * index;
+}
+
+/**
  * The input for {@link computeComponentAngles}.
  */
 export type ComponentAnglesInput = {
@@ -279,9 +294,8 @@ export function computeComponentAngles({
   return {
     ...sectorInfo,
     sectorAngles: Array<number>(count).fill(sectorAngle),
-    componentAngles: Array.from(
-      { length: count },
-      (_, i) => startAngle + sectorAngle * i
+    componentAngles: Array.from({ length: count }, (_, i) =>
+      evenAngle(startAngle, sectorAngle, i)
     ),
   };
 }

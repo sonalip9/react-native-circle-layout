@@ -158,3 +158,16 @@ describe('weighted position hooks', () => {
     expect(result.current[1]!.angle).toBeCloseTo(Math.PI / 2);
   });
 });
+
+describe('position hook angles', () => {
+  it('wraps a negative startAngle as CircleLayout does', async () => {
+    const config = { count: 4, radius: RADIUS, startAngle: -Math.PI / 2 };
+    const { result } = await renderHook(() => ({
+      all: useCirclePositions(config),
+      one: useCirclePosition({ index: 0, ...config }),
+    }));
+
+    expect(result.current.all[0]!.angle).toBeCloseTo((3 * Math.PI) / 2);
+    expect(result.current.one.angle).toBeCloseTo((3 * Math.PI) / 2);
+  });
+});

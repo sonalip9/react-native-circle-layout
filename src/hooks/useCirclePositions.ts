@@ -1,7 +1,11 @@
 import { useMemo } from 'react';
 import { pointOnCircle } from '../utils';
-import { computeComponentAngles, normalizeSweepAngle } from '../utils/circle';
-import { validateWeights } from '../utils/validation';
+import { computeComponentAngles, evenAngle } from '../utils/circle';
+import {
+  normalizeAngles,
+  throwIfErrors,
+  validateWeights,
+} from '../utils/validation';
 
 /**
  * A point on the circle. `x` and `y` are offsets from the center in screen
@@ -43,28 +47,25 @@ function toPosition(radians: number, radius: number): CirclePosition {
 
 /**
  * The angles `CircleLayout` gives `count` components.
- * @param count - The number of points.
- * @param startAngle - The starting angle.
- * @param sweepAngle - The sweep angle.
- * @param weights - Optional weights, one per point.
- * @returns The angle of each point and the even step between them.
+ * @param config - The count, angles and weights passed to the hook.
+ * @param config.count - The number of points.
+ * @param config.weights - Optional weights, one per point.
+ * @returns The angle of each point, the even step between them and the
+ * normalized start angle.
  * @throws {Error} If `weights` is not one positive finite number per point.
  */
-function pointAngles(
-  count: number,
-  startAngle: number,
-  sweepAngle: number,
-  weights: number[] | undefined
-) {
-  const errors = weights ? validateWeights(weights, count) : [];
-  if (errors.length > 0) throw new Error(errors.join('\n'));
+function pointAngles({
+  count,
+  weights,
+  ...angles
+}: Omit<CirclePositionsConfig, 'radius'>) {
+  throwIfErrors(weights ? validateWeights(weights, count) : []);
 
-  return computeComponentAngles({
-    count,
+  const { startAngle, sweepAngle } = normalizeAngles(angles);
+  return {
     startAngle,
-    sweepAngle: normalizeSweepAngle(sweepAngle),
-    weights,
-  });
+    ...computeComponentAngles({ count, startAngle, sweepAngle, weights }),
+  };
 }
 
 /**
@@ -94,8 +95,8 @@ function useStableWeights(weights: number[] | undefined): number[] | undefined {
 export function useCirclePositions({
   count,
   radius,
-  startAngle = 0,
-  sweepAngle = 2 * Math.PI,
+  startAngle,
+  sweepAngle,
   weights,
 }: CirclePositionsConfig): CirclePosition[] {
   const stableWeights = useStableWeights(weights);
@@ -103,12 +104,12 @@ export function useCirclePositions({
   return useMemo(() => {
     if (count <= 0 && !stableWeights?.length) return [];
 
-    return pointAngles(
+    return pointAngles({
       count,
       startAngle,
       sweepAngle,
-      stableWeights
-    ).componentAngles.map((radians) => toPosition(radians, radius));
+      weights: stableWeights,
+    }).componentAngles.map((radians) => toPosition(radians, radius));
   }, [count, radius, startAngle, sweepAngle, stableWeights]);
 }
 
@@ -130,24 +131,24 @@ export function useCirclePosition({
   index,
   count,
   radius,
-  startAngle = 0,
-  sweepAngle = 2 * Math.PI,
+  startAngle,
+  sweepAngle,
   weights,
 }: CirclePositionsConfig & { index: number }): CirclePosition {
   const stableWeights = useStableWeights(weights);
 
   return useMemo(() => {
-    const { componentAngles, sectorAngle } = pointAngles(
+    const points = pointAngles({
       count,
       startAngle,
       sweepAngle,
-      stableWeights
-    );
+      weights: stableWeights,
+    });
     // Evenly spaced points carry on past either end, but a weighted layout
     // has no spacing to carry on with.
     const radians = stableWeights
-      ? componentAngles[index]
-      : startAngle + sectorAngle * index;
+      ? points.componentAngles[index]
+      : evenAngle(points.startAngle, points.sectorAngle, index);
     if (radians === undefined) {
       throw new Error(`Index (${index}) has no weight`);
     }
