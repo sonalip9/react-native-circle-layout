@@ -1,292 +1,382 @@
-# Graph Report - react-native-circle-layout  (2026-09-14)
+# Graph Report - react-native-circle-layout  (2026-12-23)
 
 ## Corpus Check
-- 101 files · ~61,079 words
+- 122 files · ~72,475 words
 - Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 8 file(s) not represented in the graph (top: (none) 7, .css 1)
 
 ## Summary
-- 726 nodes · 1089 edges · 62 communities (44 shown, 18 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.88)
+- 911 nodes · 1579 edges · 80 communities (58 shown, 22 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 17 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6a70bd18`
+- Built from commit: `e0f09c59`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Community 0|Community 0]]
-- [[_COMMUNITY_Core Layout & Animation|Core Layout & Animation]]
-- [[_COMMUNITY_Dev Dependencies & Turbo|Dev Dependencies & Turbo]]
-- [[_COMMUNITY_Example App Dependencies|Example App Dependencies]]
-- [[_COMMUNITY_Expo App Config|Expo App Config]]
-- [[_COMMUNITY_Circle Math & Geometry|Circle Math & Geometry]]
-- [[_COMMUNITY_TypeScript Config|TypeScript Config]]
-- [[_COMMUNITY_CICD & Workflows|CI/CD & Workflows]]
-- [[_COMMUNITY_Example TypeScript Config|Example TypeScript Config]]
-- [[_COMMUNITY_Community 10|Community 10]]
-- [[_COMMUNITY_Package Metadata|Package Metadata]]
-- [[_COMMUNITY_Agent Documentation|Agent Documentation]]
-- [[_COMMUNITY_Release Configuration|Release Configuration]]
-- [[_COMMUNITY_Architecture Decisions|Architecture Decisions]]
-- [[_COMMUNITY_Community 15|Community 15]]
-- [[_COMMUNITY_Metro Bundler Config|Metro Bundler Config]]
-- [[_COMMUNITY_Community 17|Community 17]]
-- [[_COMMUNITY_Community 18|Community 18]]
-- [[_COMMUNITY_Package Scripts|Package Scripts]]
-- [[_COMMUNITY_Community 20|Community 20]]
-- [[_COMMUNITY_Community 21|Community 21]]
-- [[_COMMUNITY_Community 22|Community 22]]
-- [[_COMMUNITY_Grid-to-Circle Morph|Grid-to-Circle Morph]]
-- [[_COMMUNITY_Agent Issue System|Agent Issue System]]
-- [[_COMMUNITY_Prettier Config|Prettier Config]]
-- [[_COMMUNITY_Donut Chart Screen|Donut Chart Screen]]
-- [[_COMMUNITY_Library Builder Config|Library Builder Config]]
-- [[_COMMUNITY_Package Exports|Package Exports]]
-- [[_COMMUNITY_Jest Config|Jest Config]]
-- [[_COMMUNITY_Peer Dependencies|Peer Dependencies]]
-- [[_COMMUNITY_Builder Bob Config|Builder Bob Config]]
-- [[_COMMUNITY_Publish Config|Publish Config]]
-- [[_COMMUNITY_Repository Info|Repository Info]]
-- [[_COMMUNITY_Build TypeScript Config|Build TypeScript Config]]
-- [[_COMMUNITY_ESLint Config|ESLint Config]]
-- [[_COMMUNITY_Android Icon Foreground|Android Icon Foreground]]
-- [[_COMMUNITY_Android Icon Monochrome|Android Icon Monochrome]]
-- [[_COMMUNITY_Favicon Asset|Favicon Asset]]
-- [[_COMMUNITY_App Icon Asset|App Icon Asset]]
-- [[_COMMUNITY_Splash Icon Asset|Splash Icon Asset]]
-- [[_COMMUNITY_Bug Report Template|Bug Report Template]]
-- [[_COMMUNITY_CI Build Library|CI Build Library]]
-- [[_COMMUNITY_CI Lint Job|CI Lint Job]]
-- [[_COMMUNITY_CI Test Job|CI Test Job]]
-- [[_COMMUNITY_Deploy Pages Workflow|Deploy Pages Workflow]]
-- [[_COMMUNITY_EAS Build Workflow|EAS Build Workflow]]
-- [[_COMMUNITY_NPM Publish Workflow|NPM Publish Workflow]]
-- [[_COMMUNITY_Community 51|Community 51]]
-- [[_COMMUNITY_Community 52|Community 52]]
-- [[_COMMUNITY_Community 53|Community 53]]
-- [[_COMMUNITY_Community 54|Community 54]]
-- [[_COMMUNITY_Community 57|Community 57]]
-- [[_COMMUNITY_Community 58|Community 58]]
-- [[_COMMUNITY_Community 59|Community 59]]
-- [[_COMMUNITY_Community 60|Community 60]]
-- [[_COMMUNITY_Community 62|Community 62]]
-- [[_COMMUNITY_Community 63|Community 63]]
-- [[_COMMUNITY_Community 66|Community 66]]
+- devDependencies
+- circle.ts
+- app/index.tsx
+- compilerOptions
+- dependencies
+- expo
+- useCombinedAnimation.test.tsx
+- Props
+- Contributing Guide
+- compilerOptions
+- Domain Context - react-native-circle-layout
+- package.json
+- Triage Labels mapping
+- CircleLayoutComponent.test.tsx
+- CircleLayout (exported component)
+- CircleLayoutContext
+- CircularNavMenu.tsx
+- CircleLayoutProvider
+- src/index.tsx (public API)
+- release-it
+- CircleLayout Component
+- AnimationProps (type)
+- Contributor Covenant Code of Conduct
+- scripts
+- Domain Docs
+- @testing-library/react-native
+- Triage Labels
+- Domain Context — react-native-circle-layout
+- jest
+- Issue tracker: GitHub
+- prettier
+- create-react-native-library
+- exports
+- Issue Tracker Agent Skill
+- peerDependencies
+- eslint.config.mjs
+- Android Icon Foreground (Adaptive Icon Layer)
+- Android Monochrome Icon (App Logo - Arrow/Chevron Mark)
+- Example App Favicon (favicon.png)
+- App Icon (icon.png)
+- Splash Icon (Concentric Circles)
+- Bug Report Issue Template
+- build-library job
+- lint job
+- test job
+- Deploy Pages Workflow
+- EAS Build Workflow
+- Release Workflow (npm-publish)
+- react-native-builder-bob
+- publishConfig
+- repository
+- tsconfig.build.json
+- example/package.json
+- rnAnimatedDriver.ts
+- CLAUDE.md project instructions
+- MotiIntegration.tsx
+- Issue Template Config
+- GestureSelector.tsx
+- NestedRingMenu.tsx
+- src/index.tsx
+- ReanimatedDriver.tsx
+- src/types.ts
+- CircleLayout
+- MediaReel.tsx
+- AnimationDriver
+- turbo.json
+- CircleLayout.test.tsx
+- typedoc.json
+- rerenders.test.tsx
+- atoms/index.ts
+- DriverMetrics.tsx
+- ADR-0002: totalParts invariant for partial arcs
+- CircleLayoutArray.test.tsx
+- ADR-0001: Imperative ref API for show/hide
+- commitlint
+- peerDependenciesMeta
+- bugs
 
 ## God Nodes (most connected - your core abstractions)
-1. `compilerOptions` - 26 edges
-2. `compilerOptions` - 16 edges
-3. `AnimationType` - 16 edges
-4. `expo` - 15 edges
-5. `CircleLayout()` - 15 edges
-6. `rnAnimatedDriver` - 15 edges
-7. `AnimationDriver` - 13 edges
-8. `CircleLayoutRef` - 13 edges
-9. `AnimationCombinationType` - 12 edges
-10. `CircleLayoutContext` - 11 edges
+1. `AnimationDriver` - 30 edges
+2. `compilerOptions` - 24 edges
+3. `AnimationType` - 21 edges
+4. `CircleLayout()` - 20 edges
+5. `rnAnimatedDriver` - 18 edges
+6. `Box` - 17 edges
+7. `compilerOptions` - 16 edges
+8. `@testing-library/react-native` - 16 edges
+9. `expo` - 15 edges
+10. `AnimationCombinationType` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `ADR-0002: totalParts invariant for partial arcs` --conceptually_related_to--> `total parts`  [INFERRED]
-  docs/adr/0002-totalparts-invariant-for-partial-arcs.md → CONTEXT.md
-- `example package` --conceptually_related_to--> `example app`  [INFERRED]
-  pnpm-workspace.yaml → CONTRIBUTING.md
 - `pnpm Workspace Config` --conceptually_related_to--> `CircleLayout Component`  [INFERRED]
   pnpm-workspace.yaml → AGENTS.md
+- `example package` --conceptually_related_to--> `example app`  [INFERRED]
+  pnpm-workspace.yaml → CONTRIBUTING.md
 - `OrbitRing()` --calls--> `useCirclePositions()`  [EXTRACTED]
   example/src/app/OrbitalAnimation.tsx → src/hooks/useCirclePositions.ts
-- `ADR-0001: Imperative ref API for show/hide` --references--> `CircleLayoutRef (type)`  [INFERRED]
-  docs/adr/0001-imperative-ref-api.md → README.md
+- `CLAUDE.md project instructions` --conceptually_related_to--> `graphify query/path/explain workflow`  [INFERRED]
+  CLAUDE.md → .github/copilot-instructions.md
+- `build-web job` --references--> `example app`  [EXTRACTED]
+  .github/workflows/ci.yml → CONTRIBUTING.md
 
 ## Import Cycles
 - None detected.
 
 ## Hyperedges (group relationships)
-- **CircleLayout Component Hierarchy** — agents_circlelayout, agents_circlelayoutprovider, agents_circlelayoutcontext, agents_circlelayoutcontent, agents_circlelayoutcomponent, agents_bg [EXTRACTED 1.00]
-- **Animation Hook Pipeline** — agents_circlelayoutcomponent, agents_useanimation, agents_usecombinedanimation, agents_useanimatedsectorpath [EXTRACTED 1.00]
-- **Agent Skills System** — agents_issue_tracker, agents_triage_labels, agents_domain_docs, agents_github_issues [EXTRACTED 1.00]
+- **Agent Skills System** — docs_agents_issue_tracker, agents_triage_labels, agents_domain_docs, agents_github_issues [EXTRACTED 1.00]
 
-## Communities (62 total, 18 thin omitted)
+## Communities (80 total, 22 thin omitted)
 
-### Community 0 - "Community 0"
-Cohesion: 0.04
-Nodes (45): devDependencies, commitlint, @commitlint/config-conventional, del-cli, eslint, @eslint-community/eslint-plugin-eslint-comments, @eslint/compat, eslint-config-prettier (+37 more)
-
-### Community 1 - "Core Layout & Animation"
-Cohesion: 0.07
-Nodes (45): rnAnimatedDriver, RNAnimationConfig, AnimatedNode, AnimationDriver, DriverComposite, DriverConfig, DriverValue, Android Icon Background (+37 more)
-
-### Community 3 - "Dev Dependencies & Turbo"
-Cohesion: 0.07
-Nodes (28): compilerOptions, allowUnreachableCode, allowUnusedLabels, customConditions, esModuleInterop, forceConsistentCasingInFileNames, jsx, lib (+20 more)
-
-### Community 4 - "Example App Dependencies"
+### Community 0 - "devDependencies"
 Cohesion: 0.06
-Nodes (35): dependencies, expo, @expo/metro-runtime, expo-router, expo-splash-screen, expo-status-bar, expo-system-ui, moti (+27 more)
+Nodes (34): devDependencies, commitlint, @commitlint/config-conventional, del-cli, eslint, @eslint-community/eslint-plugin-eslint-comments, @eslint/compat, eslint-config-prettier (+26 more)
 
-### Community 5 - "Expo App Config"
+### Community 1 - "circle.ts"
+Cohesion: 0.06
+Nodes (54): ADR-0002, asAnimatedProp(), Bg, CircleLayoutArray(), CircleLayoutComponent, CircleLayoutContent(), CircleLayoutContext, deriveSectorPath() (+46 more)
+
+### Community 2 - "app/index.tsx"
+Cohesion: 0.07
+Nodes (47): Action, colorOptions, initialState, Playground(), reducer(), State, AppContext, AppContextValue (+39 more)
+
+### Community 3 - "compilerOptions"
+Cohesion: 0.07
+Nodes (26): compilerOptions, allowUnreachableCode, allowUnusedLabels, customConditions, esModuleInterop, forceConsistentCasingInFileNames, jsx, lib (+18 more)
+
+### Community 4 - "dependencies"
+Cohesion: 0.08
+Nodes (24): dependencies, expo, expo-constants, @expo/dom-webview, expo-linking, @expo/metro-runtime, expo-router, expo-splash-screen (+16 more)
+
+### Community 5 - "expo"
 Cohesion: 0.06
 Nodes (30): backgroundColor, backgroundImage, foregroundImage, monochromeImage, adaptiveIcon, package, predictiveBackGestureEnabled, projectId (+22 more)
 
-### Community 6 - "Circle Math & Geometry"
-Cohesion: 0.12
-Nodes (23): center, UseAnimatedSectorPath, CirclePosition, CirclePositionsConfig, computePosition(), useCirclePosition(), useCirclePositions(), BgGeometry (+15 more)
+### Community 6 - "useCombinedAnimation.test.tsx"
+Cohesion: 0.21
+Nodes (5): useAnimation(), useCombinedAnimation, baseContext, HookResult, jsDriver
 
-### Community 7 - "TypeScript Config"
+### Community 7 - "Props"
 Cohesion: 0.08
 Nodes (25): AnimationCombinationType, AnimationConfig, `animationProps`, AnimationProps, AnimationType, Authors, `bgConfig`, BgConfig (+17 more)
 
-### Community 8 - "CI/CD & Workflows"
+### Community 8 - "Contributing Guide"
 Cohesion: 0.13
-Nodes (18): build-web job, CI Workflow, Contributing Guide, Conventional Commits specification, example app, pnpm workspaces, release-it, build job (deploy-pages) (+10 more)
+Nodes (18): Contributing Guide, Conventional Commits specification, example app, pnpm workspaces, release-it, build-web job, CI Workflow, build job (deploy-pages) (+10 more)
 
-### Community 9 - "Example TypeScript Config"
+### Community 9 - "compilerOptions"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowUnreachableCode, allowUnusedLabels, forceConsistentCasingInFileNames, noFallthroughCasesInSwitch, noImplicitReturns, noImplicitUseStrict, noStrictGenericChecks (+12 more)
 
-### Community 10 - "Community 10"
+### Community 10 - "Domain Context - react-native-circle-layout"
 Cohesion: 0.18
-Nodes (11): src/utils/circle.ts, animation gap, center component, circle layout (glossary term), Domain Context - react-native-circle-layout, polar-to-Cartesian, start angle, sweep angle (+3 more)
+Nodes (11): animation gap, center component, circle layout (glossary term), Domain Context - react-native-circle-layout, polar-to-Cartesian, start angle, sweep angle, total parts (+3 more)
 
-### Community 11 - "Package Metadata"
-Cohesion: 0.13
-Nodes (14): author, bugs, url, commitlint, extends, description, files, homepage (+6 more)
+### Community 11 - "package.json"
+Cohesion: 0.06
+Nodes (31): author, description, files, homepage, react, react-native, react-native-svg, keywords (+23 more)
 
-### Community 12 - "Agent Documentation"
+### Community 12 - "Triage Labels mapping"
 Cohesion: 0.33
 Nodes (6): needs-info label, needs-triage label, ready-for-agent label, ready-for-human label, Triage Labels mapping, wontfix label
 
-### Community 13 - "Release Configuration"
-Cohesion: 0.15
-Nodes (12): 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Attribution, Contributor Covenant Code of Conduct, Enforcement, Enforcement Guidelines (+4 more)
+### Community 13 - "CircleLayoutComponent.test.tsx"
+Cohesion: 0.27
+Nodes (5): baseContext, zeroCenterLayout, context, CircleLayoutContextType, VisibilityContext
 
-### Community 14 - "Architecture Decisions"
-Cohesion: 0.20
-Nodes (11): ADR-0001: Imperative ref API for show/hide, Consequences, Decision, Rationale, entry animation, exit animation, CircleLayout (exported component), CircleLayoutRef (type) (+3 more)
+### Community 14 - "CircleLayout (exported component)"
+Cohesion: 0.29
+Nodes (7): entry animation, exit animation, CircleLayout (exported component), CircleLayoutRef (type), hideComponents(), react-native-circle-layout README, showComponents()
 
-### Community 15 - "Community 15"
+### Community 15 - "CircleLayoutContext"
 Cohesion: 0.20
 Nodes (10): Bg (Background Sector), Bg[] (background sectors), CircleLayoutArray, CircleLayoutComponent (wrapper), CircleLayoutContent, CircleLayoutContext, useAnimatedSectorPath, useAnimation (+2 more)
 
-### Community 16 - "Metro Bundler Config"
-Cohesion: 0.22
-Nodes (8): config, framerMotionBundle, fs, { getDefaultConfig }, motiDir, path, root, { withMetroConfig }
+### Community 16 - "CircularNavMenu.tsx"
+Cohesion: 0.31
+Nodes (7): CircularNavMenu(), NAV_ITEMS, styles, ScreenHeader(), useCircleVisibilityRef(), sequenceAnimation(), CircleLayoutRef
 
-### Community 17 - "Community 17"
-Cohesion: 0.20
-Nodes (10): ADR-0002: totalParts invariant for partial arcs, Consequences, Decision, Rationale, ADR 0002 - totalParts Invariant for Partial Arcs, CircleLayoutProvider, React Context for Shared Props, totalParts invariant (+2 more)
+### Community 17 - "CircleLayoutProvider"
+Cohesion: 0.40
+Nodes (5): ADR 0002 - totalParts Invariant for Partial Arcs, CircleLayoutProvider, React Context for Shared Props, totalParts invariant, totalParts Invariant for Partial Arcs
 
-### Community 18 - "Community 18"
+### Community 18 - "src/index.tsx (public API)"
 Cohesion: 0.25
 Nodes (8): AnimationCombinationType, AnimationConfig, AnimationType, BgConfig, CircleLayoutProps, CircleLayoutRef, src/index.tsx (public API), animation combination type (glossary)
 
-### Community 19 - "Package Scripts"
+### Community 19 - "release-it"
 Cohesion: 0.17
 Nodes (12): commitMessage, tagName, release, publish, @release-it/conventional-changelog, name, release-it, preset (+4 more)
 
-### Community 20 - "Community 20"
+### Community 20 - "CircleLayout Component"
 Cohesion: 0.33
 Nodes (6): CircleLayout Component, Polar-to-Cartesian Conversion, Public API Surface, useAnimation Hook, useCombinedAnimation Hook, pnpm Workspace Config
 
-### Community 21 - "Community 21"
+### Community 21 - "AnimationProps (type)"
 Cohesion: 0.33
 Nodes (6): AnimationCombinationType (enum, README), AnimationConfig (type, README), AnimationProps (type), AnimationType (enum, README), BgConfig (type, README), CircleLayoutProps (type)
 
-### Community 22 - "Community 22"
+### Community 22 - "Contributor Covenant Code of Conduct"
+Cohesion: 0.06
+Nodes (27): Agent skills, Architecture, Commands, Domain docs, graphify, Issue tracker, Triage labels, react-native-circle-layout (+19 more)
+
+### Community 23 - "scripts"
 Cohesion: 0.22
-Nodes (8): Agent skills, Architecture, Commands, Domain docs, graphify, Issue tracker, Triage labels, react-native-circle-layout
+Nodes (9): scripts, clean, docs:api, example, lint, prepare, release, test (+1 more)
 
-### Community 23 - "Grid-to-Circle Morph"
-Cohesion: 0.25
-Nodes (8): scripts, clean, example, lint, prepare, release, test, typecheck
-
-### Community 24 - "Agent Issue System"
+### Community 24 - "Domain Docs"
 Cohesion: 0.33
 Nodes (5): Before exploring, read these, Domain Docs, File structure, Flag ADR conflicts, Use the glossary's vocabulary
 
-### Community 25 - "Prettier Config"
-Cohesion: 0.29
-Nodes (6): Commit message convention, Contributing, Development workflow, Publishing to npm, Scripts, Sending a pull request
+### Community 25 - "@testing-library/react-native"
+Cohesion: 0.22
+Nodes (4): @testing-library/react-native, EXPECTED, LABELS, withHidden
 
-### Community 27 - "Library Builder Config"
+### Community 27 - "Domain Context — react-native-circle-layout"
 Cohesion: 0.33
 Nodes (5): Domain Context — react-native-circle-layout, Example app runtime, Glossary, Preferred terminology, What this library does NOT do
 
-### Community 28 - "Package Exports"
+### Community 28 - "jest"
 Cohesion: 0.33
 Nodes (6): jest, modulePathIgnorePatterns, preset, setupFilesAfterEnv, testPathIgnorePatterns, transformIgnorePatterns
 
-### Community 29 - "Jest Config"
+### Community 29 - "Issue tracker: GitHub"
 Cohesion: 0.29
 Nodes (6): Conventions, Issue tracker: GitHub, Triggers that should create an issue, When a skill says "fetch the relevant ticket", When a skill says "publish to the issue tracker", gh CLI
 
-### Community 30 - "Peer Dependencies"
+### Community 30 - "prettier"
 Cohesion: 0.33
 Nodes (6): prettier, quoteProps, singleQuote, tabWidth, trailingComma, useTabs
 
-### Community 31 - "Builder Bob Config"
+### Community 31 - "create-react-native-library"
 Cohesion: 0.40
 Nodes (5): create-react-native-library, languages, tools, type, version
 
-### Community 32 - "Publish Config"
-Cohesion: 0.40
-Nodes (5): default, exports, ./package.json, source, types
-
-### Community 33 - "Repository Info"
+### Community 33 - "Issue Tracker Agent Skill"
 Cohesion: 0.50
-Nodes (5): gh CLI for Issue Operations, GitHub Issues (sonalip9/react-native-circle-layout), Issue Tracker Agent Skill, Triage Labels, AGENTS.md - Project Documentation
+Nodes (5): gh CLI for Issue Operations, GitHub Issues (sonalip9/react-native-circle-layout), Triage Labels, Issue Tracker Agent Skill, AGENTS.md - Project Documentation
 
-### Community 34 - "Build TypeScript Config"
+### Community 34 - "peerDependencies"
 Cohesion: 0.50
 Nodes (4): peerDependencies, react, react-native, react-native-svg
 
-### Community 51 - "Community 51"
+### Community 35 - "eslint.config.mjs"
+Cohesion: 0.15
+Nodes (12): flatCompat, @eslint-community/eslint-plugin-eslint-comments, @eslint/compat, eslint-config-prettier, @eslint/eslintrc, @eslint/js, eslint-plugin-jest, eslint-plugin-jsdoc (+4 more)
+
+### Community 51 - "react-native-builder-bob"
 Cohesion: 0.50
 Nodes (4): react-native-builder-bob, output, source, targets
 
-### Community 52 - "Community 52"
+### Community 52 - "publishConfig"
 Cohesion: 0.67
 Nodes (3): publishConfig, access, registry
 
-### Community 53 - "Community 53"
+### Community 53 - "repository"
 Cohesion: 0.67
 Nodes (3): repository, type, url
 
-### Community 60 - "Community 60"
-Cohesion: 0.07
-Nodes (28): CircularNavMenu(), NAV_ITEMS, styles, AnimatedPressable, FAB_SPRING, ICONS, ITEM_ANIMATION, METRICS_ITEMS (+20 more)
+### Community 54 - "tsconfig.build.json"
+Cohesion: 0.50
+Nodes (3): ./tsconfig, exclude, extends
 
-### Community 62 - "Community 62"
+### Community 55 - "example/package.json"
 Cohesion: 0.05
-Nodes (36): COLORS, GestureSelector(), SNAP_SPRING, styles, Action, colorOptions, initialState, State (+28 more)
+Nodes (40): config, framerMotionBundle, fs, { getDefaultConfig }, motiDir, path, root, { withMetroConfig } (+32 more)
 
-### Community 63 - "Community 63"
-Cohesion: 0.06
-Nodes (40): DATA, styles, TOTAL, Button, ButtonComponent(), ButtonComponentProps, ButtonProps, Props (+32 more)
+### Community 56 - "rnAnimatedDriver.ts"
+Cohesion: 0.16
+Nodes (11): rnAnimatedDriver, RNAnimationConfig, AnimatedNode, DriverComposite, DriverConfig, DriverValue, AnimationArgs, AnimationConfig (+3 more)
 
-### Community 66 - "Community 66"
-Cohesion: 0.38
-Nodes (4): CircleBadgeProps, CircleBadgeShadow, SHADOW_PRESETS, styles
+### Community 58 - "MotiIntegration.tsx"
+Cohesion: 0.18
+Nodes (9): AnimatedPressable, FAB_SPRING, ICONS, ITEM_ANIMATION, METRICS_ITEMS, MotiIntegration(), PRESS_SPRING, styles (+1 more)
+
+### Community 60 - "GestureSelector.tsx"
+Cohesion: 0.14
+Nodes (18): AnimPressable, AnimView, angleAt(), COLORS, GestureSelector(), nearestEquivalentAngle(), nearestSnap(), normalizeAngle() (+10 more)
+
+### Community 61 - "NestedRingMenu.tsx"
+Cohesion: 0.23
+Nodes (11): Component(), Icon, icons, NestedRingMenu(), RING_ANIMATION, subIcons, Icon, RadialMenu() (+3 more)
+
+### Community 62 - "src/index.tsx"
+Cohesion: 0.13
+Nodes (16): DATA, styles, TOTAL, AnimationConfigs, Equal, AnimationCombinationType, PARALLEL, SEQUENCE (+8 more)
+
+### Community 63 - "ReanimatedDriver.tsx"
+Cohesion: 0.21
+Nodes (12): createSpringDriver(), deriveSharedValue(), DriverNode, ICONS, METRICS_ITEMS, PRESETS, readNumber(), ReanimatedDriver() (+4 more)
+
+### Community 64 - "src/types.ts"
+Cohesion: 0.17
+Nodes (12): Android Icon Background, CircleLayoutProvider(), CircleLayoutProviderProps, resetReduceMotionCache(), useReduceMotion(), Listener, animationProps, items (+4 more)
+
+### Community 65 - "CircleLayout"
+Cohesion: 0.32
+Nodes (9): CircleLayout(), PER_SECTOR_BG_KEYS, resolveBgConfig(), resolveValue(), normalizeAngle(), getExpandedRadiusWarning(), normalizeProps(), validateBgConfig() (+1 more)
+
+### Community 66 - "MediaReel.tsx"
+Cohesion: 0.18
+Nodes (10): ALBUMS, MediaReel(), MONTHS, nearestEquivalentAngle(), nearestSlot(), REEL_ANIMATION, ROWS, SNAP_SPRING (+2 more)
+
+### Community 68 - "turbo.json"
+Cohesion: 0.15
+Nodes (12): env, inputs, outputs, env, inputs, outputs, globalDependencies, globalEnv (+4 more)
+
+### Community 69 - "CircleLayout.test.tsx"
+Cohesion: 0.16
+Nodes (11): expectPlacedAt(), Placement, pointAt(), readPlacement(), RenderedElement, baseProps, placedDegrees(), placedOpacities() (+3 more)
+
+### Community 70 - "typedoc.json"
+Cohesion: 0.18
+Nodes (10): entryPoints, excludeInternal, excludePrivate, intentionallyNotExported, name, out, readme, $schema (+2 more)
+
+### Community 72 - "atoms/index.ts"
+Cohesion: 0.36
+Nodes (5): CircleBadge(), CircleBadgeProps, CircleBadgeShadow, SHADOW_PRESETS, styles
+
+### Community 73 - "DriverMetrics.tsx"
+Cohesion: 0.39
+Nodes (7): blockJsThread(), DriverColumnMetrics, DriverCost, DriverMetricsFooter(), styles, useJsThreadFps(), useStressDropMetric()
+
+### Community 74 - "ADR-0002: totalParts invariant for partial arcs"
+Cohesion: 0.33
+Nodes (5): ADR-0002: totalParts invariant for partial arcs, Consequences, Decision, Rationale, With `weights`
+
+### Community 75 - "CircleLayoutArray.test.tsx"
+Cohesion: 0.40
+Nodes (3): makeContext(), renderArray(), zeroCenterLayout
+
+### Community 78 - "ADR-0001: Imperative ref API for show/hide"
+Cohesion: 0.40
+Nodes (4): ADR-0001: Imperative ref API for show/hide, Consequences, Decision, Rationale
+
+### Community 80 - "commitlint"
+Cohesion: 0.67
+Nodes (3): commitlint, extends, @commitlint/config-conventional
+
+### Community 81 - "peerDependenciesMeta"
+Cohesion: 0.67
+Nodes (3): peerDependenciesMeta, react-native-svg, optional
 
 ## Knowledge Gaps
-- **402 isolated node(s):** `name`, `slug`, `version`, `orientation`, `icon` (+397 more)
-  These have ≤1 connection - possible missing edges or undocumented components.
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **474 isolated node(s):** `flatCompat`, `name`, `slug`, `version`, `orientation` (+469 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 536 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `devDependencies` connect `Community 0` to `Package Metadata`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
-- **Why does `AnimationType` connect `Core Layout & Animation` to `Community 60`, `Community 62`, `Community 63`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **Why does `rnAnimatedDriver` connect `Core Layout & Animation` to `Community 62`, `Community 60`, `Circle Math & Geometry`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
-- **What connects `name`, `slug`, `version` to the rest of the system?**
-  _405 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.043478260869565216 - nodes in this community are weakly interconnected._
-- **Should `Core Layout & Animation` be split into smaller, more focused modules?**
-  _Cohesion score 0.06835443037974684 - nodes in this community are weakly interconnected._
-- **Should `Dev Dependencies & Turbo` be split into smaller, more focused modules?**
-  _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
+- **Why does `@testing-library/react-native` connect `@testing-library/react-native` to `src/types.ts`, `circle.ts`, `CircleLayout.test.tsx`, `useCombinedAnimation.test.tsx`, `rerenders.test.tsx`, `CircleLayoutArray.test.tsx`, `package.json`, `CircleLayoutComponent.test.tsx`, `rnAnimatedDriver.ts`?**
+  _High betweenness centrality (0.185) - this node is a cross-community bridge._
+- **Why does `Domain Context - react-native-circle-layout` connect `Domain Context - react-native-circle-layout` to `src/index.tsx (public API)`, `CircleLayout (exported component)`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `polar-to-Cartesian` connect `Domain Context - react-native-circle-layout` to `circle.ts`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+- **What connects `flatCompat`, `name`, `slug` to the rest of the system?**
+  _474 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `devDependencies` be split into smaller, more focused modules?**
+  _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
+- **Should `circle.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.058276333789329685 - nodes in this community are weakly interconnected._
+- **Should `app/index.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.07039337474120083 - nodes in this community are weakly interconnected._
