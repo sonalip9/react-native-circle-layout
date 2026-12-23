@@ -86,8 +86,8 @@ const DonutChart = () => {
             startAngle={START_ANGLE}
             bgConfig={{
               color: (i) => colors[DATA[i]!.color],
-              strokeWidth: 2,
-              strokeColor: colors.bgPage,
+              strokeWidth: 0,
+              gapAngle: 0.04,
               selectedIndex: selectedIndex ?? undefined,
               expandedOuterRadius: EXPANDED_OUTER,
               onSectorPress: (index: number) =>

@@ -1,3 +1,4 @@
+import { getSectorBounds } from './sectorShape';
 import type { AnimatedNode, AnimationDriver } from '../animation/types';
 import type { Layout } from '../types';
 
@@ -425,19 +426,6 @@ export type BgGeometry = {
  * size/center of the SVG canvas it needs to be drawn on without clipping
  * the components. Pulled out of `Bg` so this geometry can be tested
  * directly, without standing up a full `CircleLayoutContext` provider.
- *
- * The wedge is centered on its own marker (`componentAngles[index]`): its
- * boundary with each neighbor sits at the angular midpoint between the two
- * markers, so wedges stay gapless/overlap-free even when neighboring
- * sectors have different weights (including the wrap from the last index
- * back to index 0), and reduce to exact centering when neighboring sectors
- * are equal size.
- *
- * The first/last markers of a partial arc (sweepAngle < 2π) have no real
- * neighbor on their outer side — wrapping around would borrow the opposite
- * sector's width and either extend past the sweep or leave its true edge
- * uncovered, so those boundaries fall back to the un-centered marker angle
- * instead.
  * @param props The inputs needed to resolve the sector's geometry.
  * @param props.index The index of the component this sector's background belongs to.
  * @param props.componentAngles The absolute angle (in radians) at which each component is placed.
@@ -454,26 +442,19 @@ export function resolveBgGeometry({
   index,
   componentAngles,
   sectorAngles,
-  totalParts = sectorAngles.length,
+  totalParts,
   radius,
   outerRadius,
   largestComponentLayout,
   centerComponentLayout,
   strokeWidth = 0,
 }: BgGeometryInput): BgGeometry {
-  const count = sectorAngles.length;
-  const isCompleteCircle = totalParts === count;
-  const angle = componentAngles[index]!;
-  const nextGap = sectorAngles[index]!;
-  const hasPrevNeighbor = isCompleteCircle || index > 0;
-  const hasNextNeighbor = isCompleteCircle || index < count - 1;
-  const prevGap = hasPrevNeighbor
-    ? sectorAngles[(index - 1 + count) % count]!
-    : 0;
-  const startAngleInRadians = hasPrevNeighbor ? angle - prevGap / 2 : angle;
-  const endAngleInRadians = hasNextNeighbor
-    ? angle + nextGap / 2
-    : angle + nextGap;
+  const { startAngle, endAngle } = getSectorBounds({
+    index,
+    componentAngles,
+    sectorAngles,
+    ...(totalParts !== undefined && { totalParts }),
+  });
 
   const diameter = (outerRadius ?? radius) * 2;
   const width =
@@ -486,8 +467,8 @@ export function resolveBgGeometry({
   const size = Math.max(width, height, diameter + strokeWidth);
 
   return {
-    startAngleInRadians,
-    endAngleInRadians,
+    startAngleInRadians: startAngle,
+    endAngleInRadians: endAngle,
     size,
     center: { x: size / 2, y: size / 2 },
   };

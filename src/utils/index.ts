@@ -16,6 +16,7 @@ export {
 } from './layout';
 export {
   getExpandedRadiusWarning,
+  getSectorGapWarning,
   normalizeProps,
   validateProps,
 } from './validation';

@@ -35,6 +35,7 @@ export function resolveBgConfig(
     strokeWidth: resolveValue(bgConfig.strokeWidth, index),
     innerRadius: resolveValue(bgConfig.innerRadius, index),
     outerRadius: resolveValue(bgConfig.outerRadius, index),
+    gapAngle: bgConfig.gapAngle,
     selectedIndex: bgConfig.selectedIndex,
     expandedOuterRadius: bgConfig.expandedOuterRadius,
     onSectorPress: bgConfig.onSectorPress,

@@ -5,7 +5,12 @@ import {
   type CircleLayoutProps,
 } from '../types';
 import { resolveBgConfig } from './bgConfig';
-import { normalizeAngle, normalizeSweepAngle } from './circle';
+import {
+  computeComponentAngles,
+  normalizeAngle,
+  normalizeSweepAngle,
+} from './circle';
+import { getSectorBounds, getSectorTrim } from './sectorShape';
 
 /**
  * Checks the per-sector values of bgConfig: array lengths, and for every
@@ -31,7 +36,10 @@ function validateBgConfig(
     }
   }
 
-  const { selectedIndex, expandedOuterRadius } = bgConfig;
+  const { gapAngle, selectedIndex, expandedOuterRadius } = bgConfig;
+  if (gapAngle !== undefined && !(Number.isFinite(gapAngle) && gapAngle >= 0)) {
+    errors.push('bgConfig.gapAngle must be a finite number of at least 0');
+  }
   if (
     selectedIndex !== undefined &&
     (!Number.isInteger(selectedIndex) ||
@@ -181,6 +189,37 @@ export function getExpandedRadiusWarning<D extends AnimationDriver>({
 
   const sectors = shrinking.length === 1 ? 'sector' : 'sectors';
   return `bgConfig.expandedOuterRadius (${expanded}) is smaller than the resting outer radius of ${sectors} ${shrinking.join(', ')}, so a selected sector shrinks instead of growing`;
+}
+
+/**
+ * Describes the sectors `bgConfig.gapAngle` leaves nothing of, because they
+ * are no wider than what the gap takes from them.
+ * @param props The properties passed to the component
+ * @returns The warning message, or undefined when every sector shows
+ */
+export function getSectorGapWarning<D extends AnimationDriver>(
+  props: CircleLayoutProps<D>
+): string | undefined {
+  const gapAngle = props.bgConfig?.gapAngle;
+  if (!gapAngle) return undefined;
+
+  const count = props.components.length;
+  const angles = computeComponentAngles({
+    ...normalizeAngles(props),
+    count,
+    ...(props.weights && { weights: props.weights }),
+  });
+  const removed = props.components.flatMap((_, index) => {
+    const bounds = getSectorBounds({ index, ...angles });
+    const { start, end } = getSectorTrim(gapAngle, bounds);
+    return Math.abs(bounds.endAngle - bounds.startAngle) <= start + end
+      ? [index]
+      : [];
+  });
+  if (removed.length === 0) return undefined;
+
+  const sectors = removed.length === 1 ? 'sector' : 'sectors';
+  return `bgConfig.gapAngle (${gapAngle}) leaves nothing of ${sectors} ${removed.join(', ')}`;
 }
 
 /**
