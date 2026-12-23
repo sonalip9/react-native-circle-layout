@@ -22,6 +22,8 @@ import {
  * @param props.centerComponentContainerStyle The styling of the center component's container.
  * @param props.animationProps The props for the animation.
  * @param props.reduceMotion When to skip animations for people who asked their device to reduce motion.
+ * @param props.onShowEnd Called once the entry has finished for every component.
+ * @param props.onHideEnd Called once the exit has finished for every component.
  * @param props.ref The ref that is used to expose the show and hide function of the
  * component to parent components.
  * @see AnimationProps
@@ -55,6 +57,8 @@ export const CircleLayout = <D extends AnimationDriver>({
     weights,
     visible,
     reduceMotion,
+    onShowEnd,
+    onHideEnd,
   } = normalizeProps<D>(circleLayoutProps);
 
   return (
@@ -78,6 +82,8 @@ export const CircleLayout = <D extends AnimationDriver>({
         sweepAngle={sweepAngle}
         bgConfig={bgConfig}
         visible={visible}
+        onShowEnd={onShowEnd}
+        onHideEnd={onHideEnd}
       />
     </CircleLayoutProvider>
   );

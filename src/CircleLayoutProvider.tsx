@@ -20,6 +20,8 @@ type CircleLayoutProviderProps = Required<
     | 'weights'
     | 'visible'
     | 'reduceMotion'
+    | 'onShowEnd'
+    | 'onHideEnd'
   > & {
     componentLength: number;
   }

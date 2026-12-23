@@ -69,7 +69,8 @@ export interface AnimationDriver<
    */
   delay(durationMs: number): TComposite;
   /**
-   * Starts a runnable animation, invoking `onComplete` once it finishes.
+   * Starts a runnable animation, invoking `onComplete` once it finishes. It
+   * has to be invoked for `onShowEnd` and `onHideEnd` to fire.
    * Starting an animation on a value that is already animating should
    * replace the running one, as React Native's `Animated` does.
    */
