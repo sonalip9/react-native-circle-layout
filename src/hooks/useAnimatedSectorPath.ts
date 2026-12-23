@@ -60,6 +60,10 @@ type UseAnimatedSectorPath<D extends AnimationDriver> = {
   initialEndAngle?: number;
 };
 
+// Keeps a donut a donut when its radius reaches 0: an inner radius of 0 draws a
+// pie slice, and a path can't be interpolated between those two shapes.
+const MIN_INNER_RADIUS = 0.01;
+
 type PathBuilder = (
   radius: number,
   startAngle: number,
@@ -253,7 +257,7 @@ export const useAnimatedSectorPath = <D extends AnimationDriver>({
         ? getDonutSectorPath({
             radius: r,
             // A shrinking sector can pass through its new inner radius.
-            innerRadius: Math.min(innerRadius, r),
+            innerRadius: Math.max(Math.min(innerRadius, r), MIN_INNER_RADIUS),
             startAngle: from,
             endAngle: to,
             center,

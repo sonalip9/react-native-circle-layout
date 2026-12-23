@@ -374,6 +374,16 @@ describe('layout animations', () => {
       await tick(1000);
       expect(wedge(1).radius).toBeCloseTo(200);
     });
+
+    it('draws an expandable sector that has an inner radius', async () => {
+      const bgConfig = { expandedOuterRadius: 300, innerRadius: 40 };
+
+      // The radius is interpolated from 0, so the path has to keep the same
+      // shape all the way down for the interpolation to be built at all.
+      await render(layout({ bgConfig, animationProps: base }));
+
+      expect(sector(0).length).toBeGreaterThan(0);
+    });
   });
 
   describe('container size', () => {
@@ -410,5 +420,20 @@ describe('layout animations', () => {
       await tick(1000);
       expect(width()).toBeLessThan(before);
     });
+  });
+});
+
+describe('animation configs', () => {
+  it('rejects a type it does not know', async () => {
+    const animationProps = {
+      ...base,
+      animationConfigs: { spinAnimationConfig: {} },
+    } as unknown as AnimationProps;
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(render(layout({ animationProps }))).rejects.toHaveProperty(
+      'errors.0.message',
+      'Unrecognized config type'
+    );
   });
 });
