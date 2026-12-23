@@ -8,7 +8,7 @@ import { useVisibilityAnimation } from './hooks';
 import { circleComponentStyles } from './styles';
 import type { ComponentProps, Layout } from './types';
 import { pointOnCircle, pointOnCircleAnimated } from './utils';
-import { normalizeAngle } from './utils/circle';
+import { animatedAngleRange, normalizeAngle } from './utils/circle';
 import { hiddenElementProps, keepLayoutIfSame } from './utils/layout';
 
 /**
@@ -34,7 +34,7 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
   onLayout,
   centerComponentLayout,
 }: ComponentProps) {
-  const { animationDriver: driver } = use(CircleLayoutContext);
+  const { animationDriver: driver, animationProps } = use(CircleLayoutContext);
 
   /* eslint-disable @eslint-react/static-components -- AnimatedView is memoized on `driver` (a dynamic, pluggable prop), not a module-level constant, so it's necessarily defined inside the component; its identity stays stable across renders as long as `driver` doesn't change. */
   const AnimatedView = useMemo(
@@ -70,6 +70,12 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
   // reason, compounding JS-thread work over time. RN Animated's own driver
   // builds cheap listener-free graph nodes, so it was fine calling this
   // unmemoized — but the driver interface makes no such guarantee.
+  // Layout animations can carry an angle outside the default sampling range.
+  // Only the turn matters, so the range stays put while the angle moves
+  // within it.
+  const angleTurn = animationProps?.layoutAnimationConfig
+    ? Math.floor(radians / (2 * Math.PI))
+    : undefined;
   const position = useMemo(
     () =>
       typeof radiansValue === 'number' && typeof radiusValue === 'number'
@@ -78,8 +84,12 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
             driver,
             radians: radiansValue,
             radius: radiusValue,
+            angleRange:
+              angleTurn === undefined
+                ? undefined
+                : animatedAngleRange(angleTurn * 2 * Math.PI),
           }),
-    [driver, radiansValue, radiusValue]
+    [driver, radiansValue, radiusValue, angleTurn]
   );
 
   // Same leak concern as `position` above: memoized on the actual inputs,

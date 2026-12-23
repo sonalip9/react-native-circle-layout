@@ -3,6 +3,9 @@ import type { SvgComponents } from './svg';
 import { memo, use, useEffect, useMemo, useRef, useState } from 'react';
 import { asAnimatedProp } from './animation/animatedProp';
 import { useAnimatedSectorPath, useVisibilityAnimation } from './hooks';
+import { useAnimation } from './hooks/useAnimation';
+import { useHeldMax } from './hooks/useHeldMax';
+import { AnimationType } from './types';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import { resolveBgGeometry } from './utils/circle';
 import { hiddenElementProps } from './utils/layout';
@@ -37,8 +40,10 @@ export const Bg = memo(function BgSector({
     componentAngles,
     totalParts,
     animationDriver: driver,
+    animationProps,
     reduceMotion = false,
   } = use(CircleLayoutContext);
+  const layoutAnimationConfig = animationProps?.layoutAnimationConfig;
 
   /* eslint-disable @eslint-react/static-components -- AnimatedSvg/AnimatedPath are memoized on `driver` (a dynamic, pluggable prop), not module-level constants, so they're necessarily defined inside the component; their identity stays stable across renders as long as `driver` doesn't change. */
   const AnimatedSvg = useMemo(
@@ -66,6 +71,13 @@ export const Bg = memo(function BgSector({
   const maxOuterRadius = canExpand
     ? Math.max(baseOuterRadius, expandedOuterRadius)
     : baseOuterRadius;
+  // A sector shrinking over a layout animation keeps its canvas until it is
+  // done.
+  const canvasRadius = useHeldMax({
+    value: maxOuterRadius,
+    driver,
+    config: layoutAnimationConfig,
+  });
 
   const { startAngleInRadians, endAngleInRadians, size, center } = useMemo(
     () =>
@@ -83,7 +95,7 @@ export const Bg = memo(function BgSector({
         // from under the still-large painted sector on deselect and
         // clipping it mid-animation. Sizing to the constant peak instead
         // keeps the canvas stable throughout the whole animation.
-        outerRadius: maxOuterRadius,
+        outerRadius: canvasRadius,
         largestComponentLayout,
         centerComponentLayout,
         strokeWidth,
@@ -94,7 +106,7 @@ export const Bg = memo(function BgSector({
       sectorAngles,
       totalParts,
       radius,
-      maxOuterRadius,
+      canvasRadius,
       largestComponentLayout,
       centerComponentLayout,
       strokeWidth,
@@ -124,11 +136,31 @@ export const Bg = memo(function BgSector({
     driver.createValue(targetOuterRadius)
   );
   const previousTargetOuterRadiusRef = useRef<number | undefined>(undefined);
+  const previousSelectedRef = useRef(isSelected);
+
+  // The start angle only moves when the layout changes, so it has no entry or
+  // exit of its own.
+  const { value: startAngleValue } = useAnimation({
+    driver,
+    initialValue: startAngleInRadians,
+    finalValue: startAngleInRadians,
+    entryAnimationConfig: {},
+    useNativeDriver: false,
+    transitionConfig: layoutAnimationConfig,
+  });
+  // An entry that a sector starts from rest has nothing to grow or sweep.
+  const growsIn =
+    !canExpand &&
+    animationProps?.animationConfigs[AnimationType.LINEAR] !== undefined;
+  const sweepsIn =
+    !canExpand &&
+    animationProps?.animationConfigs[AnimationType.CIRCULAR] !== undefined;
+  const isFollowed = layoutAnimationConfig !== undefined;
 
   const path = useAnimatedSectorPath({
     driver,
     radius: canExpand ? expandRadiusValue : radiusValue,
-    startAngle: startAngleInRadians,
+    startAngle: isFollowed ? startAngleValue : startAngleInRadians,
     endAngle: radiansValue,
     center,
     innerRadius,
@@ -144,8 +176,21 @@ export const Bg = memo(function BgSector({
     maxRadius: maxOuterRadius,
     // An expandable sector starts at rest (see the effect below), so its
     // path starts from the resting radius and end angle.
-    initialRadius: canExpand ? targetOuterRadius : undefined,
-    initialEndAngle: canExpand ? endAngleInRadians : undefined,
+    initialRadius: isFollowed
+      ? growsIn
+        ? 0
+        : targetOuterRadius
+      : canExpand
+        ? targetOuterRadius
+        : undefined,
+    initialStartAngle: startAngleInRadians,
+    initialEndAngle: isFollowed
+      ? sweepsIn
+        ? startAngleInRadians
+        : endAngleInRadians
+      : canExpand
+        ? endAngleInRadians
+        : undefined,
   });
 
   // The first time this effect sees `canExpand`, it puts the end angle
@@ -167,15 +212,20 @@ export const Bg = memo(function BgSector({
       // `start` doesn't replace a running animation never has two timings
       // driving the same value when the selection changes quickly.
       driver.stopAnimation?.(expandRadiusValue);
-      if (reduceMotion) {
+      // A selection change uses the driver's defaults. A new radius is a
+      // layout change, animated only when asked for.
+      const config =
+        previousSelectedRef.current !== isSelected ? {} : layoutAnimationConfig;
+      if (reduceMotion || config === undefined) {
         driver.setValue(expandRadiusValue, targetOuterRadius);
       } else {
         driver.start(
-          driver.timing(expandRadiusValue, targetOuterRadius, {}, false)
+          driver.timing(expandRadiusValue, targetOuterRadius, config, false)
         );
       }
     }
     previousTargetOuterRadiusRef.current = targetOuterRadius;
+    previousSelectedRef.current = isSelected;
   }, [
     canExpand,
     targetOuterRadius,
@@ -184,6 +234,8 @@ export const Bg = memo(function BgSector({
     radiansValue,
     endAngleInRadians,
     reduceMotion,
+    isSelected,
+    layoutAnimationConfig,
   ]);
 
   // Don't leave the expand animation running on a sector that has gone.

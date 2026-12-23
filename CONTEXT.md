@@ -13,6 +13,7 @@
 | polar-to-Cartesian | Coordinate transform `x = -r·cosθ, y = -r·sinθ` (screen coordinates, so angle 0 is leftward) used to position each component. Implemented in `src/utils/circle.ts` |
 | entry animation | Transition played when components are shown, by `visible={true}` or `showComponents()` on the ref |
 | exit animation | Transition played when components are hidden, by `visible={false}` or `hideComponents()` on the ref |
+| layout animation | Transition played when `radius`, `startAngle`, `sweepAngle` or `weights` change. Opt-in with `animationProps.layoutAnimationConfig` |
 | animation gap | Millisecond delay between consecutive component animations (`animationProps.animationGap`) |
 | animation combination type | Whether multiple animation types run in `PARALLEL` or `SEQUENCE` (`AnimationCombinationType`) |
 | center component | Optional component rendered at the centre of the circle. Prop: `centerComponent` |

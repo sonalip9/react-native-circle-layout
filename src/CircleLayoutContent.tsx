@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { use, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { type StyleProp, type ViewStyle, Animated, View } from 'react-native';
 import CircleLayoutArray from './CircleLayoutArray';
 import { CircleLayoutItemContext } from './CircleLayoutItemContext';
 import type { BgConfig, CircleLayoutRef, Layout } from './types';
 import React from 'react';
 import { Bg } from './Bg';
+import { CircleLayoutContext } from './CircleLayoutContext';
 import { useImperativeVisibility } from './hooks';
+import { useHeldMax } from './hooks/useHeldMax';
 import { resolveBgConfig } from './utils/bgConfig';
 import { getContainerLayout, keepLayoutIfSame } from './utils/layout';
 import { createTransitionTracker } from './utils/transitionTracker';
@@ -90,9 +92,20 @@ export function CircleLayoutContent({
     if (missingSvg) warnMissingSvg();
   }, [missingSvg]);
 
+  // While a layout animation shrinks the circle, the container keeps the
+  // larger size.
+  const { animationDriver: driver, animationProps } = use(CircleLayoutContext);
+  const config = animationProps?.layoutAnimationConfig;
+  const heldRadius = useHeldMax({ value: radius, driver, config });
+  const heldSweepAngle = useHeldMax({ value: sweepAngle, driver, config });
   const containerLayout = useMemo(
-    () => getContainerLayout({ radius, sweepAngle, largestComponentLayout }),
-    [largestComponentLayout, radius, sweepAngle]
+    () =>
+      getContainerLayout({
+        radius: heldRadius,
+        sweepAngle: heldSweepAngle,
+        largestComponentLayout,
+      }),
+    [largestComponentLayout, heldRadius, heldSweepAngle]
   );
 
   return (
