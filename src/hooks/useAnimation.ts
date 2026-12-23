@@ -34,6 +34,21 @@ interface AnimationArgs<D extends AnimationDriver> {
    * @default true
    */
   useNativeDriver?: boolean;
+  /**
+   * The timing used to animate to a new resting number. Without it, the
+   * value jumps.
+   */
+  transitionConfig?: DriverConfig<D> | undefined;
+  /**
+   * Which end the value belongs at: `false` for hidden, at `initialValue`.
+   * Only read when the value has a `transitionConfig`.
+   */
+  isShown?: () => boolean;
+  /**
+   * Whether an entry or exit is moving the value right now. Whoever runs it
+   * restarts it for new numbers, so a change is left to them.
+   */
+  isMoving?: () => boolean;
 }
 
 const EPSILON = 0.0001;
@@ -48,6 +63,9 @@ const EPSILON = 0.0001;
  * @param props.entryAnimationConfig The configuration for the entry animation.
  * @param props.exitAnimationConfig The configuration for the exit animation.
  * @param props.useNativeDriver Whether to use the native animation driver. Defaults to true.
+ * @param props.transitionConfig The timing used to animate to a new resting number.
+ * @param props.isShown Which end the value belongs at.
+ * @param props.isMoving Whether an entry or exit is moving the value.
  * @returns The an object containing the animated value on which
  * the animation will be performed, the entry and exit animation function.
  */
@@ -58,6 +76,9 @@ export const useAnimation = <D extends AnimationDriver>({
   entryAnimationConfig,
   exitAnimationConfig = entryAnimationConfig,
   useNativeDriver = true,
+  transitionConfig,
+  isShown,
+  isMoving,
 }: AnimationArgs<D>) => {
   const [value] = useState(
     () => driver.createValue(initialValue) as DriverValue<D>
@@ -66,6 +87,8 @@ export const useAnimation = <D extends AnimationDriver>({
   const currentValueRef = useRef(initialValue);
   const previousInitialValueRef = useRef(initialValue);
   const previousFinalValueRef = useRef(finalValue);
+  const isTransitionedRef = useRef(false);
+  const hadTransitionRef = useRef(transitionConfig !== undefined);
 
   // Drivers that can't read a resting value on demand need a listener to
   // know where the value is. A listener costs an update on every frame
@@ -99,15 +122,59 @@ export const useAnimation = <D extends AnimationDriver>({
     const initialChanged = initialValue !== previousInitialValue;
     const finalChanged = finalValue !== previousFinalValue;
 
-    if (isAtPreviousFinal && finalChanged) {
+    previousInitialValueRef.current = initialValue;
+    previousFinalValueRef.current = finalValue;
+
+    const shown = isShown?.() ?? true;
+    const restingValue = shown ? finalValue : initialValue;
+
+    const hadTransition = hadTransitionRef.current;
+    hadTransitionRef.current = transitionConfig !== undefined;
+
+    if (transitionConfig !== undefined) {
+      if (!hadTransition && !isMoving?.()) {
+        // Nothing kept the value up to date while transitions were off.
+        driver.setValue(value, restingValue);
+        return;
+      }
+      const changed = shown ? finalChanged : initialChanged;
+      if (!changed || isMoving?.()) return;
+      if (shown) {
+        isTransitionedRef.current = true;
+        driver.start(
+          driver.timing(value, finalValue, transitionConfig, useNativeDriver)
+        );
+      } else {
+        driver.setValue(value, initialValue);
+      }
+    } else if (isTransitionedRef.current) {
+      // Transitions were just turned off, so one may still be running.
+      isTransitionedRef.current = false;
+      driver.stopAnimation?.(value);
+      driver.setValue(value, restingValue);
+    } else if (isAtPreviousFinal && finalChanged) {
       driver.setValue(value, finalValue);
     } else if (isAtPreviousInitial && initialChanged) {
       driver.setValue(value, initialValue);
     }
+  }, [
+    driver,
+    initialValue,
+    finalValue,
+    value,
+    transitionConfig,
+    useNativeDriver,
+    isShown,
+    isMoving,
+  ]);
 
-    previousInitialValueRef.current = initialValue;
-    previousFinalValueRef.current = finalValue;
-  }, [driver, initialValue, finalValue, value]);
+  // Don't leave a transition running on an element that has gone.
+  useEffect(
+    () => () => {
+      if (isTransitionedRef.current) driver.stopAnimation?.(value);
+    },
+    [driver, value]
+  );
 
   /**
    * Function to create a fade-in entry animation.

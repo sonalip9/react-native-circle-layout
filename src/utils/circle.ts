@@ -82,6 +82,11 @@ export type PointOnCircleAnimated<D extends AnimationDriver> = {
    * The angle of the point on the circle.
    */
   radians: number | AnimatedNode<D>;
+  /**
+   * The range an animated angle is sampled over.
+   * @default [0, 4π]
+   */
+  angleRange?: ReturnType<typeof animatedAngleRange>;
 };
 
 /**
@@ -92,6 +97,7 @@ export type PointOnCircleAnimated<D extends AnimationDriver> = {
  * @param props.driver The driver used to power the animated interpolations.
  * @param props.radius The radius of the circle. Can be a number or an animated node.
  * @param props.radians The angle of the point on the circle. Can be a number or an animated node.
+ * @param props.angleRange The range an animated angle is sampled over.
  * @returns The Cartesian co-ordinates of the point of the circle, interpolated when animated.
  * @throws {Error}  If neither `radius` nor `radians` is an animated node. Use `pointOnCircle` for static values.
  */
@@ -99,6 +105,7 @@ export function pointOnCircleAnimated<D extends AnimationDriver>({
   driver,
   radians,
   radius,
+  angleRange = ANIMATED_ANGLE_RANGE,
 }: PointOnCircleAnimated<D>): PointAnimated<D> {
   if (typeof radians === 'number') {
     if (typeof radius === 'number') {
@@ -122,7 +129,7 @@ export function pointOnCircleAnimated<D extends AnimationDriver>({
         driver.interpolate(
           radians,
           (rad) => pointOnCircleX({ radius: 1, radians: rad }),
-          ANIMATED_ANGLE_RANGE
+          angleRange
         ),
         radius
       ) as AnimatedNode<D>,
@@ -130,7 +137,7 @@ export function pointOnCircleAnimated<D extends AnimationDriver>({
         driver.interpolate(
           radians,
           (rad) => pointOnCircleY({ radius: 1, radians: rad }),
-          ANIMATED_ANGLE_RANGE
+          angleRange
         ),
         radius
       ) as AnimatedNode<D>,
@@ -159,6 +166,41 @@ export function normalizeSweepAngle(radians: number): number {
   const fullTurn = 2 * Math.PI;
   const wrapped = radians % fullTurn;
   return wrapped === 0 ? fullTurn : wrapped;
+}
+
+/**
+ * The angle that points the same way as `angle` and lies within half a turn
+ * of `reference`, so animating from `reference` to it takes the short way.
+ * @param angle The angle to move to, in radians.
+ * @param reference The angle to move from, in radians.
+ * @returns `angle` plus or minus whole turns.
+ */
+export function nearestEquivalentAngle(
+  angle: number,
+  reference: number
+): number {
+  const fullTurn = 2 * Math.PI;
+  return angle + Math.round((reference - angle) / fullTurn) * fullTurn;
+}
+
+/**
+ * The input range that covers an animated angle heading for `target`, for
+ * angles that layout animations can carry any number of turns away. It spans
+ * two whole turns on each side of the target's turn, so a value still on its
+ * way from an earlier target stays inside it. It starts on a whole turn and
+ * keeps the sample spacing of the default range, so both sample an angle at
+ * the same points.
+ * @param target The angle being animated to, in radians.
+ * @returns The interpolation range.
+ */
+export function animatedAngleRange(target: number) {
+  const fullTurn = 2 * Math.PI;
+  const startValue = (Math.floor(target / fullTurn) - 2) * fullTurn;
+  return {
+    startValue,
+    endValue: startValue + 5 * fullTurn,
+    totalIterations: 250,
+  };
 }
 
 /**

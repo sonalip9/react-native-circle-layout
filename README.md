@@ -112,7 +112,7 @@ Angles are in radians. Angle 0 is the leftmost point of the circle (9 o'clock) a
 | `onHideEnd` | `() => void` | none | Called once the last exit animation has finished. |
 | `containerStyle` | `StyleProp<ViewStyle>` | none | Style for the whole layout's container. |
 | `centerComponentContainerStyle` | `StyleProp<ViewStyle>` | none | Style for the centre component's container. |
-| `animationProps` | [`AnimationProps`](https://sonalip9.github.io/react-native-circle-layout/api/types/AnimationProps.html) | none | Entry and exit animations. |
+| `animationProps` | [`AnimationProps`](https://sonalip9.github.io/react-native-circle-layout/api/types/AnimationProps.html) | none | Entry, exit and layout-change animations. |
 | `bgConfig` | [`BgConfig`](https://sonalip9.github.io/react-native-circle-layout/api/types/BgConfig.html) | none | Background sectors behind the components. With no value, no background is drawn. |
 | `animationDriver` | [`AnimationDriver`](https://sonalip9.github.io/react-native-circle-layout/api/interfaces/AnimationDriver.html) | `rnAnimatedDriver` | The animation engine. The default uses React Native's `Animated`; pass your own to use another library. |
 | `reduceMotion` | `'system' \| 'always' \| 'never'` | `'system'` | When to skip animations for people who turned on reduce motion. `'system'` follows the device setting. |
@@ -157,6 +157,24 @@ To act when an animation is over, for example to remove a backdrop once a menu h
 ```
 
 Each is called once per change, after the last component and background sector has finished, whether `visible` or the ref made the change. Without `animationProps`, or while reduce motion skips the animations, they are called at once. An interrupted animation doesn't call the callback for the direction it left. A layout that mounts with `visible={true}` calls `onShowEnd`; one that mounts hidden doesn't call `onHideEnd`.
+
+Entry and exit animations don't run again when `radius`, `startAngle`, `sweepAngle` or `weights` change. To animate those changes, set `layoutAnimationConfig`, which takes the same timing options:
+
+```tsx
+<CircleLayout
+  components={components}
+  radius={radius}
+  weights={weights}
+  bgConfig={bgConfig}
+  animationProps={{
+    animationConfigs: {},
+    animationCombinationType: AnimationCombinationType.PARALLEL,
+    layoutAnimationConfig: { duration: 300 },
+  }}
+/>
+```
+
+Items and background sectors move together from where they are, without `animationGap`. `startAngle` takes the shortest way round, and the container keeps the larger size until a shrink has finished. Without `layoutAnimationConfig`, or while reduce motion skips animations, everything jumps to its new place.
 
 ### Background
 

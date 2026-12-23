@@ -1,11 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 
 import type { AnimationDriver } from './animation/types';
 import { rnAnimatedDriver } from './animation/rnAnimatedDriver';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import type { CircleLayoutContextType, CircleLayoutProps } from './types';
 import { useReduceMotion } from './hooks/useReduceMotion';
-import { computeComponentAngles } from './utils/circle';
+import { computeComponentAngles, nearestEquivalentAngle } from './utils/circle';
 
 type CircleLayoutProviderProps = Required<
   Omit<
@@ -58,15 +58,30 @@ export const CircleLayoutProvider = ({
 }: React.PropsWithChildren<CircleLayoutProviderProps>) => {
   const reduceMotion = useReduceMotion(reduceMotionMode);
 
+  // `startAngle` arrives wrapped to one turn. With layout animations on, it
+  // is moved by whole turns to stay next to the last one, so a change that
+  // crosses 0 takes the short way round. Every angle follows it.
+  const [continued, setContinued] = useState({
+    from: startAngle,
+    to: startAngle,
+  });
+  let continuedStartAngle = continued.to;
+  if (continued.from !== startAngle) {
+    continuedStartAngle = animationProps?.layoutAnimationConfig
+      ? nearestEquivalentAngle(startAngle, continued.to)
+      : startAngle;
+    setContinued({ from: startAngle, to: continuedStartAngle });
+  }
+
   const { totalParts, sectorAngles, componentAngles } = useMemo(
     () =>
       computeComponentAngles({
         count: componentLength,
         sweepAngle,
-        startAngle,
+        startAngle: continuedStartAngle,
         weights,
       }),
-    [componentLength, sweepAngle, startAngle, weights]
+    [componentLength, sweepAngle, continuedStartAngle, weights]
   );
 
   /**
@@ -76,7 +91,7 @@ export const CircleLayoutProvider = ({
     () => ({
       totalParts,
       radius,
-      startAngle,
+      startAngle: continuedStartAngle,
       // Without animationProps every entry and exit is instant, which is
       // what reduce motion asks for, whatever the driver.
       animationProps: reduceMotion ? undefined : animationProps,
@@ -90,7 +105,7 @@ export const CircleLayoutProvider = ({
       animationProps,
       reduceMotion,
       radius,
-      startAngle,
+      continuedStartAngle,
       totalParts,
       sectorAngles,
       componentAngles,

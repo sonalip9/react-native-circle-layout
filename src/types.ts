@@ -89,6 +89,14 @@ export type AnimationProps<
    * @default 0
    */
   animationGap?: number;
+  /**
+   * Animates items and background sectors from their old positions when
+   * `radius`, `startAngle`, `sweepAngle` or `weights` change. All of them
+   * move together, without `animationGap`. An empty object uses the driver's
+   * defaults. Without this, they jump to the new positions.
+   * @default undefined
+   */
+  layoutAnimationConfig?: AnimationConfig<D>;
 };
 
 export type BgConfig = {

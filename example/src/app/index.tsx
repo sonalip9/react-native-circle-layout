@@ -37,6 +37,8 @@ type State = {
   animationDuration: number;
   animationGap: number;
   animationDelay: number;
+  isLayoutAnimated: boolean;
+  layoutAnimationDuration: number;
   showBackground: boolean;
   bgColor: string;
   strokeColor: string;
@@ -67,6 +69,8 @@ const initialState: State = {
   animationDuration: 500,
   animationGap: 0,
   animationDelay: 0,
+  isLayoutAnimated: false,
+  layoutAnimationDuration: 500,
   showBackground: false,
   bgColor: DEFAULT_BG_COLOR,
   strokeColor: DEFAULT_BG_COLOR,
@@ -184,6 +188,11 @@ const Playground = () => {
             }),
             {}
           ),
+          ...(state.isLayoutAnimated && {
+            layoutAnimationConfig: {
+              duration: state.layoutAnimationDuration,
+            },
+          }),
         }}
         bgConfig={
           state.showBackground
@@ -499,6 +508,22 @@ const Playground = () => {
             step={50}
             value={state.animationDelay}
             unit="ms"
+          />
+          <Switch
+            leftLabel="Layout animation off"
+            rightLabel="Layout animation on"
+            value={state.isLayoutAnimated}
+            onValueChange={set('isLayoutAnimated')}
+          />
+          <SliderWithLabel
+            label="Layout Duration"
+            maximumValue={2000}
+            minimumValue={0}
+            onValueChange={set('layoutAnimationDuration')}
+            step={100}
+            value={state.layoutAnimationDuration}
+            unit="ms"
+            isDisabled={!state.isLayoutAnimated}
           />
         </View>
 

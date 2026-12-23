@@ -5,6 +5,53 @@ updates:
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 10
+    # `update-types` only limits version updates, so security updates for these
+    # packages are still proposed.
+    ignore:
+      # typescript-eslint supports TypeScript `<6.1.0`, so anything newer breaks
+      # lint. Remove once the installed typescript-eslint's `typescript` peer
+      # range covers the newer version (raise the bound if it only covers part).
+      - dependency-name: 'typescript'
+        versions:
+          - '>=6.1.0'
+      # These must match the versions in /example, which the Expo SDK pins
+      # exactly, so move them by hand together with the example app. Keep this
+      # for as long as the example app uses Expo.
+      - dependency-name: 'react'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'react-dom'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'react-test-renderer'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'react-native'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'react-native-svg'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: '@react-native/babel-preset'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: '@react-native/jest-preset'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
     groups:
       production-dependencies:
         dependency-type: 'production'
@@ -16,6 +63,80 @@ updates:
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 10
+    # `update-types` only limits version updates, so security updates for these
+    # packages are still proposed.
+    ignore:
+      # The Expo SDK decides these versions (expo/bundledNativeModules.json), so
+      # they move with an Expo SDK upgrade: `npx expo install --fix`. Keep these
+      # rules for as long as the example app uses Expo.
+      #
+      # Pinned to an exact version by the SDK, so even a patch can be a mismatch.
+      # An SDK patch release can move a pin; `npx expo install --fix` picks it up.
+      - dependency-name: 'react'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'react-dom'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'react-native'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'react-native-reanimated'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'react-native-svg'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: 'react-native-worklets'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      - dependency-name: '@react-native-community/slider'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+          - 'version-update:semver-patch'
+      # Pinned to a `~` range by the SDK (and `expo` itself), so patches still
+      # come through.
+      - dependency-name: 'expo'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+      - dependency-name: 'expo-*'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+      - dependency-name: '@expo/*'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+      - dependency-name: 'react-native-gesture-handler'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+      - dependency-name: 'react-native-safe-area-context'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+      - dependency-name: 'react-native-screens'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+      - dependency-name: 'react-native-web'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
     groups:
       production-dependencies:
         dependency-type: 'production'
