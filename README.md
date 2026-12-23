@@ -22,6 +22,29 @@ Star the [project](https://github.com/sonalip9/react-native-circle-layout) to sh
 
 Share your project [in the discussions](https://github.com/sonalip9/react-native-circle-layout/discussions/29)!
 
+<!-- markdownlint-disable MD033 -->
+<div align='center'>
+  <img src="docs/media/menu.gif" width="402" alt="Five round buttons fan out in a half circle from a plus button, then fold back into it">
+</div>
+
+## Gallery
+
+Every image here is `CircleLayout` with plain views as children.
+
+<img src="docs/media/arcs.png" width="402" alt="Dots arranged on a full circle, a half circle and a quarter circle">
+
+**Any arc.** `sweepAngle` sets how much of the circle to cover and `startAngle` where it begins. The menu above is `sweepAngle={Math.PI}`.
+
+<img src="docs/media/animations.gif" width="402" alt="Three rings of dots entering and leaving: one fades, one moves out from the centre, one travels round the circle">
+
+**Entry and exit animations.** From left to right: `OPACITY`, `LINEAR` and `CIRCULAR`, set through `animationProps`.
+
+<img src="docs/media/donut.gif" width="402" alt="A donut chart with five unequal sectors, each growing outwards in turn">
+
+**Weighted sectors.** `weights` sizes each share, `bgConfig` draws the sectors and `selectedIndex` expands one. Needs `react-native-svg`.
+
+<!-- markdownlint-enable MD033 -->
+
 ## Installation
 
 ```sh
