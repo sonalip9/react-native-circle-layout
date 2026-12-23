@@ -54,6 +54,15 @@ describe('getRoundedSectorPath', () => {
     expect(path.startsWith('M 0 0 L ')).toBe(true);
   });
 
+  it('draws a pie slice when no inner radius is given', () => {
+    const { radius, startAngle, endAngle, cornerRadius, center } = base;
+    const pie = { radius, startAngle, endAngle, cornerRadius, center };
+
+    expect(getRoundedSectorPath(pie)).toBe(
+      getRoundedSectorPath({ ...base, innerRadius: 0 })
+    );
+  });
+
   it('meets each straight edge and the outer circle on the tangent', () => {
     const path = getRoundedSectorPath(base);
     const t = path.split(' ').map(Number);
