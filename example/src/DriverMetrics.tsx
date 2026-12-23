@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View as RNView } from 'react-native';
+import { fonts, palette } from './design_system/style';
 
 const STRESS_MS = 300;
 
@@ -208,26 +209,25 @@ const styles = StyleSheet.create({
   },
   columnLabel: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#0B0B0B',
+    fontFamily: fonts.sansBold,
+    color: palette.ink,
   },
   footerText: {
     fontSize: 13,
-    color: '#0B0B0B',
-    fontFamily: 'monospace',
-    fontWeight: '600',
+    color: palette.ink,
+    fontFamily: fonts.mono,
   },
   stressBtn: {
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#ef4444',
+    borderColor: palette.ink,
   },
   stressBtnText: {
-    color: '#ef4444',
+    color: palette.ink,
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fonts.sansBold,
   },
   metricsPanel: {
     marginTop: 4,
@@ -236,6 +236,7 @@ const styles = StyleSheet.create({
   },
   metricsLine: {
     fontSize: 11,
-    color: '#9E9E9E',
+    color: palette.muted,
+    fontFamily: fonts.sans,
   },
 });

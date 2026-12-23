@@ -19,6 +19,7 @@ import { AnimView } from '../AnimatedComponents';
 
 import { CircleBadge, View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
+import { fonts, palette } from '../design_system/style';
 import { useShowOnMount } from '../hooks/useShowOnMount';
 
 type OrbitalRing = {
@@ -32,7 +33,7 @@ const RINGS: OrbitalRing[] = [
   {
     radius: 60,
     speed: 8000,
-    color: '#6366f1',
+    color: palette.blue,
     items: [
       { icon: 'api', label: 'API' },
       { icon: 'database', label: 'DB' },
@@ -41,7 +42,7 @@ const RINGS: OrbitalRing[] = [
   {
     radius: 110,
     speed: 12000,
-    color: '#3b82f6',
+    color: palette.plum,
     items: [
       { icon: 'mobile', label: 'Mobile' },
       { icon: 'laptop', label: 'Web' },
@@ -51,7 +52,7 @@ const RINGS: OrbitalRing[] = [
   {
     radius: 160,
     speed: 18000,
-    color: '#10b981',
+    color: palette.muted,
     items: [
       { icon: 'user', label: 'Users' },
       { icon: 'team', label: 'Teams' },
@@ -133,8 +134,8 @@ const OrbitRing = ({
           components={ring.items.map((item) => (
             <AnimView key={item.label} style={counterRotationStyle}>
               <Pressable onPress={() => onItemPress(item.label)}>
-                <CircleBadge size={36} color={ring.color} shadow="item">
-                  <AntDesign name={item.icon} size={16} color="#fff" />
+                <CircleBadge size={36} color={ring.color}>
+                  <AntDesign name={item.icon} size={16} color={palette.paper} />
                 </CircleBadge>
               </Pressable>
             </AnimView>
@@ -164,20 +165,15 @@ const OrbitalAnimation = () => {
   return (
     <View flex={1}>
       <ScreenHeader
-        title="Orbital System"
+        title="Orbital system"
         subtitle="CircleLayout per ring · useCirclePositions markers · Tap to pause"
       />
 
       <View flex={1} alignItems="center" justifyContent="center">
         <RNView style={styles.solarSystem}>
           <Pressable style={styles.sunWrapper} onPress={handleResume}>
-            <CircleBadge
-              size={48}
-              color="#f59e0b"
-              shadow="fab"
-              style={styles.sunShadow}
-            >
-              <AntDesign name="code-sandbox" size={24} color="#fff" />
+            <CircleBadge size={48} color={palette.apricot}>
+              <AntDesign name="code-sandbox" size={24} color={palette.ink} />
             </CircleBadge>
           </Pressable>
 
@@ -210,7 +206,8 @@ const OrbitalAnimation = () => {
 const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
-    color: '#9E9E9E',
+    color: palette.muted,
+    fontFamily: fonts.sans,
   },
   solarSystem: {
     width: 360,
@@ -220,11 +217,6 @@ const styles = StyleSheet.create({
   },
   sunWrapper: {
     zIndex: 10,
-  },
-  sunShadow: {
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 12,
   },
   ringWrapper: {
     position: 'absolute',
@@ -246,27 +238,27 @@ const styles = StyleSheet.create({
   },
   detailCard: {
     marginTop: 24,
-    backgroundColor: '#1e1e2e',
+    backgroundColor: palette.gelato,
     padding: 20,
-    borderRadius: 16,
+    borderRadius: 10,
     alignItems: 'center',
     gap: 8,
   },
   detailTitle: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#F0F2F3',
+    fontFamily: fonts.serif,
+    color: palette.ink,
   },
   resumeBtn: {
     marginTop: 8,
     paddingHorizontal: 20,
     paddingVertical: 8,
-    borderRadius: 16,
-    backgroundColor: '#6366f1',
+    borderRadius: 8,
+    backgroundColor: palette.blue,
   },
   resumeText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: palette.paper,
+    fontFamily: fonts.sansBold,
   },
 });
 

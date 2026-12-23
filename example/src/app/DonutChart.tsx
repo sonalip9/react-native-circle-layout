@@ -15,13 +15,14 @@ import {
 
 import { View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
+import { fonts, palette } from '../design_system/style';
 
 const DATA = [
-  { label: 'React Native', value: 35, color: '#6366f1' },
-  { label: 'Flutter', value: 25, color: '#3b82f6' },
-  { label: 'SwiftUI', value: 20, color: '#10b981' },
-  { label: 'Kotlin', value: 12, color: '#f59e0b' },
-  { label: 'Other', value: 8, color: '#ef4444' },
+  { label: 'React Native', value: 35, color: palette.blue },
+  { label: 'Flutter', value: 25, color: palette.plum },
+  { label: 'SwiftUI', value: 20, color: palette.ember },
+  { label: 'Kotlin', value: 12, color: palette.apricot },
+  { label: 'Other', value: 8, color: palette.muted },
 ];
 
 const SIZE = 300;
@@ -61,7 +62,7 @@ const DonutChart = () => {
   return (
     <ScrollView style={{ flex: 1 }}>
       <ScreenHeader
-        title="Animated Donut Chart"
+        title="Animated donut chart"
         subtitle="Weighted sectors · Per-sector bgConfig · pointOnCircle labels"
       />
 
@@ -76,7 +77,7 @@ const DonutChart = () => {
             bgConfig={{
               color: (i) => DATA[i]!.color,
               strokeWidth: 2,
-              strokeColor: '#1e1e2e',
+              strokeColor: palette.paper,
               selectedIndex: selectedIndex ?? undefined,
               expandedOuterRadius: EXPANDED_OUTER,
               onSectorPress: (index: number) =>
@@ -85,14 +86,12 @@ const DonutChart = () => {
             centerComponent={
               <View
                 flexDirection="column"
-                bg="black"
+                bg="gelato"
                 alignItems="center"
                 justifyContent="center"
                 width={INNER_RADIUS * 2}
                 height={INNER_RADIUS * 2}
                 borderRadius="full"
-                borderWidth={1}
-                borderColor="white"
               >
                 {selected ? (
                   <>
@@ -154,12 +153,13 @@ const styles = StyleSheet.create({
   },
   centerValue: {
     fontSize: 24,
-    fontWeight: '700',
-    color: '#F0F2F3',
+    fontFamily: fonts.serif,
+    color: palette.ink,
   },
   centerName: {
     fontSize: 12,
-    color: '#9E9E9E',
+    fontFamily: fonts.sans,
+    color: palette.muted,
   },
   legend: {
     marginTop: 24,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   legendItemActive: {
-    backgroundColor: 'rgba(99, 102, 241, 0.15)',
+    backgroundColor: palette.gelato,
   },
   legendDot: {
     width: 12,
@@ -185,12 +185,13 @@ const styles = StyleSheet.create({
   legendText: {
     flex: 1,
     fontSize: 14,
-    color: '#0B0B0B',
+    fontFamily: fonts.sans,
+    color: palette.ink,
   },
   legendValue: {
     fontSize: 14,
-    fontFamily: 'monospace',
-    color: '#0B0B0B',
+    fontFamily: fonts.mono,
+    color: palette.ink,
   },
   circleLayout: {
     ...StyleSheet.absoluteFill,

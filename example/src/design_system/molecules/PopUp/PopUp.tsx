@@ -23,7 +23,7 @@ const PopUp = ({ message }: PopUpProps) => {
 
   return (
     <View
-      backgroundColor="grey"
+      backgroundColor="ink"
       bottom={0}
       justifyContent="center"
       left={0}
@@ -32,9 +32,9 @@ const PopUp = ({ message }: PopUpProps) => {
       paddingStart="m"
       position="absolute"
       right={0}
-      style={{ borderRadius: 5, elevation: 3, paddingVertical: 12 }}
+      style={{ borderRadius: 8, paddingVertical: 12 }}
     >
-      <Text color="white">{message}</Text>
+      <Text color="paper">{message}</Text>
     </View>
   );
 };

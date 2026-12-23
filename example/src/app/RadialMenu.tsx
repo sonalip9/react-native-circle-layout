@@ -7,6 +7,7 @@ import { AppContext } from '../AppContext';
 
 import { Pressable, TouchableOpacity } from 'react-native';
 import { CircleBadge, View } from '../design_system/atoms';
+import { palette } from '../design_system/style';
 import { useToggle } from '../hooks/useToggle';
 import { parallelAnimation } from '../utils/animationPresets';
 
@@ -23,9 +24,9 @@ const RadialMenu = () => {
         visible={showCircleComponent}
         centerComponent={
           <TouchableOpacity onPress={toggleShowCircleComponent}>
-            <CircleBadge size={56} color="black">
+            <CircleBadge size={56} color={palette.ink}>
               <AntDesign
-                color="white"
+                color={palette.paper}
                 name={showCircleComponent ? 'close' : 'appstore'}
                 size={32}
               />
@@ -39,8 +40,8 @@ const RadialMenu = () => {
               showPopUp({ message: `The ${icon} button was clicked.` })
             }
           >
-            <CircleBadge size={48} color="white">
-              <AntDesign color="black" name={icon} size={24} />
+            <CircleBadge size={48} color={palette.gelato}>
+              <AntDesign color={palette.ink} name={icon} size={24} />
             </CircleBadge>
           </Pressable>
         ))}
@@ -48,7 +49,6 @@ const RadialMenu = () => {
           bottom: 0,
           left: 0,
           right: 0,
-          elevation: 3,
           position: 'absolute',
         }}
         animationProps={parallelAnimation({

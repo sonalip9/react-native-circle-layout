@@ -64,10 +64,11 @@ const SliderWithLabelComponent = ({
         value={value}
         style={{ width: '50%', height: 40 }}
         disabled={isDisabled}
-        minimumTrackTintColor={containerStyle.color ?? palette.purpleLight}
+        minimumTrackTintColor={containerStyle.color ?? palette.blue}
+        maximumTrackTintColor={palette.hairline}
         thumbTintColor={Platform.select({
-          web: containerStyle.color ?? palette.purpleLight,
-          android: containerStyle.color ?? palette.purpleLight,
+          web: containerStyle.color ?? palette.blue,
+          android: containerStyle.color ?? palette.blue,
           default: undefined,
         })}
         tapToSeek={tapToSeek}

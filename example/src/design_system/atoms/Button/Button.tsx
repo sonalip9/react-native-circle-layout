@@ -40,7 +40,10 @@ const ButtonComponent = ({
   return (
     <TouchableOpacity onPress={onPress}>
       <View style={viewStyle as ViewStyle} {...props}>
-        <Text style={labelColor ? { color: labelColor } : undefined}>
+        <Text
+          variant="label"
+          style={labelColor ? { color: labelColor } : undefined}
+        >
           {label}
         </Text>
       </View>

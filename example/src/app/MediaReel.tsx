@@ -17,8 +17,6 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-
 import {
   AnimationType,
   CircleLayout,
@@ -26,6 +24,7 @@ import {
 } from 'react-native-circle-layout';
 
 import { AnimView } from '../AnimatedComponents';
+import { fonts, palette } from '../design_system/style';
 import { parallelAnimation } from '../utils/animationPresets';
 import { ScreenHeader } from '@/design_system/molecules';
 
@@ -71,11 +70,14 @@ const MONTHS = [
   'Dec',
 ];
 
+// Neighbouring slots differ, so the slices read apart.
+const SECTOR_COLORS = [palette.blue, palette.plum, palette.muted, palette.ink];
+
 const ALBUMS = TITLES.map((title, index) => ({
   title,
   date: `${MONTHS[index % MONTHS.length]} ${2022 + (index % 4)}`,
   photos: 8 + ((index * 7) % 40),
-  hue: Math.round((index * 360) / TITLES.length),
+  color: SECTOR_COLORS[index % SECTOR_COLORS.length]!,
 }));
 
 const COUNT = ALBUMS.length;
@@ -114,8 +116,6 @@ const ARC_STROKE = 3;
 // so there is always a neighbour to scroll in from either end.
 const ROWS = [ALBUMS[COUNT - 1]!, ...ALBUMS, ALBUMS[0]!];
 
-const ACCENT = '#29B6F6';
-const SCREEN_BG = '#0B0F14';
 const SNAP_SPRING = { damping: 22, stiffness: 140 };
 const REEL_ANIMATION = parallelAnimation(
   { [AnimationType.OPACITY]: { duration: 420 } },
@@ -146,45 +146,24 @@ function nearestEquivalentAngle(target: number, reference: number): number {
 }
 
 /**
- * One hairline of the fan, fading out as it runs away from the reel.
+ * One hairline of the fan.
  * @param props The properties passed to the component.
  * @param props.focused Whether it borders the focused slot.
- * @returns A radial hairline that fades towards the screen edge.
+ * @returns A radial hairline.
  */
 const Ray = ({ focused }: { focused: boolean }) => {
-  const { index, angle } = useCircleLayoutItem()!;
-  const color = focused ? '#6E8091' : '#3F4C59';
-  const gradientId = `ray${index}`;
+  const { angle } = useCircleLayoutItem()!;
 
   return (
     <RNView
-      // Half a turn past the item's angle points it away from the center.
-      style={{ transform: [{ rotate: `${angle + Math.PI}rad` }] }}
-    >
-      <Svg width={RAY_W} height={1}>
-        <Defs>
-          <LinearGradient
-            id={gradientId}
-            x1="0"
-            y1="0"
-            x2={RAY_W}
-            y2="0"
-            gradientUnits="userSpaceOnUse"
-          >
-            <Stop offset="0" stopColor={color} stopOpacity={0.95} />
-            <Stop offset="0.45" stopColor={color} stopOpacity={0.4} />
-            <Stop offset="1" stopColor={color} stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect
-          x={0}
-          y={0}
-          width={RAY_W}
-          height={1}
-          fill={`url(#${gradientId})`}
-        />
-      </Svg>
-    </RNView>
+      style={{
+        width: RAY_W,
+        height: 1,
+        backgroundColor: focused ? palette.muted : palette.hairline,
+        // Half a turn past the item's angle points it away from the center.
+        transform: [{ rotate: `${angle + Math.PI}rad` }],
+      }}
+    />
   );
 };
 
@@ -215,15 +194,15 @@ const CalloutRow = ({
   return (
     <AnimView style={[styles.row, style]}>
       <Text style={styles.calloutTitle} numberOfLines={1}>
-        {album.title.toUpperCase()}
+        {album.title}
       </Text>
       <Text style={styles.calloutDate} numberOfLines={1}>
         {album.date} · {album.photos} photos
       </Text>
       <RNView style={styles.calloutActions}>
-        <AntDesign name="heart" size={14} color="#5C6672" />
-        <AntDesign name="info-circle" size={14} color="#5C6672" />
-        <AntDesign name="share-alt" size={14} color="#5C6672" />
+        <AntDesign name="heart" size={14} color={palette.muted} />
+        <AntDesign name="info-circle" size={14} color={palette.muted} />
+        <AntDesign name="share-alt" size={14} color={palette.muted} />
       </RNView>
     </AnimView>
   );
@@ -236,6 +215,7 @@ const MediaReel = () => {
   const centerX = focusX - RADIUS;
   const rotation = useSharedValue(0);
   const rotationStart = useSharedValue(0);
+  const isDragging = useSharedValue(false);
   const stageHeight = useSharedValue(0);
   const [focusedIndex, setFocusedIndex] = React.useState(0);
 
@@ -253,15 +233,21 @@ const MediaReel = () => {
   const panGesture = Gesture.Pan()
     .minDistance(4)
     .onBegin(() => {
+      isDragging.value = false;
       rotationStart.value = rotation.value;
+    })
+    .onStart(() => {
+      isDragging.value = true;
     })
     .onUpdate((e) => {
       // Drag distance along the reel converts to arc length: θ = s / r.
       rotation.value = rotationStart.value + e.translationY / RADIUS;
     })
     // onFinalize rather than onEnd: the reel must settle on a slot even when
-    // the gesture is cancelled rather than cleanly ended.
+    // the gesture is cancelled rather than cleanly ended. A tap also
+    // finalizes the pan without starting it, and must be left to the tap.
     .onFinalize((e) => {
+      if (!isDragging.value) return;
       const projected = rotation.value + (e.velocityY / RADIUS) * 0.12;
       rotation.value = withSpring(nearestSlot(projected), SNAP_SPRING);
     });
@@ -312,9 +298,8 @@ const MediaReel = () => {
   return (
     <RNView style={styles.screen}>
       <ScreenHeader
-        title="Media Reel"
+        title="Media reel"
         subtitle="An off-canvas wheel cropped to the screen edge — drag to spin it, or tap to bring a slot to the focus point."
-        isDarkMode
       />
 
       <RNView style={styles.body}>
@@ -358,29 +343,18 @@ const MediaReel = () => {
                   // sectors: one annular slice each, the focused one expanded.
                   bgConfig={{
                     color: (index) =>
-                      `hsl(${ALBUMS[index]!.hue}, 48%, ${
-                        index === focusedIndex ? 50 : 34
-                      }%)`,
-                    strokeColor: (index) =>
-                      index === focusedIndex ? ACCENT : SCREEN_BG,
-                    strokeWidth: (index) => (index === focusedIndex ? 2 : 3),
+                      index === focusedIndex
+                        ? palette.ember
+                        : ALBUMS[index]!.color,
+                    strokeColor: palette.paper,
+                    strokeWidth: 3,
                     innerRadius: RADIUS - BAND / 2,
                     outerRadius: RADIUS + BAND / 2,
                     selectedIndex: focusedIndex,
                     expandedOuterRadius: RADIUS + FOCUS_EDGE,
                   }}
                   components={ALBUMS.map((album) => (
-                    <RNView
-                      key={album.title}
-                      style={[
-                        styles.sun,
-                        {
-                          backgroundColor: `hsl(${
-                            (album.hue + 40) % 360
-                          }, 72%, 70%)`,
-                        },
-                      ]}
-                    />
+                    <RNView key={album.title} style={styles.sun} />
                   ))}
                 />
               </RNView>
@@ -427,7 +401,7 @@ const MediaReel = () => {
             <AntDesign
               name="caret-right"
               size={compact ? 22 : 26}
-              color={SCREEN_BG}
+              color={palette.ink}
             />
           </Pressable>
         </RNView>
@@ -439,7 +413,7 @@ const MediaReel = () => {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#0B0F14',
+    backgroundColor: palette.paper,
   },
   body: {
     flex: 1,
@@ -469,7 +443,7 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    opacity: 0.9,
+    backgroundColor: palette.apricot,
   },
   callout: {
     position: 'absolute',
@@ -490,7 +464,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     borderWidth: ARC_STROKE,
-    borderColor: ACCENT,
+    borderColor: palette.ember,
   },
   textWindow: {
     flex: 1,
@@ -503,13 +477,13 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   calloutTitle: {
-    color: '#ECEFF1',
+    color: palette.ink,
     fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: 0.4,
+    fontFamily: fonts.serif,
   },
   calloutDate: {
-    color: '#C3CBD4',
+    color: palette.muted,
+    fontFamily: fonts.sans,
     fontSize: 12,
   },
   calloutActions: {
@@ -527,7 +501,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: ACCENT,
+    backgroundColor: palette.ember,
   },
 });
 

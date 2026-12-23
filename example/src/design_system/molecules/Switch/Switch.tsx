@@ -50,8 +50,8 @@ const SwitchComponent = ({
         value={value}
         onValueChange={onValueChange}
         disabled={isDisabled}
-        trackColor={{ false: palette.disabled, true: palette.purplePrimary }}
-        thumbColor={value ? palette.purpleLight : palette.white}
+        trackColor={{ false: palette.hairline, true: palette.blue }}
+        thumbColor={value ? palette.paper : palette.white}
         style={{ alignSelf: 'center' }}
       />
 
