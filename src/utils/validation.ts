@@ -62,6 +62,7 @@ function validateBgConfig(
   for (let index = 0; index < count; index++) {
     const {
       strokeWidth = 0,
+      cornerRadius = 0,
       innerRadius = 0,
       outerRadius = radius,
     } = resolveBgConfig(bgConfig, index);
@@ -69,6 +70,11 @@ function validateBgConfig(
     if (!Number.isFinite(strokeWidth) || strokeWidth < 0) {
       errors.push(
         `bgConfig.strokeWidth at index ${index} must be a finite number of at least 0`
+      );
+    }
+    if (!Number.isFinite(cornerRadius) || cornerRadius < 0) {
+      errors.push(
+        `bgConfig.cornerRadius at index ${index} must be a finite number of at least 0`
       );
     }
     if (!Number.isFinite(innerRadius) || innerRadius < 0) {

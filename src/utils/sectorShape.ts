@@ -1,3 +1,5 @@
+import { pointOnCircle } from './circle';
+
 /**
  * Where one sector starts and ends, and whether it has a neighbour on each
  * side. Pure geometry, shared by drawing and validation.
@@ -119,4 +121,119 @@ export function trimSector(
     startAngle: startAngle + direction * start * scale,
     endAngle: endAngle - direction * end * scale,
   };
+}
+
+// Each circular edge of a rounded sector is drawn in this many arcs, so none
+// reaches half a turn. The large-arc flag then stays 0, which matters because
+// a flag can't be interpolated, and a full turn still draws.
+const EDGE_PIECES = 4;
+
+/**
+ * The largest corner radius that fits a sector.
+ * @param cornerRadius The corner radius asked for.
+ * @param limits What it has to fit.
+ * @returns The corner radius to draw.
+ */
+function fitCorner(cornerRadius: number, ...limits: number[]): number {
+  return Math.max(0, Math.min(cornerRadius, ...limits));
+}
+
+/**
+ * Creates the SVG path of a sector with rounded corners. An `innerRadius`
+ * above 0 gives a donut slice with four of them; otherwise it is a pie slice
+ * with two, and its point stays sharp.
+ *
+ * The corners shrink to fit a thin ring or a narrow sector, down to 0, and the
+ * path keeps the same commands whatever its size, so it can be interpolated.
+ * @param sector The sector to draw.
+ * @param sector.radius The outer radius.
+ * @param sector.innerRadius The inner radius.
+ * @param sector.startAngle The angle at one edge, in radians.
+ * @param sector.endAngle The angle at the other edge, in radians.
+ * @param sector.cornerRadius The radius of the corners.
+ * @param sector.center The center of the circle.
+ * @param sector.center.x Its x co-ordinate.
+ * @param sector.center.y Its y co-ordinate.
+ * @returns The path.
+ */
+export function getRoundedSectorPath({
+  radius,
+  innerRadius = 0,
+  startAngle,
+  endAngle,
+  cornerRadius,
+  center,
+}: {
+  radius: number;
+  innerRadius?: number;
+  startAngle: number;
+  endAngle: number;
+  cornerRadius: number;
+  center: { x: number; y: number };
+}): string {
+  const from = Math.min(startAngle, endAngle);
+  const to = Math.max(startAngle, endAngle);
+  const isDonut = innerRadius > 0;
+  const halfSpan = Math.sin(Math.min(to - from, Math.PI) / 2);
+  const halfThickness = (radius - innerRadius) / 2;
+
+  // A corner is a circle touching one straight edge and one circular edge, so
+  // its centre is `asin` of its size over its distance away from that edge.
+  const outer = fitCorner(
+    cornerRadius,
+    halfThickness,
+    (radius * halfSpan) / (1 + halfSpan)
+  );
+  const inner = isDonut
+    ? fitCorner(
+        cornerRadius,
+        halfThickness,
+        halfSpan < 1 ? (innerRadius * halfSpan) / (1 - halfSpan) : Infinity
+      )
+    : 0;
+  const offset = (corner: number, distance: number) =>
+    distance > 0 ? Math.asin(Math.min(1, corner / distance)) : 0;
+  const outerOffset = offset(outer, radius - outer);
+  const innerOffset = offset(inner, innerRadius + inner);
+  // Where the corners leave the straight edges.
+  const outerReach = (radius - outer) * Math.cos(outerOffset);
+  const innerReach = (innerRadius + inner) * Math.cos(innerOffset);
+
+  const point = (distance: number, radians: number) => {
+    const { x, y } = pointOnCircle({ radius: distance, radians });
+    return [x + center.x, y + center.y];
+  };
+  const arc = (size: number, sweep: 0 | 1, end: number[]) => [
+    'A',
+    size,
+    size,
+    0,
+    0,
+    sweep,
+    ...end,
+  ];
+  const edge = (size: number, a: number, b: number, sweep: 0 | 1) =>
+    Array.from({ length: EDGE_PIECES }, (_, i) =>
+      arc(size, sweep, point(size, a + ((b - a) * (i + 1)) / EDGE_PIECES))
+    ).flat();
+
+  return [
+    'M',
+    ...(isDonut ? point(innerReach, from) : [center.x, center.y]),
+    'L',
+    ...point(outerReach, from),
+    ...arc(outer, 1, point(radius, from + outerOffset)),
+    ...edge(radius, from + outerOffset, to - outerOffset, 1),
+    ...arc(outer, 1, point(outerReach, to)),
+    ...(isDonut
+      ? [
+          'L',
+          ...point(innerReach, to),
+          ...arc(inner, 1, point(innerRadius, to - innerOffset)),
+          ...edge(innerRadius, to - innerOffset, from + innerOffset, 0),
+          ...arc(inner, 1, point(innerReach, from)),
+        ]
+      : []),
+    'Z',
+  ].join(' ');
 }

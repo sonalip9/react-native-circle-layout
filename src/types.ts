@@ -135,6 +135,14 @@ export type BgConfig = {
    */
   gapAngle?: number;
   /**
+   * The radius of each sector's corners, in pixels. A donut slice rounds all
+   * four; a pie slice rounds the outer two. Corners shrink to fit a thin ring
+   * or a narrow sector. A single value applies to all sectors. An array or
+   * function provides per-sector radii (length must match components).
+   * @default 0
+   */
+  cornerRadius?: number | number[] | ((index: number) => number);
+  /**
    * The radius of the inner circle in the background.
    * A single value applies to all sectors. An array or function provides
    * per-sector radii (length must match components).
@@ -198,6 +206,7 @@ export const PER_SECTOR_BG_KEYS = [
   'color',
   'strokeColor',
   'strokeWidth',
+  'cornerRadius',
   'innerRadius',
   'outerRadius',
 ] as const satisfies readonly (keyof BgConfig)[];

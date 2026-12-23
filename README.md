@@ -218,7 +218,7 @@ Give each element in `components` a `key`. The layout follows components and the
 
 ### Background
 
-`bgConfig` takes `color`, `strokeColor`, `strokeWidth`, `innerRadius` and `outerRadius`. Each is a single value, an array with one value per component, or a function of the component index. A non-zero `innerRadius` draws a donut. `gapAngle` leaves that many radians empty between neighbouring sectors; the outline of each sector covers `strokeWidth` of the gap, so set `strokeWidth: 0` for the exact angle. `selectedIndex` with `expandedOuterRadius` grows one sector (a smaller `expandedOuterRadius` than a sector's resting outer radius shrinks it instead, and logs a warning in development), and `onSectorPress` is called with the index of a pressed sector.
+`bgConfig` takes `color`, `strokeColor`, `strokeWidth`, `cornerRadius`, `innerRadius` and `outerRadius`. Each is a single value, an array with one value per component, or a function of the component index. A non-zero `innerRadius` draws a donut. `gapAngle` leaves that many radians empty between neighbouring sectors; the outline of each sector covers `strokeWidth` of the gap, so set `strokeWidth: 0` for the exact angle. `cornerRadius` rounds each sector's corners, shrinking them where a sector is too small; it looks best with a gap. `selectedIndex` with `expandedOuterRadius` grows one sector (a smaller `expandedOuterRadius` than a sector's resting outer radius shrinks it instead, and logs a warning in development), and `onSectorPress` is called with the index of a pressed sector.
 
 ## Methods
 
