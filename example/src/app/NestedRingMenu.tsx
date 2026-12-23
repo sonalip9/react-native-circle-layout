@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import {
   AntDesign,
   type AntDesignIconName,
@@ -6,7 +7,7 @@ import { Pressable, TouchableOpacity } from 'react-native';
 import { AnimationType, CircleLayout } from 'react-native-circle-layout';
 
 import { CircleBadge, View } from '../design_system/atoms';
-import { palette } from '../design_system/style';
+import type { Theme } from '../design_system/style';
 import { useToggle } from '../hooks/useToggle';
 import { parallelAnimation } from '../utils/animationPresets';
 
@@ -23,6 +24,7 @@ const RING_ANIMATION = parallelAnimation({
 
 const Component = ({ icon, rotation }: { icon: Icon; rotation: number }) => {
   const [showCircleComponent, toggleShowCircleComponent] = useToggle();
+  const { colors } = useTheme<Theme>();
 
   return (
     <View style={{ transform: [{ rotate: `${rotation}rad` }] }}>
@@ -32,17 +34,17 @@ const Component = ({ icon, rotation }: { icon: Icon; rotation: number }) => {
           <TouchableOpacity onPress={toggleShowCircleComponent}>
             <CircleBadge
               size={48}
-              color={palette.paper}
+              color={colors.bgSurface}
               style={{ transform: [{ rotate: `${-rotation}rad` }] }}
             >
-              <AntDesign color={palette.ink} name={icon} size={24} />
+              <AntDesign color={colors.textPrimary} name={icon} size={24} />
             </CircleBadge>
           </TouchableOpacity>
         }
         components={subIcons.map((subIcon) => (
           <AntDesign
             key={subIcon}
-            color={palette.paper}
+            color={colors.onChart2}
             style={{ transform: [{ rotate: `${-rotation}rad` }], padding: 8 }}
             name={subIcon}
             size={12}
@@ -52,7 +54,7 @@ const Component = ({ icon, rotation }: { icon: Icon; rotation: number }) => {
         radius={60}
         startAngle={SECTION_ANGLE / 2}
         sweepAngle={SECTION_ANGLE * 2}
-        bgConfig={{ color: palette.plum, outerRadius: 80, innerRadius: 40 }}
+        bgConfig={{ color: colors.chart2, outerRadius: 80, innerRadius: 40 }}
       />
     </View>
   );
@@ -60,6 +62,7 @@ const Component = ({ icon, rotation }: { icon: Icon; rotation: number }) => {
 
 const NestedRingMenu = () => {
   const [showCircleComponent, toggleShowCircleComponent] = useToggle();
+  const { colors } = useTheme<Theme>();
 
   return (
     <View flex={1} alignItems="center" justifyContent="center">
@@ -67,9 +70,9 @@ const NestedRingMenu = () => {
         visible={showCircleComponent}
         centerComponent={
           <Pressable onPress={toggleShowCircleComponent}>
-            <CircleBadge size={48} color={palette.ink}>
+            <CircleBadge size={48} color={colors.actionPrimaryBg}>
               <AntDesign
-                color={palette.paper}
+                color={colors.actionPrimaryText}
                 size={24}
                 name={showCircleComponent ? 'close' : 'appstore'}
               />
@@ -85,7 +88,7 @@ const NestedRingMenu = () => {
         radius={120}
         startAngle={0}
         sweepAngle={Math.PI * 2}
-        bgConfig={{ color: palette.gelato, innerRadius: 40, outerRadius: 120 }}
+        bgConfig={{ color: colors.bgSubtle, innerRadius: 40, outerRadius: 120 }}
       />
     </View>
   );

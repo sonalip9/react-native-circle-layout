@@ -2,12 +2,13 @@ import {
   color,
   createRestyleComponent,
   spacing,
+  useTheme,
   type ColorProps,
   type SpacingProps,
 } from '@shopify/restyle';
 import { Switch as RNSwitch, type ViewStyle } from 'react-native';
 
-import { palette, type Theme } from '../../style';
+import type { Theme } from '../../style';
 import { Text } from '../../atoms/Text';
 import { View, type ViewProps } from '../../atoms/View';
 import { resolveStyles } from '../../../utils/resolveStyles';
@@ -32,6 +33,7 @@ const SwitchComponent = ({
   style,
 }: SwitchComponentProps) => {
   const containerStyle = resolveStyles(style);
+  const { colors } = useTheme<Theme>();
 
   return (
     <View
@@ -50,8 +52,11 @@ const SwitchComponent = ({
         value={value}
         onValueChange={onValueChange}
         disabled={isDisabled}
-        trackColor={{ false: palette.hairline, true: palette.blue }}
-        thumbColor={value ? palette.paper : palette.white}
+        trackColor={{
+          false: colors.actionDisabledBg,
+          true: colors.actionPrimaryBg,
+        }}
+        thumbColor={colors.white}
         style={{ alignSelf: 'center' }}
       />
 

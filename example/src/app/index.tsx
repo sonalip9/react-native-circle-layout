@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import { use, useCallback, useMemo, useReducer, useState } from 'react';
 import {
   Platform,
@@ -15,15 +16,11 @@ import {
 import { AppContext } from '../AppContext';
 import { Button, Text, View } from '../design_system/atoms';
 import { Dropdown, SliderWithLabel, Switch } from '../design_system/molecules';
-import theme, { palette } from '../design_system/style';
-
-const colorOptions = Object.entries(palette)
-  .filter(([name]) => !['transparent', 'hairline'].includes(name))
-  .map(([name, value]) => ({ label: name, value }));
+import type { ColorName, Theme } from '../design_system/style';
 
 const DEFAULT_OUTER_RADIUS = 100;
 const DEFAULT_EXPANDED_OUTER_RADIUS = 130;
-const DEFAULT_BG_COLOR = palette.blue;
+const DEFAULT_BG_COLOR: ColorName = 'chart1';
 
 type State = {
   isCenterClickable: boolean;
@@ -40,8 +37,8 @@ type State = {
   isLayoutAnimated: boolean;
   layoutAnimationDuration: number;
   showBackground: boolean;
-  bgColor: string;
-  strokeColor: string;
+  bgColor: ColorName;
+  strokeColor: ColorName;
   strokeWidth: number;
   innerRadius: number;
   outerRadius: number;
@@ -124,6 +121,10 @@ function reducer(state: State, action: Action): State {
 
 const Playground = () => {
   const { showPopUp } = use(AppContext);
+  const { colors, borderRadii } = useTheme<Theme>();
+  const colorOptions = Object.keys(colors)
+    .filter((name) => name !== 'transparent')
+    .map((name) => ({ label: name, value: name }));
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const maxRadius = useMemo(
     () => Number((Math.min(windowWidth, windowHeight) * 0.4).toFixed(0)),
@@ -146,7 +147,7 @@ const Playground = () => {
     for (let i = 0; i < n; i += 1) {
       components.push(
         <View key={i} alignItems="center">
-          <View bg="blue" borderRadius={'xl'} height={10} width={10} />
+          <View bg="chart1" borderRadius={'pill'} height={10} width={10} />
           <Text>Point {i}</Text>
         </View>
       );
@@ -197,8 +198,8 @@ const Playground = () => {
         bgConfig={
           state.showBackground
             ? {
-                color: state.bgColor,
-                strokeColor: state.strokeColor,
+                color: colors[state.bgColor],
+                strokeColor: colors[state.strokeColor],
                 strokeWidth: state.strokeWidth,
                 innerRadius: state.innerRadius,
                 outerRadius: state.outerRadius,
@@ -218,8 +219,8 @@ const Playground = () => {
         centerComponent={
           <TouchableOpacity
             style={{
-              backgroundColor: theme.colors.ink,
-              borderRadius: theme.borderRadii.xl,
+              backgroundColor: colors.actionPrimaryBg,
+              borderRadius: borderRadii.pill,
               height: 25,
               width: 25,
             }}
@@ -231,7 +232,7 @@ const Playground = () => {
           state.highlightCenterComponent
             ? {
                 borderWidth: 2,
-                borderColor: palette.ember,
+                borderColor: colors.chart3,
                 borderRadius: 999,
               }
             : undefined
@@ -241,10 +242,10 @@ const Playground = () => {
           height: maxRadius * 2.2,
           width: maxRadius * 2.2,
           borderWidth: 1,
-          borderColor: palette.hairline,
-          borderRadius: 12,
+          borderColor: colors.borderDefault,
+          borderRadius: borderRadii.l,
           backgroundColor: state.showContainerBackground
-            ? palette.gelato
+            ? colors.bgSubtle
             : 'transparent',
         }}
         radius={state.radius}
@@ -257,9 +258,10 @@ const Playground = () => {
         gap="xl"
         alignItems="center"
         borderWidth={1}
-        borderColor="hairline"
+        borderColor="borderDefault"
+        backgroundColor="bgSurface"
         padding="m"
-        borderRadius="m"
+        borderRadius="l"
       >
         <View gap="s">
           <Text variant="label">Layout</Text>
@@ -379,7 +381,11 @@ const Playground = () => {
           />
           <Dropdown
             onValueChange={(value) =>
-              dispatch({ type: 'SET', field: 'bgColor', value })
+              dispatch({
+                type: 'SET',
+                field: 'bgColor',
+                value: value as ColorName,
+              })
             }
             label="Background color"
             options={colorOptions}
@@ -391,7 +397,11 @@ const Playground = () => {
           />
           <Dropdown
             onValueChange={(value) =>
-              dispatch({ type: 'SET', field: 'strokeColor', value })
+              dispatch({
+                type: 'SET',
+                field: 'strokeColor',
+                value: value as ColorName,
+              })
             }
             label="Stroke color"
             options={colorOptions}
@@ -543,7 +553,11 @@ const Playground = () => {
               state.showCircle ? 'Hide circle layout' : 'Show circle layout'
             }
           />
-          <Button onPress={() => dispatch({ type: 'RESET' })} label="Reset" />
+          <Button
+            onPress={() => dispatch({ type: 'RESET' })}
+            label="Reset"
+            variant="secondary"
+          />
         </View>
       </View>
     </ScrollView>

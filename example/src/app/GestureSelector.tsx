@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import {
   AntDesign,
   type AntDesignIconName,
@@ -19,61 +20,67 @@ import { AnimView } from '../AnimatedComponents';
 
 import { CircleBadge, View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
-import { fonts, palette } from '../design_system/style';
+import {
+  type,
+  useThemedStyles,
+  type ColorName,
+  type Colors,
+  type Theme,
+} from '../design_system/style';
 import { useShowOnMount } from '../hooks/useShowOnMount';
 
 const COLORS: {
   name: string;
-  hex: string;
-  onHex: string;
+  color: ColorName;
+  onColor: ColorName;
   icon: AntDesignIconName;
 }[] = [
   {
-    name: 'Cobalt ink',
-    hex: palette.ink,
-    onHex: palette.paper,
+    name: 'chart-1',
+    color: 'chart1',
+    onColor: 'onChart1',
     icon: 'heart',
   },
   {
-    name: 'Amalfi blue',
-    hex: palette.blue,
-    onHex: palette.paper,
+    name: 'chart-2',
+    color: 'chart2',
+    onColor: 'onChart2',
     icon: 'fire',
   },
   {
-    name: 'Plum',
-    hex: palette.plum,
-    onHex: palette.paper,
+    name: 'chart-3',
+    color: 'chart3',
+    onColor: 'onChart3',
     icon: 'star',
   },
   {
-    name: 'Muted',
-    hex: palette.muted,
-    onHex: palette.paper,
+    name: 'chart-4',
+    color: 'chart4',
+    onColor: 'onChart4',
     icon: 'like',
   },
   {
-    name: 'Ember text',
-    hex: palette.emberText,
-    onHex: palette.paper,
+    name: 'text-primary',
+    color: 'textPrimary',
+    onColor: 'textInverse',
     icon: 'trophy',
   },
   {
-    name: 'Ember',
-    hex: palette.ember,
-    onHex: palette.ink,
+    name: 'text-secondary',
+    color: 'textSecondary',
+    onColor: 'textInverse',
     icon: 'cloud',
   },
   {
-    name: 'Apricot',
-    hex: palette.apricot,
-    onHex: palette.ink,
+    name: 'action-primary-pressed',
+    color: 'actionPrimaryPressed',
+    onColor: 'actionPrimaryText',
     icon: 'rocket',
   },
   {
-    name: 'Gelato',
-    hex: palette.gelato,
-    onHex: palette.ink,
+    name: 'bg-subtle',
+    color: 'bgSubtle',
+    onColor: 'textPrimary',
     icon: 'gift',
   },
 ];
@@ -131,6 +138,8 @@ function angleAt(x: number, y: number): number {
 }
 
 const GestureSelector = () => {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme<Theme>();
   const rotation = useSharedValue(0);
   const lastAngle = useSharedValue(0);
   const [selectedIndex, setSelectedIndex] = React.useState(0);
@@ -205,12 +214,12 @@ const GestureSelector = () => {
                     gesture={selectGesture(index)}
                   >
                     <RNView collapsable={false}>
-                      <CircleBadge size={44} color={color.hex}>
+                      <CircleBadge size={44} color={colors[color.color]}>
                         <AnimView style={iconCounterStyle}>
                           <AntDesign
                             name={color.icon}
                             size={20}
-                            color={color.onHex}
+                            color={colors[color.onColor]}
                           />
                         </AnimView>
                       </CircleBadge>
@@ -226,62 +235,61 @@ const GestureSelector = () => {
         </GestureDetector>
 
         <RNView style={styles.selectedCard}>
-          <CircleBadge size={60} color={selected.hex} />
+          <CircleBadge size={60} color={colors[selected.color]} />
           <Text style={styles.selectedName}>{selected.name}</Text>
-          <Text style={styles.hexText}>{selected.hex}</Text>
+          <Text style={styles.hexText}>{colors[selected.color]}</Text>
         </RNView>
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  wheel: {
-    width: WHEEL_SIZE,
-    height: WHEEL_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  wheelInner: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  selectionIndicator: {
-    position: 'absolute',
-    top: '14%',
-    zIndex: 10,
-    alignItems: 'center',
-  },
-  arrowDown: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 10,
-    borderRightWidth: 10,
-    borderTopWidth: 14,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: palette.ink,
-  },
-  selectedCard: {
-    marginTop: 30,
-    alignItems: 'center',
-    gap: 8,
-  },
-  selectedName: {
-    fontSize: 20,
-    fontFamily: fonts.serif,
-    color: palette.ink,
-  },
-  hexText: {
-    fontFamily: fonts.mono,
-    color: palette.muted,
-    fontSize: 14,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    wheel: {
+      width: WHEEL_SIZE,
+      height: WHEEL_SIZE,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    wheelInner: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    selectionIndicator: {
+      position: 'absolute',
+      top: '14%',
+      zIndex: 10,
+      alignItems: 'center',
+    },
+    arrowDown: {
+      width: 0,
+      height: 0,
+      borderLeftWidth: 10,
+      borderRightWidth: 10,
+      borderTopWidth: 14,
+      borderLeftColor: 'transparent',
+      borderRightColor: 'transparent',
+      borderTopColor: colors.textPrimary,
+    },
+    selectedCard: {
+      marginTop: 32,
+      alignItems: 'center',
+      gap: 8,
+    },
+    selectedName: {
+      ...type.heading,
+      color: colors.textPrimary,
+    },
+    hexText: {
+      ...type.code,
+      color: colors.textSecondary,
+    },
+  });
 
 export default GestureSelector;

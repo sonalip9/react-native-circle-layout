@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import {
   AntDesign,
   type AntDesignIconName,
@@ -17,15 +18,21 @@ import { CircleLayout, useCirclePositions } from 'react-native-circle-layout';
 
 import { AnimView } from '../AnimatedComponents';
 
-import { CircleBadge, View } from '../design_system/atoms';
+import { Button, CircleBadge, View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
-import { fonts, palette } from '../design_system/style';
+import {
+  radii,
+  type,
+  useThemedStyles,
+  type Colors,
+  type Theme,
+} from '../design_system/style';
 import { useShowOnMount } from '../hooks/useShowOnMount';
 
 type OrbitalRing = {
   radius: number;
   speed: number;
-  color: string;
+  color: 'chart1' | 'chart2' | 'textSecondary';
   items: { icon: AntDesignIconName; label: string }[];
 };
 
@@ -33,7 +40,7 @@ const RINGS: OrbitalRing[] = [
   {
     radius: 60,
     speed: 8000,
-    color: palette.blue,
+    color: 'chart1',
     items: [
       { icon: 'api', label: 'API' },
       { icon: 'database', label: 'DB' },
@@ -42,7 +49,7 @@ const RINGS: OrbitalRing[] = [
   {
     radius: 110,
     speed: 12000,
-    color: palette.plum,
+    color: 'chart2',
     items: [
       { icon: 'mobile', label: 'Mobile' },
       { icon: 'laptop', label: 'Web' },
@@ -52,7 +59,7 @@ const RINGS: OrbitalRing[] = [
   {
     radius: 160,
     speed: 18000,
-    color: palette.muted,
+    color: 'textSecondary',
     items: [
       { icon: 'user', label: 'Users' },
       { icon: 'team', label: 'Teams' },
@@ -72,6 +79,14 @@ const OrbitRing = ({
   isPaused: boolean;
 }) => {
   const rotation = useSharedValue(0);
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme<Theme>();
+  const color = colors[ring.color];
+  const onColor = {
+    chart1: colors.onChart1,
+    chart2: colors.onChart2,
+    textSecondary: colors.textInverse,
+  }[ring.color];
 
   React.useEffect(() => {
     if (isPaused) {
@@ -112,7 +127,7 @@ const OrbitRing = ({
             width: ring.radius * 2,
             height: ring.radius * 2,
             borderRadius: ring.radius,
-            borderColor: `${ring.color}30`,
+            borderColor: `${color}30`,
           },
         ]}
       />
@@ -122,7 +137,7 @@ const OrbitRing = ({
           style={[
             styles.pathDot,
             {
-              backgroundColor: `${ring.color}20`,
+              backgroundColor: `${color}20`,
               transform: [{ translateX: pos.x }, { translateY: pos.y }],
             },
           ]}
@@ -134,8 +149,8 @@ const OrbitRing = ({
           components={ring.items.map((item) => (
             <AnimView key={item.label} style={counterRotationStyle}>
               <Pressable onPress={() => onItemPress(item.label)}>
-                <CircleBadge size={36} color={ring.color}>
-                  <AntDesign name={item.icon} size={16} color={palette.paper} />
+                <CircleBadge size={36} color={color}>
+                  <AntDesign name={item.icon} size={16} color={onColor} />
                 </CircleBadge>
               </Pressable>
             </AnimView>
@@ -149,6 +164,8 @@ const OrbitRing = ({
 };
 
 const OrbitalAnimation = () => {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme<Theme>();
   const [paused, setPaused] = React.useState(false);
   const [detail, setDetail] = React.useState<string | null>(null);
 
@@ -172,8 +189,12 @@ const OrbitalAnimation = () => {
       <View flex={1} alignItems="center" justifyContent="center">
         <RNView style={styles.solarSystem}>
           <Pressable style={styles.sunWrapper} onPress={handleResume}>
-            <CircleBadge size={48} color={palette.apricot}>
-              <AntDesign name="code-sandbox" size={24} color={palette.ink} />
+            <CircleBadge size={48} color={colors.chart4}>
+              <AntDesign
+                name="code-sandbox"
+                size={24}
+                color={colors.onChart4}
+              />
             </CircleBadge>
           </Pressable>
 
@@ -193,9 +214,7 @@ const OrbitalAnimation = () => {
             <Text style={styles.subtitle}>
               Orbits paused. Tap center to resume.
             </Text>
-            <Pressable style={styles.resumeBtn} onPress={handleResume}>
-              <Text style={styles.resumeText}>Resume</Text>
-            </Pressable>
+            <Button label="Resume" onPress={handleResume} />
           </RNView>
         )}
       </View>
@@ -203,63 +222,51 @@ const OrbitalAnimation = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  subtitle: {
-    fontSize: 14,
-    color: palette.muted,
-    fontFamily: fonts.sans,
-  },
-  solarSystem: {
-    width: 360,
-    height: 360,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sunWrapper: {
-    zIndex: 10,
-  },
-  ringWrapper: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  orbitPath: {
-    position: 'absolute',
-    borderWidth: 1,
-    borderStyle: 'dashed',
-  },
-  pathDot: {
-    position: 'absolute',
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    marginLeft: -2,
-    marginTop: -2,
-  },
-  detailCard: {
-    marginTop: 24,
-    backgroundColor: palette.gelato,
-    padding: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-    gap: 8,
-  },
-  detailTitle: {
-    fontSize: 18,
-    fontFamily: fonts.serif,
-    color: palette.ink,
-  },
-  resumeBtn: {
-    marginTop: 8,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: palette.blue,
-  },
-  resumeText: {
-    color: palette.paper,
-    fontFamily: fonts.sansBold,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    subtitle: {
+      ...type.bodySm,
+      color: colors.textSecondary,
+    },
+    solarSystem: {
+      width: 360,
+      height: 360,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    sunWrapper: {
+      zIndex: 10,
+    },
+    ringWrapper: {
+      position: 'absolute',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    orbitPath: {
+      position: 'absolute',
+      borderWidth: 1,
+      borderStyle: 'dashed',
+    },
+    pathDot: {
+      position: 'absolute',
+      width: 4,
+      height: 4,
+      borderRadius: 2,
+      marginLeft: -2,
+      marginTop: -2,
+    },
+    detailCard: {
+      marginTop: 24,
+      backgroundColor: colors.bgSubtle,
+      padding: 16,
+      borderRadius: radii.l,
+      alignItems: 'center',
+      gap: 8,
+    },
+    detailTitle: {
+      ...type.heading,
+      color: colors.textPrimary,
+    },
+  });
 
 export default OrbitalAnimation;

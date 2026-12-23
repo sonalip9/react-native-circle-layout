@@ -3,6 +3,7 @@ import { use, useEffect } from 'react';
 import { AppContext } from '../../../AppContext';
 import { Text } from '../../atoms/Text';
 import { View } from '../../atoms/View';
+import { radii, space } from '../../style';
 
 export type PopUpProps = {
   message: string;
@@ -23,7 +24,7 @@ const PopUp = ({ message }: PopUpProps) => {
 
   return (
     <View
-      backgroundColor="ink"
+      backgroundColor="bgInverse"
       bottom={0}
       justifyContent="center"
       left={0}
@@ -32,9 +33,9 @@ const PopUp = ({ message }: PopUpProps) => {
       paddingStart="m"
       position="absolute"
       right={0}
-      style={{ borderRadius: 8, paddingVertical: 12 }}
+      style={{ borderRadius: radii.m, paddingVertical: space.sm }}
     >
-      <Text color="paper">{message}</Text>
+      <Text color="textInverse">{message}</Text>
     </View>
   );
 };

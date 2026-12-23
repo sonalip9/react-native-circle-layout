@@ -10,28 +10,36 @@ import { Drawer } from 'expo-router/drawer';
 import { ThemeProvider } from '@shopify/restyle';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState } from 'react';
+import { useColorScheme } from 'react-native';
 
 import { AppContext, type AppContextValue } from '../AppContext';
 import { PopUp } from '../design_system/molecules';
 import type { PopUpProps } from '../design_system/molecules';
-import theme, { fonts, palette } from '../design_system/style';
+import {
+  darkTheme,
+  lightTheme,
+  radii,
+  type,
+  type Colors,
+} from '../design_system/style';
 
-const screenOptions = {
+const createScreenOptions = (colors: Colors) => ({
   headerStyle: {
-    backgroundColor: palette.paper,
-    borderBottomColor: palette.hairline,
+    backgroundColor: colors.bgSurface,
+    borderBottomColor: colors.borderDefault,
     borderBottomWidth: 1,
   },
   headerShadowVisible: false,
-  headerTintColor: palette.ink,
-  headerTitleStyle: { fontFamily: fonts.serif, fontSize: 18 },
-  sceneStyle: { backgroundColor: palette.paper },
-  drawerStyle: { backgroundColor: palette.paper },
-  drawerActiveTintColor: palette.ink,
-  drawerActiveBackgroundColor: palette.gelato,
-  drawerInactiveTintColor: palette.muted,
-  drawerLabelStyle: { fontFamily: fonts.sansBold },
-};
+  headerTintColor: colors.textPrimary,
+  headerTitleStyle: type.heading,
+  sceneStyle: { backgroundColor: colors.bgPage },
+  drawerStyle: { backgroundColor: colors.bgSurface },
+  drawerActiveTintColor: colors.textLink,
+  drawerActiveBackgroundColor: colors.bgSubtle,
+  drawerInactiveTintColor: colors.textSecondary,
+  drawerItemStyle: { borderRadius: radii.m },
+  drawerLabelStyle: type.button,
+});
 
 const App = () => {
   const [fontsLoaded, fontError] = useFonts({
@@ -41,6 +49,11 @@ const App = () => {
     LibreBaskerville_700Bold,
   });
   const [popUp, setPopUp] = useState<PopUpProps | undefined>();
+  const theme = useColorScheme() === 'dark' ? darkTheme : lightTheme;
+  const screenOptions = useMemo(
+    () => createScreenOptions(theme.colors),
+    [theme]
+  );
   const contextValue: AppContextValue = useMemo(
     () => ({
       closePopUp: () => setPopUp(undefined),
@@ -55,7 +68,7 @@ const App = () => {
   return (
     <AppContext value={contextValue}>
       <ThemeProvider theme={theme}>
-        <StatusBar style="dark" />
+        <StatusBar style="auto" />
         <Drawer screenOptions={screenOptions}>
           <Drawer.Screen name="index" options={{ title: 'Playground' }} />
           <Drawer.Screen name="RadialMenu" options={{ title: 'Radial menu' }} />
