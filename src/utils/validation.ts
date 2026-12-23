@@ -83,6 +83,37 @@ function validateBgConfig(
 }
 
 /**
+ * Checks that there is one weight per component and that every weight is
+ * usable.
+ * @param weights The weights to check
+ * @param count The number of components
+ * @returns The error messages found
+ */
+export function validateWeights(weights: number[], count: number): string[] {
+  const errors: string[] = [];
+  if (weights.length !== count) {
+    errors.push(
+      `Weights length (${weights.length}) must match components length (${count})`
+    );
+  }
+  if (weights.some((w) => !Number.isFinite(w) || w <= 0)) {
+    errors.push('All weights must be finite numbers greater than 0');
+  }
+  return errors;
+}
+
+/**
+ * Throws one error listing every problem found, if there is any.
+ * @param errors The error messages found
+ * @throws {Error} If `errors` is not empty
+ */
+export function throwIfErrors(errors: string[]): void {
+  if (errors.length > 0) {
+    throw new Error(errors.join('\n'));
+  }
+}
+
+/**
  * Validates the props passed to the CircleLayout component.
  * Throws one error listing every problem found.
  * @param props The properties passed to the component
@@ -110,23 +141,14 @@ export function validateProps<D extends AnimationDriver>(
   }
 
   if (props.weights !== undefined) {
-    if (props.weights.length !== count) {
-      errors.push(
-        `Weights length (${props.weights.length}) must match components length (${count})`
-      );
-    }
-    if (props.weights.some((w) => !Number.isFinite(w) || w <= 0)) {
-      errors.push('All weights must be finite numbers greater than 0');
-    }
+    errors.push(...validateWeights(props.weights, count));
   }
 
   if (props.bgConfig) {
     errors.push(...validateBgConfig(props.bgConfig, count, props.radius));
   }
 
-  if (errors.length > 0) {
-    throw new Error(errors.join('\n'));
-  }
+  throwIfErrors(errors);
 }
 
 /**
@@ -158,6 +180,26 @@ export function getExpandedRadiusWarning<D extends AnimationDriver>({
 }
 
 /**
+ * Fills in the default angles and wraps them into their canonical ranges.
+ * @param angles The angles as passed by the caller
+ * @param angles.startAngle The starting angle, in radians
+ * @param angles.sweepAngle The sweep angle, in radians
+ * @returns The normalized startAngle and sweepAngle
+ */
+export function normalizeAngles({
+  startAngle = 0,
+  sweepAngle = 2 * Math.PI,
+}: {
+  startAngle?: number;
+  sweepAngle?: number;
+}): { startAngle: number; sweepAngle: number } {
+  return {
+    startAngle: normalizeAngle(startAngle),
+    sweepAngle: normalizeSweepAngle(sweepAngle),
+  };
+}
+
+/**
  * Fills in default angles and wraps them into their canonical ranges.
  * Expects props that already passed {@link validateProps}.
  * @param props The properties passed to the component
@@ -171,7 +213,6 @@ export function normalizeProps<D extends AnimationDriver>(
 } {
   return {
     ...props,
-    sweepAngle: normalizeSweepAngle(props.sweepAngle ?? 2 * Math.PI),
-    startAngle: normalizeAngle(props.startAngle ?? 0),
+    ...normalizeAngles(props),
   };
 }
