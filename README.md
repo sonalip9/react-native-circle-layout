@@ -85,6 +85,8 @@ Angles are in radians. Angle 0 is the leftmost point of the circle (9 o'clock) a
 | `sweepAngle` | `number` | `2 * Math.PI` | How much of the circle to cover, e.g. `Math.PI` for a semicircle. |
 | `weights` | `number[]` | equal spacing | One positive weight per component, to space them in proportion. |
 | `visible` | `boolean` | none | Shows or hides the components declaratively. While set, the ref methods do nothing. |
+| `onShowEnd` | `() => void` | none | Called once the last entry animation has finished. |
+| `onHideEnd` | `() => void` | none | Called once the last exit animation has finished. |
 | `containerStyle` | `StyleProp<ViewStyle>` | none | Style for the whole layout's container. |
 | `centerComponentContainerStyle` | `StyleProp<ViewStyle>` | none | Style for the centre component's container. |
 | `animationProps` | [`AnimationProps`](https://sonalip9.github.io/react-native-circle-layout/api/types/AnimationProps.html) | none | Entry and exit animations. |
@@ -118,6 +120,20 @@ import {
 `AnimationType` is `OPACITY` (fade), `LINEAR` (from the centre outwards) or `CIRCULAR` (along the circle from the first component). `AnimationCombinationType` is `PARALLEL` or `SEQUENCE`; a sequence follows the key order of `animationConfigs`.
 
 When the device's reduce-motion setting is on, the layout skips these animations: components appear and disappear at once, and a selected background sector jumps to its `expandedOuterRadius`. Set `reduceMotion="never"` to keep animating anyway, or `"always"` to never animate.
+
+To act when an animation is over, for example to remove a backdrop once a menu has closed, use `onShowEnd` and `onHideEnd`:
+
+```tsx
+<CircleLayout
+  components={components}
+  radius={100}
+  animationProps={animationProps}
+  visible={open}
+  onHideEnd={() => setMounted(false)}
+/>;
+```
+
+Each is called once per change, after the last component and background sector has finished, whether `visible` or the ref made the change. Without `animationProps`, or while reduce motion skips the animations, they are called at once. An interrupted animation doesn't call the callback for the direction it left. A layout that mounts with `visible={true}` calls `onShowEnd`; one that mounts hidden doesn't call `onHideEnd`.
 
 ### Background
 

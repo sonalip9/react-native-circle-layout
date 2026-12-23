@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { type StyleProp, type ViewStyle, Animated, View } from 'react-native';
 import CircleLayoutArray from './CircleLayoutArray';
 import type { BgConfig, CircleLayoutRef, Layout } from './types';
@@ -7,6 +7,8 @@ import { Bg } from './Bg';
 import { useImperativeVisibility } from './hooks';
 import { resolveBgConfig } from './utils/bgConfig';
 import { getContainerLayout, keepLayoutIfSame } from './utils/layout';
+import { createTransitionTracker } from './utils/transitionTracker';
+import { TransitionContext } from './TransitionContext';
 import { VisibilityContext } from './VisibilityContext';
 import { loadSvg, warnMissingSvg } from './svg';
 
@@ -25,6 +27,8 @@ import { loadSvg, warnMissingSvg } from './svg';
  * @param props.sweepAngle The distance in radians to be covered from the starting point. The
  * value needs to be in radians.
  * @param props.visible Declarative visibility control. When defined, overrides imperative ref API.
+ * @param props.onShowEnd Called once every component and sector has finished entering.
+ * @param props.onHideEnd Called once every component and sector has finished exiting.
  * @param props.ref The ref that is used to expose the show and hide function of the
  * component to parent components.
  * @returns The content of the CircleLayout component which contains the
@@ -40,6 +44,8 @@ export function CircleLayoutContent({
   sweepAngle,
   bgConfig,
   visible,
+  onShowEnd,
+  onHideEnd,
   ref,
 }: {
   radius: number;
@@ -50,8 +56,23 @@ export function CircleLayoutContent({
   sweepAngle: number;
   bgConfig?: BgConfig;
   visible?: boolean;
+  onShowEnd?: (() => void) | undefined;
+  onHideEnd?: (() => void) | undefined;
 } & React.RefAttributes<CircleLayoutRef>) {
   const componentVisible = useImperativeVisibility(visible, ref);
+
+  const [tracker] = useState(createTransitionTracker);
+  // No dependencies, so the listener always calls the latest callbacks. This
+  // runs after every element's own layout effect, so by now each one that is
+  // going to animate has said so.
+  useLayoutEffect(() => {
+    const unlisten = tracker.listen((shown) =>
+      (shown ? onShowEnd : onHideEnd)?.()
+    );
+    tracker.request(componentVisible);
+    tracker.flush();
+    return unlisten;
+  });
 
   const [largestComponentLayout, setLargestComponentLayout] = useState<Layout>({
     height: 0,
@@ -76,38 +97,40 @@ export function CircleLayoutContent({
   return (
     <View style={[containerLayout, { alignItems: 'center' }, containerStyle]}>
       <VisibilityContext value={componentVisible}>
-        <View>
-          {svg &&
-            bgConfig &&
-            components.map((_, index) => (
-              <Bg
-                key={index}
-                svg={svg}
-                index={index}
-                largestComponentLayout={largestComponentLayout}
-                centerComponentLayout={centerComponentLayout}
-                radius={radius}
-                {...resolveBgConfig(bgConfig, index)}
-              />
-            ))}
-          {/* The list of components to be shown in the circle. */}
-          <CircleLayoutArray
-            components={components}
-            setLargestComponentLayout={setLargestComponentLayout}
-            centerComponentLayout={centerComponentLayout}
-          />
-          <Animated.View
-            style={[centerComponentContainerStyle]}
-            onLayout={(event) => {
-              const measured = event.nativeEvent.layout;
-              setCenterComponentLayout((previous) =>
-                keepLayoutIfSame(previous, measured)
-              );
-            }}
-          >
-            {centerComponent}
-          </Animated.View>
-        </View>
+        <TransitionContext value={tracker}>
+          <View>
+            {svg &&
+              bgConfig &&
+              components.map((_, index) => (
+                <Bg
+                  key={index}
+                  svg={svg}
+                  index={index}
+                  largestComponentLayout={largestComponentLayout}
+                  centerComponentLayout={centerComponentLayout}
+                  radius={radius}
+                  {...resolveBgConfig(bgConfig, index)}
+                />
+              ))}
+            {/* The list of components to be shown in the circle. */}
+            <CircleLayoutArray
+              components={components}
+              setLargestComponentLayout={setLargestComponentLayout}
+              centerComponentLayout={centerComponentLayout}
+            />
+            <Animated.View
+              style={[centerComponentContainerStyle]}
+              onLayout={(event) => {
+                const measured = event.nativeEvent.layout;
+                setCenterComponentLayout((previous) =>
+                  keepLayoutIfSame(previous, measured)
+                );
+              }}
+            >
+              {centerComponent}
+            </Animated.View>
+          </View>
+        </TransitionContext>
       </VisibilityContext>
     </View>
   );

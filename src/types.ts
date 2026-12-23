@@ -298,6 +298,28 @@ export type CircleLayoutProps<
    */
   visible?: boolean;
   /**
+   * Called once the components are shown: after the last entry animation,
+   * background sectors included, has finished. It works with both `visible`
+   * and the ref, and also runs for a layout that mounts with `visible={true}`.
+   *
+   * Without `animationProps`, or while `reduceMotion` skips the animations,
+   * it is called at once. A show that a hide interrupts never calls it.
+   * @default undefined
+   */
+  onShowEnd?: (() => void) | undefined;
+  /**
+   * Called once the components are hidden: after the last exit animation,
+   * background sectors included, has finished, so that you can for example
+   * unmount a menu or remove its backdrop. It works with both `visible` and
+   * the ref. It is not called for a layout that mounts hidden, since nothing
+   * was shown.
+   *
+   * Without `animationProps`, or while `reduceMotion` skips the animations,
+   * it is called at once. A hide that a show interrupts never calls it.
+   * @default undefined
+   */
+  onHideEnd?: (() => void) | undefined;
+  /**
    * Whether to skip animations for people who asked their device to reduce
    * motion. While animations are skipped, components appear and disappear
    * at once and a selected background sector jumps straight to its

@@ -207,24 +207,31 @@ export const useCombinedAnimation = ({
 
   /**
    * Function to hide the component by performing the animation configs passed.
+   * `onEnd` is called once it is hidden, unless a later show or hide replaced
+   * this one.
    */
-  const hideComponent = React.useCallback(() => {
-    const request = ++visibilityRequestRef.current;
-    const markHidden = () => {
-      if (visibilityRequestRef.current === request) setComponentVisible(false);
-    };
+  const hideComponent = React.useCallback(
+    (onEnd?: () => void) => {
+      const request = ++visibilityRequestRef.current;
+      const markHidden = () => {
+        if (visibilityRequestRef.current !== request) return;
+        setComponentVisible(false);
+        onEnd?.();
+      };
 
-    if (exitAnimationList) {
-      const animation =
-        animationProps?.animationCombinationType ===
-        AnimationCombinationType.SEQUENCE
-          ? driver.sequence(exitAnimationList)
-          : driver.parallel(exitAnimationList);
-      driver.start(animation, markHidden);
-    } else {
-      markHidden();
-    }
-  }, [animationProps?.animationCombinationType, driver, exitAnimationList]);
+      if (exitAnimationList) {
+        const animation =
+          animationProps?.animationCombinationType ===
+          AnimationCombinationType.SEQUENCE
+            ? driver.sequence(exitAnimationList)
+            : driver.parallel(exitAnimationList);
+        driver.start(animation, markHidden);
+      } else {
+        markHidden();
+      }
+    },
+    [animationProps?.animationCombinationType, driver, exitAnimationList]
+  );
 
   /**
    * Function to show the component by performing the animation configs passed.
@@ -232,20 +239,31 @@ export const useCombinedAnimation = ({
    * Without an OPACITY config, opacity comes from `componentVisible`, so it
    * is set before the entry starts: a LINEAR or CIRCULAR entry must be seen
    * moving in rather than appearing once it has finished.
+   *
+   * `onEnd` is called once the entry has finished, unless a later show or hide
+   * replaced this one.
    */
-  const showComponent = React.useCallback(() => {
-    visibilityRequestRef.current += 1;
-    setComponentVisible(true);
+  const showComponent = React.useCallback(
+    (onEnd?: () => void) => {
+      const request = ++visibilityRequestRef.current;
+      setComponentVisible(true);
+      const markShown = () => {
+        if (visibilityRequestRef.current === request) onEnd?.();
+      };
 
-    if (entryAnimationList) {
-      const animation =
-        animationProps?.animationCombinationType ===
-        AnimationCombinationType.SEQUENCE
-          ? driver.sequence(entryAnimationList)
-          : driver.parallel(entryAnimationList);
-      driver.start(animation);
-    }
-  }, [animationProps?.animationCombinationType, driver, entryAnimationList]);
+      if (entryAnimationList) {
+        const animation =
+          animationProps?.animationCombinationType ===
+          AnimationCombinationType.SEQUENCE
+            ? driver.sequence(entryAnimationList)
+            : driver.parallel(entryAnimationList);
+        driver.start(animation, markShown);
+      } else {
+        markShown();
+      }
+    },
+    [animationProps?.animationCombinationType, driver, entryAnimationList]
+  );
 
   return {
     opacityValue,
