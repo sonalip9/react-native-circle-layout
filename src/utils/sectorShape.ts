@@ -152,6 +152,8 @@ function fitCorner(cornerRadius: number, ...limits: number[]): number {
  * @param sector.endAngle The angle at the other edge, in radians.
  * @param sector.cornerRadius The radius of the corners.
  * @param sector.center The center of the circle.
+ * @param sector.center.x Its x co-ordinate.
+ * @param sector.center.y Its y co-ordinate.
  * @returns The path.
  */
 export function getRoundedSectorPath({
