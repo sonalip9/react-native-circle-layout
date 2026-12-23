@@ -104,6 +104,43 @@ export type AnimationProps<
   layoutAnimationConfig?: AnimationConfig<D>;
 };
 
+/**
+ * One colour of a gradient.
+ */
+export type GradientStop = {
+  /** Where the colour sits, from 0 to 1. */
+  offset: number;
+  /** The colour at that point. */
+  color: string;
+  /**
+   * How opaque the colour is, from 0 to 1.
+   * @default 1
+   */
+  opacity?: number;
+};
+
+/**
+ * A gradient fill for a background sector.
+ * - `'linear'` runs across the whole circle, from the side at `angle` to the
+ *   opposite one.
+ * - `'radial'` runs outwards, from the inner radius to the outer radius.
+ */
+export type SectorGradient = {
+  /** At least two, with their offsets in ascending order. */
+  stops: GradientStop[];
+} & (
+  | {
+      type: 'linear';
+      /**
+       * The side of the circle the first stop is on, in radians, measured
+       * like `startAngle`: 0 is the left and angles increase clockwise.
+       * @default 0
+       */
+      angle?: number;
+    }
+  | { type: 'radial' }
+);
+
 export type BgConfig = {
   /**
    * The fill color for the background of the circle layout.
@@ -112,6 +149,17 @@ export type BgConfig = {
    * @default #3d19e0
    */
   color?: string | string[] | ((index: number) => string);
+  /**
+   * Fills the sectors with a gradient in place of `color`, and outlines them
+   * with it unless `strokeColor` is set. It is placed on the circle at each
+   * sector's resting `outerRadius`, so sectors of one size share one wash, and
+   * an expanded sector carries on in the last colour. A single value applies
+   * to all sectors. An array or function provides per-sector gradients
+   * (length must match components).
+   * @default undefined
+   */
+  gradient?:
+    SectorGradient | SectorGradient[] | ((index: number) => SectorGradient);
   /**
    * The stroke color for the divider lines in the background.
    * A single value applies to all sectors. An array or function
@@ -204,6 +252,7 @@ export type BgConfig = {
  */
 export const PER_SECTOR_BG_KEYS = [
   'color',
+  'gradient',
   'strokeColor',
   'strokeWidth',
   'cornerRadius',

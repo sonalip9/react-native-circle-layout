@@ -10,6 +10,7 @@ import {
   normalizeAngle,
   normalizeSweepAngle,
 } from './circle';
+import { validateGradient } from './gradient';
 import { getSectorBounds, getSectorTrim } from './sectorShape';
 
 /**
@@ -61,12 +62,18 @@ function validateBgConfig(
 
   for (let index = 0; index < count; index++) {
     const {
+      gradient,
       strokeWidth = 0,
       cornerRadius = 0,
       innerRadius = 0,
       outerRadius = radius,
     } = resolveBgConfig(bgConfig, index);
 
+    if (gradient !== undefined) {
+      for (const problem of validateGradient(gradient)) {
+        errors.push(`bgConfig.gradient at index ${index} ${problem}`);
+      }
+    }
     if (!Number.isFinite(strokeWidth) || strokeWidth < 0) {
       errors.push(
         `bgConfig.strokeWidth at index ${index} must be a finite number of at least 0`

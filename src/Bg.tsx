@@ -4,28 +4,29 @@ import type {
   ResolvedBgConfig,
 } from './types';
 import type { SvgComponents } from './svg';
-import { memo, use, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, use, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { asAnimatedProp } from './animation/animatedProp';
 import { useAnimatedSectorPath, useVisibilityAnimation } from './hooks';
 import { useAnimation } from './hooks/useAnimation';
 import { useHeldMax } from './hooks/useHeldMax';
 import { AnimationType } from './types';
 import { CircleLayoutContext } from './CircleLayoutContext';
+import { SectorGradientDefs } from './SectorGradientDefs';
 import { resolveBgGeometry } from './utils/circle';
+import { getGradientShape, isSameGradient } from './utils/gradient';
 import { hiddenElementProps } from './utils/layout';
 import { toNode } from './utils/rotation';
 import { getSectorBounds, getSectorTrim } from './utils/sectorShape';
 
-// One background sector. Memoized so a sector re-renders only when its own
-// resolved config, the layout sizes or the selection change, not on every
-// re-render of the parent. The resolved config holds only scalars and the
-// caller's `onSectorPress`, so a shallow comparison is enough.
-export const Bg = memo(function BgSector({
+// One background sector.
+// eslint-disable-next-line jsdoc/require-jsdoc -- the props are documented where they are typed.
+function BgSector({
   index,
   radius,
   largestComponentLayout,
   centerComponentLayout,
   color = '#3d19e0',
+  gradient,
   strokeColor,
   strokeWidth = 1,
   outerRadius,
@@ -40,7 +41,7 @@ export const Bg = memo(function BgSector({
   turn,
   onExited,
   placement,
-  svg: { Svg, Path },
+  svg,
 }: {
   id?: string;
   exiting?: boolean;
@@ -57,6 +58,10 @@ export const Bg = memo(function BgSector({
   largestComponentLayout: Layout;
   centerComponentLayout: Layout;
 } & ResolvedBgConfig) {
+  const { Svg, Path } = svg;
+  // Ids are shared by the whole page on web, and React's own id has
+  // characters that `url(#...)` can't carry.
+  const gradientId = `circle-layout-gradient-${useId().replace(/[^\w-]/g, '')}`;
   const context = use(CircleLayoutContext);
   const {
     animationDriver: driver,
@@ -67,7 +72,7 @@ export const Bg = memo(function BgSector({
   const { sectorAngles, componentAngles, totalParts } = placement ?? context;
   const layoutAnimationConfig = animationProps?.layoutAnimationConfig;
 
-  /* eslint-disable @eslint-react/static-components -- AnimatedSvg/AnimatedPath are memoized on `driver` (a dynamic, pluggable prop), not module-level constants, so they're necessarily defined inside the component; their identity stays stable across renders as long as `driver` doesn't change. */
+  /* eslint-disable @eslint-react/static-components, react-hooks/static-components -- AnimatedSvg/AnimatedPath are memoized on `driver` (a dynamic, pluggable prop), not module-level constants, so they're necessarily defined inside the component; their identity stays stable across renders as long as `driver` doesn't change. */
   const AnimatedSvg = useMemo(
     () => driver.createAnimatedComponent(Svg),
     [driver, Svg]
@@ -276,6 +281,7 @@ export const Bg = memo(function BgSector({
     [driver, expandRadiusValue]
   );
 
+  const fill = gradient ? `url(#${gradientId})` : color;
   const canvasX = (-size + centerComponentLayout.width) / 2;
   const canvasY = (-size + centerComponentLayout.height) / 2;
   // The canvas is centred on the circle, so turning it turns the sector
@@ -314,11 +320,22 @@ export const Bg = memo(function BgSector({
       {...hiddenElementProps(isVisible, 'box-none')}
       testID={exiting ? undefined : `circle-layout-bg-svg-${index}`}
     >
+      {gradient && (
+        <SectorGradientDefs
+          id={gradientId}
+          svg={svg}
+          shape={getGradientShape(gradient, {
+            center,
+            outerRadius: baseOuterRadius,
+            innerRadius,
+          })}
+        />
+      )}
       <AnimatedPath
         testID={exiting ? undefined : `circle-layout-bg-path-${index}`}
         d={asAnimatedProp(path)}
-        fill={color}
-        stroke={strokeColor ?? color}
+        fill={fill}
+        stroke={strokeColor ?? fill}
         strokeOpacity={0.5}
         strokeWidth={strokeWidth}
         opacity={asAnimatedProp<number>(opacityValue)}
@@ -328,5 +345,33 @@ export const Bg = memo(function BgSector({
       />
     </AnimatedSvg>
   );
-  /* eslint-enable @eslint-react/static-components -- end of the driver-dependent animated component region (see disable comment above AnimatedSvg/AnimatedPath). */
-});
+  /* eslint-enable @eslint-react/static-components, react-hooks/static-components -- end of the driver-dependent animated component region (see disable comment above AnimatedSvg/AnimatedPath). */
+}
+
+/**
+ * Whether a sector's props draw the same as before: a shallow comparison,
+ * except that a gradient is compared by value.
+ * @param previous The last props.
+ * @param next The new props.
+ * @returns Whether the sector can keep its last render.
+ */
+function isSameSector(
+  previous: Parameters<typeof BgSector>[0],
+  next: Parameters<typeof BgSector>[0]
+): boolean {
+  const keys = Object.keys(next) as (keyof typeof next)[];
+  return (
+    keys.length === Object.keys(previous).length &&
+    keys.every((key) =>
+      key === 'gradient'
+        ? isSameGradient(previous.gradient, next.gradient)
+        : Object.is(previous[key], next[key])
+    )
+  );
+}
+
+/**
+ * One background sector, re-rendered only when its own resolved config, the
+ * layout sizes or the selection change, not on every re-render of the parent.
+ */
+export const Bg = memo(BgSector, isSameSector);

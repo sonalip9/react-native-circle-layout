@@ -85,7 +85,13 @@ const DonutChart = () => {
             radius={OUTER_RADIUS}
             startAngle={START_ANGLE}
             bgConfig={{
-              color: (i) => colors[DATA[i]!.color],
+              gradient: (i) => ({
+                type: 'radial',
+                stops: [
+                  { offset: 0, color: colors[DATA[i]!.color], opacity: 0.55 },
+                  { offset: 1, color: colors[DATA[i]!.color] },
+                ],
+              }),
               strokeWidth: 0,
               gapAngle: 0.04,
               cornerRadius: 6,

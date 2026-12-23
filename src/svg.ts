@@ -1,5 +1,11 @@
 import type SvgComponent from 'react-native-svg';
-import type { Path as PathComponent } from 'react-native-svg';
+import type {
+  Defs as DefsComponent,
+  LinearGradient as LinearGradientComponent,
+  Path as PathComponent,
+  RadialGradient as RadialGradientComponent,
+  Stop as StopComponent,
+} from 'react-native-svg';
 
 /**
  * The parts of `react-native-svg` the background sectors draw with.
@@ -7,6 +13,10 @@ import type { Path as PathComponent } from 'react-native-svg';
 export type SvgComponents = {
   Svg: typeof SvgComponent;
   Path: typeof PathComponent;
+  Defs: typeof DefsComponent;
+  LinearGradient: typeof LinearGradientComponent;
+  RadialGradient: typeof RadialGradientComponent;
+  Stop: typeof StopComponent;
 };
 
 let loaded: SvgComponents | null | undefined;
@@ -26,7 +36,15 @@ export function loadSvg(): SvgComponents | null {
       type Svg = typeof import('react-native-svg');
       // eslint-disable-next-line @typescript-eslint/no-require-imports -- optional dependency, see above.
       const svg: Svg = require('react-native-svg');
-      loaded = { Svg: svg.default, Path: svg.Path };
+      const { Defs, LinearGradient, Path, RadialGradient, Stop } = svg;
+      loaded = {
+        Svg: svg.default,
+        Path,
+        Defs,
+        LinearGradient,
+        RadialGradient,
+        Stop,
+      };
     } catch {
       loaded = null;
     }
