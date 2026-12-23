@@ -1,38 +1,38 @@
 # Graph Report - react-native-circle-layout  (2026-12-23)
 
 ## Corpus Check
-- 122 files · ~72,475 words
+- 134 files · ~143,209 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 7, .css 1)
 
 ## Summary
-- 911 nodes · 1579 edges · 80 communities (58 shown, 22 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 17 edges (avg confidence: 0.86)
+- 986 nodes · 1865 edges · 89 communities (66 shown, 23 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e0f09c59`
+- Built from commit: `e083eeae`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - devDependencies
-- circle.ts
-- app/index.tsx
+- CircleLayoutContent.tsx
+- NestedRingMenu.tsx
 - compilerOptions
 - dependencies
 - expo
-- useCombinedAnimation.test.tsx
+- useCircleLayoutItem.test.tsx
 - Props
 - Contributing Guide
 - compilerOptions
 - Domain Context - react-native-circle-layout
 - package.json
 - Triage Labels mapping
-- CircleLayoutComponent.test.tsx
+- layoutAnimations.test.tsx
 - CircleLayout (exported component)
 - CircleLayoutContext
-- CircularNavMenu.tsx
+- app/index.tsx
 - CircleLayoutProvider
 - src/index.tsx (public API)
 - release-it
@@ -41,7 +41,7 @@
 - Contributor Covenant Code of Conduct
 - scripts
 - Domain Docs
-- @testing-library/react-native
+- CircleLayoutRef
 - Triage Labels
 - Domain Context — react-native-circle-layout
 - jest
@@ -69,54 +69,63 @@
 - repository
 - tsconfig.build.json
 - example/package.json
-- rnAnimatedDriver.ts
+- src/types.ts
 - CLAUDE.md project instructions
 - MotiIntegration.tsx
 - Issue Template Config
 - GestureSelector.tsx
-- NestedRingMenu.tsx
-- src/index.tsx
+- hooks/index.ts
+- circle.ts
 - ReanimatedDriver.tsx
-- src/types.ts
-- CircleLayout
+- Development workflow
+- @testing-library/react-native
 - MediaReel.tsx
-- AnimationDriver
+- rnAnimatedDriver.ts
 - turbo.json
 - CircleLayout.test.tsx
 - typedoc.json
-- rerenders.test.tsx
-- atoms/index.ts
-- DriverMetrics.tsx
+- useCombinedAnimation.test.tsx
+- CircleLayoutComponent.test.tsx
+- React Native Circle Layout
 - ADR-0002: totalParts invariant for partial arcs
-- CircleLayoutArray.test.tsx
+- Bg.test.tsx
+- Contributor Covenant Code of Conduct
+- style/index.ts
 - ADR-0001: Imperative ref API for show/hide
+- src/index.tsx
 - commitlint
 - peerDependenciesMeta
 - bugs
+- Custom Types and Constants
+- Enforcement Guidelines
+- AnimationDriver
+- reduceMotion.test.tsx
+- validation.ts
+- rerenders.test.tsx
 
 ## God Nodes (most connected - your core abstractions)
-1. `AnimationDriver` - 30 edges
-2. `compilerOptions` - 24 edges
-3. `AnimationType` - 21 edges
-4. `CircleLayout()` - 20 edges
-5. `rnAnimatedDriver` - 18 edges
-6. `Box` - 17 edges
-7. `compilerOptions` - 16 edges
-8. `@testing-library/react-native` - 16 edges
-9. `expo` - 15 edges
-10. `AnimationCombinationType` - 14 edges
+1. `AnimationDriver` - 33 edges
+2. `CircleLayout()` - 24 edges
+3. `AnimationType` - 24 edges
+4. `compilerOptions` - 24 edges
+5. `@shopify/restyle` - 21 edges
+6. `@testing-library/react-native` - 20 edges
+7. `rnAnimatedDriver` - 20 edges
+8. `Theme` - 19 edges
+9. `useThemedStyles()` - 19 edges
+10. `Box` - 16 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `pnpm Workspace Config` --conceptually_related_to--> `CircleLayout Component`  [INFERRED]
   pnpm-workspace.yaml → AGENTS.md
 - `example package` --conceptually_related_to--> `example app`  [INFERRED]
   pnpm-workspace.yaml → CONTRIBUTING.md
+- `Ray()` --calls--> `useCircleLayoutItem()`  [EXTRACTED]
+  example/src/app/MediaReel.tsx → src/hooks/useCircleLayoutItem.ts
 - `OrbitRing()` --calls--> `useCirclePositions()`  [EXTRACTED]
   example/src/app/OrbitalAnimation.tsx → src/hooks/useCirclePositions.ts
 - `CLAUDE.md project instructions` --conceptually_related_to--> `graphify query/path/explain workflow`  [INFERRED]
   CLAUDE.md → .github/copilot-instructions.md
-- `build-web job` --references--> `example app`  [EXTRACTED]
-  .github/workflows/ci.yml → CONTRIBUTING.md
 
 ## Import Cycles
 - None detected.
@@ -124,39 +133,39 @@
 ## Hyperedges (group relationships)
 - **Agent Skills System** — docs_agents_issue_tracker, agents_triage_labels, agents_domain_docs, agents_github_issues [EXTRACTED 1.00]
 
-## Communities (80 total, 22 thin omitted)
+## Communities (89 total, 23 thin omitted)
 
 ### Community 0 - "devDependencies"
 Cohesion: 0.06
 Nodes (34): devDependencies, commitlint, @commitlint/config-conventional, del-cli, eslint, @eslint-community/eslint-plugin-eslint-comments, @eslint/compat, eslint-config-prettier (+26 more)
 
-### Community 1 - "circle.ts"
-Cohesion: 0.06
-Nodes (54): ADR-0002, asAnimatedProp(), Bg, CircleLayoutArray(), CircleLayoutComponent, CircleLayoutContent(), CircleLayoutContext, deriveSectorPath() (+46 more)
+### Community 1 - "CircleLayoutContent.tsx"
+Cohesion: 0.10
+Nodes (29): asAnimatedProp(), Bg, CircleLayoutArray(), CircleLayoutComponent, CircleLayoutContent(), CircleLayoutItemContext, useHeldMax(), circleComponentStyles (+21 more)
 
-### Community 2 - "app/index.tsx"
-Cohesion: 0.07
-Nodes (47): Action, colorOptions, initialState, Playground(), reducer(), State, AppContext, AppContextValue (+39 more)
+### Community 2 - "NestedRingMenu.tsx"
+Cohesion: 0.20
+Nodes (12): Component(), Icon, icons, NestedRingMenu(), RING_ANIMATION, subIcons, Icon, RadialMenu() (+4 more)
 
 ### Community 3 - "compilerOptions"
 Cohesion: 0.07
 Nodes (26): compilerOptions, allowUnreachableCode, allowUnusedLabels, customConditions, esModuleInterop, forceConsistentCasingInFileNames, jsx, lib (+18 more)
 
 ### Community 4 - "dependencies"
-Cohesion: 0.08
-Nodes (24): dependencies, expo, expo-constants, @expo/dom-webview, expo-linking, @expo/metro-runtime, expo-router, expo-splash-screen (+16 more)
+Cohesion: 0.07
+Nodes (28): dependencies, expo, expo-constants, @expo/dom-webview, expo-font, @expo-google-fonts/atkinson-hyperlegible, @expo-google-fonts/fira-code, @expo-google-fonts/libre-baskerville (+20 more)
 
 ### Community 5 - "expo"
 Cohesion: 0.06
 Nodes (30): backgroundColor, backgroundImage, foregroundImage, monochromeImage, adaptiveIcon, package, predictiveBackGestureEnabled, projectId (+22 more)
 
-### Community 6 - "useCombinedAnimation.test.tsx"
+### Community 6 - "useCircleLayoutItem.test.tsx"
 Cohesion: 0.21
-Nodes (5): useAnimation(), useCombinedAnimation, baseContext, HookResult, jsDriver
+Nodes (8): Ray(), useCircleLayoutItem(), degrees(), items, latest(), placement(), Probe(), seen
 
 ### Community 7 - "Props"
-Cohesion: 0.08
-Nodes (25): AnimationCombinationType, AnimationConfig, `animationProps`, AnimationProps, AnimationType, Authors, `bgConfig`, BgConfig (+17 more)
+Cohesion: 0.20
+Nodes (10): `animationProps`, `bgConfig`, `centerComponent`, `centerComponentContainerStyle`, `components` **Required**, `containerStyle`, Props, `radius` **Required** (+2 more)
 
 ### Community 8 - "Contributing Guide"
 Cohesion: 0.13
@@ -178,9 +187,9 @@ Nodes (31): author, description, files, homepage, react, react-native, react-nat
 Cohesion: 0.33
 Nodes (6): needs-info label, needs-triage label, ready-for-agent label, ready-for-human label, Triage Labels mapping, wontfix label
 
-### Community 13 - "CircleLayoutComponent.test.tsx"
-Cohesion: 0.27
-Nodes (5): baseContext, zeroCenterLayout, context, CircleLayoutContextType, VisibilityContext
+### Community 13 - "layoutAnimations.test.tsx"
+Cohesion: 0.16
+Nodes (10): angle(), base, distance(), items, jsDriver, layoutOnly, position(), Props (+2 more)
 
 ### Community 14 - "CircleLayout (exported component)"
 Cohesion: 0.29
@@ -190,9 +199,9 @@ Nodes (7): entry animation, exit animation, CircleLayout (exported component), C
 Cohesion: 0.20
 Nodes (10): Bg (Background Sector), Bg[] (background sectors), CircleLayoutArray, CircleLayoutComponent (wrapper), CircleLayoutContent, CircleLayoutContext, useAnimatedSectorPath, useAnimation (+2 more)
 
-### Community 16 - "CircularNavMenu.tsx"
-Cohesion: 0.31
-Nodes (7): CircularNavMenu(), NAV_ITEMS, styles, ScreenHeader(), useCircleVisibilityRef(), sequenceAnimation(), CircleLayoutRef
+### Community 16 - "app/index.tsx"
+Cohesion: 0.10
+Nodes (31): Action, initialState, Playground(), reducer(), State, TextProps, Text, ViewProps (+23 more)
 
 ### Community 17 - "CircleLayoutProvider"
 Cohesion: 0.40
@@ -215,8 +224,8 @@ Cohesion: 0.33
 Nodes (6): AnimationCombinationType (enum, README), AnimationConfig (type, README), AnimationProps (type), AnimationType (enum, README), BgConfig (type, README), CircleLayoutProps (type)
 
 ### Community 22 - "Contributor Covenant Code of Conduct"
-Cohesion: 0.06
-Nodes (27): Agent skills, Architecture, Commands, Domain docs, graphify, Issue tracker, Triage labels, react-native-circle-layout (+19 more)
+Cohesion: 0.17
+Nodes (9): Agent skills, Architecture, Commands, Domain docs, graphify, Issue tracker, Triage labels, react-native-circle-layout (+1 more)
 
 ### Community 23 - "scripts"
 Cohesion: 0.22
@@ -225,10 +234,6 @@ Nodes (9): scripts, clean, docs:api, example, lint, prepare, release, test (+1 m
 ### Community 24 - "Domain Docs"
 Cohesion: 0.33
 Nodes (5): Before exploring, read these, Domain Docs, File structure, Flag ADR conflicts, Use the glossary's vocabulary
-
-### Community 25 - "@testing-library/react-native"
-Cohesion: 0.22
-Nodes (4): @testing-library/react-native, EXPECTED, LABELS, withHidden
 
 ### Community 27 - "Domain Context — react-native-circle-layout"
 Cohesion: 0.33
@@ -280,43 +285,47 @@ Nodes (3): ./tsconfig, exclude, extends
 
 ### Community 55 - "example/package.json"
 Cohesion: 0.05
-Nodes (40): config, framerMotionBundle, fs, { getDefaultConfig }, motiDir, path, root, { withMetroConfig } (+32 more)
+Nodes (41): config, framerMotionBundle, fs, { getDefaultConfig }, motiDir, path, root, { withMetroConfig } (+33 more)
 
-### Community 56 - "rnAnimatedDriver.ts"
-Cohesion: 0.16
-Nodes (11): rnAnimatedDriver, RNAnimationConfig, AnimatedNode, DriverComposite, DriverConfig, DriverValue, AnimationArgs, AnimationConfig (+3 more)
+### Community 56 - "src/types.ts"
+Cohesion: 0.14
+Nodes (16): Equal, animationProps, makeItems(), manualDriver(), Props, setup(), AnimationProps, AnimationType (+8 more)
 
 ### Community 58 - "MotiIntegration.tsx"
-Cohesion: 0.18
-Nodes (9): AnimatedPressable, FAB_SPRING, ICONS, ITEM_ANIMATION, METRICS_ITEMS, MotiIntegration(), PRESS_SPRING, styles (+1 more)
+Cohesion: 0.16
+Nodes (14): CircularNavMenu(), createStyles(), NAV_ITEMS, AnimatedPressable, createStyles(), FAB_SPRING, ICONS, ITEM_ANIMATION (+6 more)
 
 ### Community 60 - "GestureSelector.tsx"
+Cohesion: 0.12
+Nodes (23): AnimPressable, AnimView, angleAt(), COLORS, createStyles(), GestureSelector(), nearestEquivalentAngle(), nearestSnap() (+15 more)
+
+### Community 61 - "hooks/index.ts"
+Cohesion: 0.26
+Nodes (12): CirclePosition, CirclePositionsConfig, pointAngles(), toPosition(), useCirclePosition(), useCirclePositions(), useStableWeights(), CASES (+4 more)
+
+### Community 62 - "circle.ts"
 Cohesion: 0.14
-Nodes (18): AnimPressable, AnimView, angleAt(), COLORS, GestureSelector(), nearestEquivalentAngle(), nearestSnap(), normalizeAngle() (+10 more)
-
-### Community 61 - "NestedRingMenu.tsx"
-Cohesion: 0.23
-Nodes (11): Component(), Icon, icons, NestedRingMenu(), RING_ANIMATION, subIcons, Icon, RadialMenu() (+3 more)
-
-### Community 62 - "src/index.tsx"
-Cohesion: 0.13
-Nodes (16): DATA, styles, TOTAL, AnimationConfigs, Equal, AnimationCombinationType, PARALLEL, SEQUENCE (+8 more)
+Nodes (12): ADR-0002, ANIMATED_ANGLE_RANGE, BgGeometry, BgGeometryInput, CirclePathProps, ComponentAngles, ComponentAnglesInput, computeComponentAngles() (+4 more)
 
 ### Community 63 - "ReanimatedDriver.tsx"
-Cohesion: 0.21
-Nodes (12): createSpringDriver(), deriveSharedValue(), DriverNode, ICONS, METRICS_ITEMS, PRESETS, readNumber(), ReanimatedDriver() (+4 more)
+Cohesion: 0.14
+Nodes (20): createSpringDriver(), createStyles(), deriveSharedValue(), DriverNode, ICONS, METRICS_ITEMS, PRESETS, readNumber() (+12 more)
 
-### Community 64 - "src/types.ts"
-Cohesion: 0.17
-Nodes (12): Android Icon Background, CircleLayoutProvider(), CircleLayoutProviderProps, resetReduceMotionCache(), useReduceMotion(), Listener, animationProps, items (+4 more)
+### Community 64 - "Development workflow"
+Cohesion: 0.22
+Nodes (6): Commit message convention, Contributing, Development workflow, Publishing to npm, Scripts, Sending a pull request
 
-### Community 65 - "CircleLayout"
-Cohesion: 0.32
-Nodes (9): CircleLayout(), PER_SECTOR_BG_KEYS, resolveBgConfig(), resolveValue(), normalizeAngle(), getExpandedRadiusWarning(), normalizeProps(), validateBgConfig() (+1 more)
+### Community 65 - "@testing-library/react-native"
+Cohesion: 0.26
+Nodes (11): @testing-library/react-native, deriveSectorPath(), PathBuilder, SECTOR_KEYS, SectorNumbers, useAnimatedSectorPath, useListenedSectorPath(), center (+3 more)
 
 ### Community 66 - "MediaReel.tsx"
-Cohesion: 0.18
-Nodes (10): ALBUMS, MediaReel(), MONTHS, nearestEquivalentAngle(), nearestSlot(), REEL_ANIMATION, ROWS, SNAP_SPRING (+2 more)
+Cohesion: 0.17
+Nodes (15): ALBUMS, CalloutRow(), createStyles(), MediaReel(), MONTHS, nearestEquivalentAngle(), nearestSlot(), REEL_ANIMATION (+7 more)
+
+### Community 67 - "rnAnimatedDriver.ts"
+Cohesion: 0.16
+Nodes (11): rnAnimatedDriver, RNAnimationConfig, AnimatedNode, DriverComposite, DriverConfig, DriverValue, AnimationArgs, AnimationConfig (+3 more)
 
 ### Community 68 - "turbo.json"
 Cohesion: 0.15
@@ -324,31 +333,47 @@ Nodes (12): env, inputs, outputs, env, inputs, outputs, globalDependencies, glob
 
 ### Community 69 - "CircleLayout.test.tsx"
 Cohesion: 0.16
-Nodes (11): expectPlacedAt(), Placement, pointAt(), readPlacement(), RenderedElement, baseProps, placedDegrees(), placedOpacities() (+3 more)
+Nodes (10): Android Icon Background, CircleLayout(), CircleLayoutProvider(), CircleLayoutProviderProps, baseProps, Screen, withHidden, CircleLayoutProps (+2 more)
 
 ### Community 70 - "typedoc.json"
 Cohesion: 0.18
 Nodes (10): entryPoints, excludeInternal, excludePrivate, intentionallyNotExported, name, out, readme, $schema (+2 more)
 
-### Community 72 - "atoms/index.ts"
-Cohesion: 0.36
-Nodes (5): CircleBadge(), CircleBadgeProps, CircleBadgeShadow, SHADOW_PRESETS, styles
+### Community 71 - "useCombinedAnimation.test.tsx"
+Cohesion: 0.18
+Nodes (8): useAnimation(), useCombinedAnimation, baseContext, HookResult, jsDriver, AnimationCombinationType, PARALLEL, SEQUENCE
 
-### Community 73 - "DriverMetrics.tsx"
-Cohesion: 0.39
-Nodes (7): blockJsThread(), DriverColumnMetrics, DriverCost, DriverMetricsFooter(), styles, useJsThreadFps(), useStressDropMetric()
+### Community 72 - "CircleLayoutComponent.test.tsx"
+Cohesion: 0.21
+Nodes (10): expectPlacedAt(), Placement, pointAt(), readPlacement(), RenderedElement, placedDegrees(), placedOpacities(), baseContext (+2 more)
+
+### Community 73 - "React Native Circle Layout"
+Cohesion: 0.22
+Nodes (9): Authors, Contributing, `hideComponents()`, Installation, License, Methods, React Native Circle Layout, `showComponents()` (+1 more)
 
 ### Community 74 - "ADR-0002: totalParts invariant for partial arcs"
 Cohesion: 0.33
 Nodes (5): ADR-0002: totalParts invariant for partial arcs, Consequences, Decision, Rationale, With `weights`
 
-### Community 75 - "CircleLayoutArray.test.tsx"
-Cohesion: 0.40
-Nodes (3): makeContext(), renderArray(), zeroCenterLayout
+### Community 75 - "Bg.test.tsx"
+Cohesion: 0.14
+Nodes (10): CircleLayoutContext, useVisibilityAnimation(), baseContext, zeroLayout, makeContext(), renderArray(), zeroCenterLayout, context (+2 more)
+
+### Community 76 - "Contributor Covenant Code of Conduct"
+Cohesion: 0.29
+Nodes (7): Attribution, Contributor Covenant Code of Conduct, Enforcement, Enforcement Responsibilities, Our Pledge, Our Standards, Scope
+
+### Community 77 - "style/index.ts"
+Cohesion: 0.10
+Nodes (28): createStyles(), DATA, DonutChart(), TOTAL, App(), createScreenOptions(), AppContext, AppContextValue (+20 more)
 
 ### Community 78 - "ADR-0001: Imperative ref API for show/hide"
 Cohesion: 0.40
 Nodes (4): ADR-0001: Imperative ref API for show/hide, Consequences, Decision, Rationale
+
+### Community 79 - "src/index.tsx"
+Cohesion: 0.27
+Nodes (6): EXPECTED, LABELS, pointOnCircle, pointOnCircleAnimated, pointOnCircleX(), pointOnCircleY()
 
 ### Community 80 - "commitlint"
 Cohesion: 0.67
@@ -358,25 +383,41 @@ Nodes (3): commitlint, extends, @commitlint/config-conventional
 Cohesion: 0.67
 Nodes (3): peerDependenciesMeta, react-native-svg, optional
 
+### Community 83 - "Custom Types and Constants"
+Cohesion: 0.33
+Nodes (6): AnimationCombinationType, AnimationConfig, AnimationProps, AnimationType, BgConfig, Custom Types and Constants
+
+### Community 84 - "Enforcement Guidelines"
+Cohesion: 0.40
+Nodes (5): 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Enforcement Guidelines
+
+### Community 86 - "reduceMotion.test.tsx"
+Cohesion: 0.25
+Nodes (6): resetReduceMotionCache(), useReduceMotion(), Listener, animationProps, items, ReduceMotion
+
+### Community 87 - "validation.ts"
+Cohesion: 0.35
+Nodes (8): PER_SECTOR_BG_KEYS, resolveBgConfig(), resolveValue(), normalizeSweepAngle(), normalizeAngles(), normalizeProps(), validateBgConfig(), validateProps()
+
 ## Knowledge Gaps
-- **474 isolated node(s):** `flatCompat`, `name`, `slug`, `version`, `orientation` (+469 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 536 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **480 isolated node(s):** `flatCompat`, `name`, `slug`, `version`, `orientation` (+475 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 544 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@testing-library/react-native` connect `@testing-library/react-native` to `src/types.ts`, `circle.ts`, `CircleLayout.test.tsx`, `useCombinedAnimation.test.tsx`, `rerenders.test.tsx`, `CircleLayoutArray.test.tsx`, `package.json`, `CircleLayoutComponent.test.tsx`, `rnAnimatedDriver.ts`?**
-  _High betweenness centrality (0.185) - this node is a cross-community bridge._
+- **Why does `@testing-library/react-native` connect `@testing-library/react-native` to `CircleLayoutContent.tsx`, `rnAnimatedDriver.ts`, `CircleLayout.test.tsx`, `useCircleLayoutItem.test.tsx`, `useCombinedAnimation.test.tsx`, `CircleLayoutComponent.test.tsx`, `Bg.test.tsx`, `package.json`, `layoutAnimations.test.tsx`, `src/index.tsx`, `reduceMotion.test.tsx`, `rerenders.test.tsx`, `CircleLayoutRef`, `src/types.ts`, `hooks/index.ts`?**
+  _High betweenness centrality (0.183) - this node is a cross-community bridge._
 - **Why does `Domain Context - react-native-circle-layout` connect `Domain Context - react-native-circle-layout` to `src/index.tsx (public API)`, `CircleLayout (exported component)`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **Why does `polar-to-Cartesian` connect `Domain Context - react-native-circle-layout` to `circle.ts`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **What connects `flatCompat`, `name`, `slug` to the rest of the system?**
-  _474 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _480 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `devDependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
-- **Should `circle.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.058276333789329685 - nodes in this community are weakly interconnected._
-- **Should `app/index.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07039337474120083 - nodes in this community are weakly interconnected._
+- **Should `CircleLayoutContent.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.0975177304964539 - nodes in this community are weakly interconnected._
+- **Should `compilerOptions` be split into smaller, more focused modules?**
+  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._

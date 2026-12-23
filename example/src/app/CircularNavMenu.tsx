@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import {
   AntDesign,
   type AntDesignIconName,
@@ -17,21 +18,33 @@ import { AnimView } from '../AnimatedComponents';
 
 import { CircleBadge, View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
-import { fonts, palette } from '../design_system/style';
+import {
+  fonts,
+  type,
+  useThemedStyles,
+  type Colors,
+  type Theme,
+} from '../design_system/style';
 import { useCircleVisibilityRef } from '../hooks/useCircleVisibilityRef';
 import { sequenceAnimation } from '../utils/animationPresets';
 
-const NAV_ITEMS: { icon: AntDesignIconName; label: string; color: string }[] = [
-  { icon: 'home', label: 'Home', color: palette.blue },
-  { icon: 'search', label: 'Search', color: palette.plum },
-  { icon: 'heart', label: 'Favorites', color: palette.ink },
-  { icon: 'user', label: 'Profile', color: palette.muted },
-  { icon: 'setting', label: 'Settings', color: palette.blue },
+const NAV_ITEMS: {
+  icon: AntDesignIconName;
+  label: string;
+  color: 'chart1' | 'chart2';
+}[] = [
+  { icon: 'home', label: 'Home', color: 'chart1' },
+  { icon: 'search', label: 'Search', color: 'chart2' },
+  { icon: 'heart', label: 'Favorites', color: 'chart1' },
+  { icon: 'user', label: 'Profile', color: 'chart2' },
+  { icon: 'setting', label: 'Settings', color: 'chart1' },
 ];
 
 const RADIUS = 140;
 
 const CircularNavMenu = () => {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme<Theme>();
   const [isOpen, setIsOpen] = React.useState(false);
   const expanded = useSharedValue(0);
   const { ref: circleLayoutRef, show, hide } = useCircleVisibilityRef();
@@ -72,7 +85,7 @@ const CircularNavMenu = () => {
         />
 
         <RNView style={styles.pageContent}>
-          <AntDesign name="home" size={48} color={palette.blue} />
+          <AntDesign name="home" size={48} color={colors.textLink} />
           <Text style={styles.pageTitle}>Home</Text>
           <Text style={styles.subtitle}>Tap the + button below</Text>
         </RNView>
@@ -87,9 +100,22 @@ const CircularNavMenu = () => {
       <CircleLayout
         components={NAV_ITEMS.map((item) => (
           <Pressable key={item.label}>
-            <CircleBadge size={50} color={item.color}>
-              <AntDesign name={item.icon} size={22} color={palette.paper} />
-              <Text style={styles.navLabel}>{item.label}</Text>
+            <CircleBadge size={64} color={colors[item.color]}>
+              <AntDesign
+                name={item.icon}
+                size={20}
+                color={
+                  colors[item.color === 'chart1' ? 'onChart1' : 'onChart2']
+                }
+              />
+              <Text
+                style={[
+                  styles.navLabel,
+                  item.color === 'chart2' && { color: colors.onChart2 },
+                ]}
+              >
+                {item.label}
+              </Text>
             </CircleBadge>
           </Pressable>
         ))}
@@ -97,8 +123,12 @@ const CircularNavMenu = () => {
           <RNView style={styles.fabContainer}>
             <Pressable onPress={toggle}>
               <AnimView style={fabRotation}>
-                <CircleBadge size={56} color={palette.ink}>
-                  <AntDesign name="plus" size={28} color={palette.paper} />
+                <CircleBadge size={56} color={colors.actionPrimaryBg}>
+                  <AntDesign
+                    name="plus"
+                    size={24}
+                    color={colors.actionPrimaryText}
+                  />
                 </CircleBadge>
               </AnimView>
             </Pressable>
@@ -120,43 +150,41 @@ const CircularNavMenu = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  subtitle: {
-    fontSize: 14,
-    color: palette.muted,
-    fontFamily: fonts.sans,
-  },
-  pageContent: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  pageTitle: {
-    fontSize: 24,
-    fontFamily: fonts.serif,
-    color: palette.ink,
-    marginTop: 16,
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: palette.ink,
-  },
-  menuContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  navLabel: {
-    color: palette.paper,
-    fontSize: 9,
-    fontFamily: fonts.sansBold,
-    marginTop: 2,
-  },
-  fabContainer: {
-    alignItems: 'center',
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    subtitle: {
+      ...type.bodySm,
+      color: colors.textSecondary,
+    },
+    pageContent: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+    },
+    pageTitle: {
+      ...type.title,
+      color: colors.textPrimary,
+      marginTop: 16,
+    },
+    backdrop: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: colors.scrim,
+    },
+    menuContainer: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+    },
+    navLabel: {
+      ...type.caption,
+      fontFamily: fonts.sansBold,
+      color: colors.onChart1,
+    },
+    fabContainer: {
+      alignItems: 'center',
+    },
+  });
 
 export default CircularNavMenu;

@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import {
   AntDesign,
   type AntDesignIconName,
@@ -30,7 +31,15 @@ import {
 
 import { DriverMetricsFooter, useMountedGuard } from '../DriverMetrics';
 import { CircleBadge, View } from '../design_system/atoms';
-import { fonts, palette } from '../design_system/style';
+import {
+  CONTROL_MIN,
+  fonts,
+  radii,
+  type,
+  useThemedStyles,
+  type Colors,
+  type Theme,
+} from '../design_system/style';
 import { sequenceAnimation } from '../utils/animationPresets';
 
 const METRICS_ITEMS = [
@@ -281,6 +290,8 @@ function withSettleTiming<TValue, TInterpolated, TComposite, TConfig>(
 }
 
 const ReanimatedDriver = () => {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme<Theme>();
   const [presetIdx, setPresetIdx] = React.useState(0);
   const [showTiming, setShowTiming] = React.useState(false);
   const [showSpring, setShowSpring] = React.useState(false);
@@ -338,14 +349,14 @@ const ReanimatedDriver = () => {
   }, [showSpring]);
 
   const iconComponents = ICONS.map((icon) => (
-    <CircleBadge key={icon} size={36} color={palette.blue}>
-      <AntDesign name={icon} size={18} color={palette.paper} />
+    <CircleBadge key={icon} size={36} color={colors.chart1}>
+      <AntDesign name={icon} size={16} color={colors.onChart1} />
     </CircleBadge>
   ));
 
   const springIconComponents = ICONS.map((icon) => (
-    <CircleBadge key={icon} size={36} color={palette.plum}>
-      <AntDesign name={icon} size={18} color={palette.paper} />
+    <CircleBadge key={icon} size={36} color={colors.chart2}>
+      <AntDesign name={icon} size={16} color={colors.onChart2} />
     </CircleBadge>
   ));
 
@@ -383,11 +394,11 @@ const ReanimatedDriver = () => {
             components={iconComponents}
             centerComponent={
               <TouchableOpacity onPress={() => setShowTiming((v) => !v)}>
-                <CircleBadge size={44} color={palette.ink}>
+                <CircleBadge size={44} color={colors.actionPrimaryBg}>
                   <AntDesign
                     name={showTiming ? 'close' : 'appstore'}
                     size={22}
-                    color={palette.paper}
+                    color={colors.actionPrimaryText}
                   />
                 </CircleBadge>
               </TouchableOpacity>
@@ -411,11 +422,11 @@ const ReanimatedDriver = () => {
             components={springIconComponents}
             centerComponent={
               <TouchableOpacity onPress={() => setShowSpring((v) => !v)}>
-                <CircleBadge size={44} color={palette.ink}>
+                <CircleBadge size={44} color={colors.actionPrimaryBg}>
                   <AntDesign
                     name={showSpring ? 'close' : 'appstore'}
                     size={22}
-                    color={palette.paper}
+                    color={colors.actionPrimaryText}
                   />
                 </CircleBadge>
               </TouchableOpacity>
@@ -462,54 +473,56 @@ const ReanimatedDriver = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  presetRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 16,
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    alignItems: 'center',
-    paddingVertical: 24,
-    gap: 32,
-  },
-  presetBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: palette.blue,
-  },
-  presetBtnActive: {
-    backgroundColor: palette.blue,
-  },
-  presetText: {
-    color: palette.blue,
-    fontFamily: fonts.sansBold,
-    fontSize: 13,
-  },
-  presetTextActive: {
-    color: palette.paper,
-  },
-  label: {
-    color: palette.ink,
-    fontSize: 13,
-    marginBottom: 8,
-    fontFamily: fonts.sansBold,
-  },
-  footer: {
-    padding: 12,
-    alignItems: 'center',
-  },
-  footerText: {
-    fontSize: 12,
-    color: palette.muted,
-    fontFamily: fonts.mono,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    presetRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 8,
+      padding: 16,
+    },
+    scroll: {
+      flex: 1,
+    },
+    scrollContent: {
+      alignItems: 'center',
+      paddingVertical: 24,
+      gap: 32,
+    },
+    presetBtn: {
+      justifyContent: 'center',
+      minHeight: CONTROL_MIN,
+      paddingHorizontal: 16,
+      borderRadius: radii.m,
+      borderWidth: 2,
+      borderColor: colors.actionSecondaryText,
+      backgroundColor: colors.actionSecondaryBg,
+    },
+    presetBtnActive: {
+      borderColor: colors.actionPrimaryBg,
+      backgroundColor: colors.actionPrimaryBg,
+    },
+    presetText: {
+      ...type.label,
+      color: colors.actionSecondaryText,
+    },
+    presetTextActive: {
+      color: colors.actionPrimaryText,
+    },
+    label: {
+      ...type.label,
+      color: colors.textPrimary,
+      marginBottom: 8,
+    },
+    footer: {
+      padding: 12,
+      alignItems: 'center',
+    },
+    footerText: {
+      ...type.caption,
+      fontFamily: fonts.mono,
+      color: colors.textSecondary,
+    },
+  });
 
 export default ReanimatedDriver;

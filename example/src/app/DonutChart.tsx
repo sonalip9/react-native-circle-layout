@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import * as React from 'react';
 import {
   Pressable,
@@ -15,15 +16,22 @@ import {
 
 import { View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
-import { fonts, palette } from '../design_system/style';
+import {
+  CONTROL_MIN,
+  type,
+  useThemedStyles,
+  type ColorName,
+  type Colors,
+  type Theme,
+} from '../design_system/style';
 
 const DATA = [
-  { label: 'React Native', value: 35, color: palette.blue },
-  { label: 'Flutter', value: 25, color: palette.plum },
-  { label: 'SwiftUI', value: 20, color: palette.ember },
-  { label: 'Kotlin', value: 12, color: palette.apricot },
-  { label: 'Other', value: 8, color: palette.muted },
-];
+  { label: 'React Native', value: 35, color: 'chart1' },
+  { label: 'Flutter', value: 25, color: 'chart2' },
+  { label: 'SwiftUI', value: 20, color: 'chart3' },
+  { label: 'Kotlin', value: 12, color: 'chart4' },
+  { label: 'Other', value: 8, color: 'textSecondary' },
+] as const;
 
 const SIZE = 300;
 const OUTER_RADIUS = 120;
@@ -33,6 +41,8 @@ const START_ANGLE = 0;
 const TOTAL = DATA.reduce((sum, d) => sum + d.value, 0);
 
 const DonutChart = () => {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme<Theme>();
   const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null);
 
   const selected = selectedIndex !== null ? DATA[selectedIndex] : null;
@@ -41,7 +51,7 @@ const DonutChart = () => {
     {
       label: string;
       value: number;
-      color: string;
+      color: ColorName;
       startAngle: number;
       endAngle: number;
       index: number;
@@ -75,9 +85,9 @@ const DonutChart = () => {
             radius={OUTER_RADIUS}
             startAngle={START_ANGLE}
             bgConfig={{
-              color: (i) => DATA[i]!.color,
+              color: (i) => colors[DATA[i]!.color],
               strokeWidth: 2,
-              strokeColor: palette.paper,
+              strokeColor: colors.bgPage,
               selectedIndex: selectedIndex ?? undefined,
               expandedOuterRadius: EXPANDED_OUTER,
               onSectorPress: (index: number) =>
@@ -86,7 +96,7 @@ const DonutChart = () => {
             centerComponent={
               <View
                 flexDirection="column"
-                bg="gelato"
+                bg="bgSubtle"
                 alignItems="center"
                 justifyContent="center"
                 width={INNER_RADIUS * 2}
@@ -132,7 +142,10 @@ const DonutChart = () => {
               }
             >
               <RNView
-                style={[styles.legendDot, { backgroundColor: item.color }]}
+                style={[
+                  styles.legendDot,
+                  { backgroundColor: colors[item.color] },
+                ]}
               />
               <Text style={styles.legendText}>{item.label}</Text>
               <Text style={styles.legendValue}>{item.value}%</Text>
@@ -144,58 +157,55 @@ const DonutChart = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  chartContainer: {
-    width: SIZE,
-    height: SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centerValue: {
-    fontSize: 24,
-    fontFamily: fonts.serif,
-    color: palette.ink,
-  },
-  centerName: {
-    fontSize: 12,
-    fontFamily: fonts.sans,
-    color: palette.muted,
-  },
-  legend: {
-    marginTop: 24,
-    gap: 8,
-    width: 240,
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    gap: 8,
-  },
-  legendItemActive: {
-    backgroundColor: palette.gelato,
-  },
-  legendDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-  },
-  legendText: {
-    flex: 1,
-    fontSize: 14,
-    fontFamily: fonts.sans,
-    color: palette.ink,
-  },
-  legendValue: {
-    fontSize: 14,
-    fontFamily: fonts.mono,
-    color: palette.ink,
-  },
-  circleLayout: {
-    ...StyleSheet.absoluteFill,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    chartContainer: {
+      width: SIZE,
+      height: SIZE,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    centerValue: {
+      ...type.title,
+      color: colors.textPrimary,
+    },
+    centerName: {
+      ...type.caption,
+      color: colors.textSecondary,
+    },
+    legend: {
+      marginTop: 24,
+      gap: 8,
+      width: 240,
+    },
+    legendItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: CONTROL_MIN,
+      paddingHorizontal: 12,
+      borderRadius: 8,
+      gap: 8,
+    },
+    legendItemActive: {
+      backgroundColor: colors.bgSubtle,
+    },
+    legendDot: {
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+    },
+    legendText: {
+      flex: 1,
+      ...type.bodySm,
+      color: colors.textPrimary,
+    },
+    legendValue: {
+      ...type.code,
+      color: colors.textPrimary,
+    },
+    circleLayout: {
+      ...StyleSheet.absoluteFill,
+    },
+  });
 
 export default DonutChart;

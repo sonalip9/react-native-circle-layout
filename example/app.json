@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "scheme": "circlelayoutexample",
     "ios": {
       "supportsTablet": true,
@@ -31,6 +31,9 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FBF7F0",
+          "dark": {
+            "backgroundColor": "#0F1838"
+          },
           "android": {
             "image": "./assets/splash-icon.png",
             "imageWidth": 76

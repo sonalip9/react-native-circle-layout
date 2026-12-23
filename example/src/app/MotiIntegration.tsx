@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import {
   AntDesign,
   type AntDesignIconName,
@@ -25,17 +26,27 @@ import { AnimView } from '../AnimatedComponents';
 import { DriverMetricsFooter, useMountedGuard } from '../DriverMetrics';
 import { CircleBadge, View } from '../design_system/atoms';
 import { ScreenHeader } from '../design_system/molecules';
-import { fonts, palette } from '../design_system/style';
+import {
+  radii,
+  type,
+  useThemedStyles,
+  type Colors,
+  type Theme,
+} from '../design_system/style';
 import { useCircleVisibilityRef } from '../hooks/useCircleVisibilityRef';
 import { sequenceAnimation } from '../utils/animationPresets';
 
-const ICONS: { name: AntDesignIconName; color: string; label: string }[] = [
-  { name: 'edit', color: palette.blue, label: 'Edit' },
-  { name: 'camera', color: palette.plum, label: 'Camera' },
-  { name: 'heart', color: palette.ink, label: 'Like' },
-  { name: 'share-alt', color: palette.muted, label: 'Share' },
-  { name: 'star', color: palette.blue, label: 'Favorite' },
-  { name: 'setting', color: palette.plum, label: 'Settings' },
+const ICONS: {
+  name: AntDesignIconName;
+  color: 'chart1' | 'chart2';
+  label: string;
+}[] = [
+  { name: 'edit', color: 'chart1', label: 'Edit' },
+  { name: 'camera', color: 'chart2', label: 'Camera' },
+  { name: 'heart', color: 'chart1', label: 'Like' },
+  { name: 'share-alt', color: 'chart2', label: 'Share' },
+  { name: 'star', color: 'chart1', label: 'Favorite' },
+  { name: 'setting', color: 'chart2', label: 'Settings' },
 ];
 
 const RADIUS = 100;
@@ -72,6 +83,7 @@ const RnAnimatedItem = ({
   icon: (typeof ICONS)[number];
   onPress: (label: string) => void;
 }) => {
+  const { colors } = useTheme<Theme>();
   const [scale] = React.useState(() => new Animated.Value(1));
 
   const pressIn = () => {
@@ -97,8 +109,12 @@ const RnAnimatedItem = ({
       onPress={() => onPress(icon.label)}
       style={{ transform: [{ scale }] }}
     >
-      <CircleBadge size={48} color={icon.color}>
-        <AntDesign name={icon.name} size={22} color={palette.paper} />
+      <CircleBadge size={48} color={colors[icon.color]}>
+        <AntDesign
+          name={icon.name}
+          size={20}
+          color={colors[icon.color === 'chart1' ? 'onChart1' : 'onChart2']}
+        />
       </CircleBadge>
     </AnimatedPressable>
   );
@@ -111,6 +127,8 @@ const MotiItem = ({
   icon: (typeof ICONS)[number];
   onPress: (label: string) => void;
 }) => {
+  const { colors } = useTheme<Theme>();
+
   return (
     <MotiPressable
       animate={({ pressed }) => {
@@ -120,14 +138,20 @@ const MotiItem = ({
       transition={PRESS_SPRING}
       onPress={() => onPress(icon.label)}
     >
-      <CircleBadge size={48} color={icon.color}>
-        <AntDesign name={icon.name} size={22} color={palette.paper} />
+      <CircleBadge size={48} color={colors[icon.color]}>
+        <AntDesign
+          name={icon.name}
+          size={20}
+          color={colors[icon.color === 'chart1' ? 'onChart1' : 'onChart2']}
+        />
       </CircleBadge>
     </MotiPressable>
   );
 };
 
 const MotiIntegration = () => {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme<Theme>();
   const [visible, setVisible] = React.useState(false);
   const [selectedLabel, setSelectedLabel] = React.useState<string | null>(null);
   const {
@@ -235,11 +259,11 @@ const MotiIntegration = () => {
             centerComponent={
               <Animated.View style={rnFabStyle}>
                 <Pressable onPress={toggleMenu}>
-                  <CircleBadge size={52} color={palette.ink}>
+                  <CircleBadge size={52} color={colors.actionPrimaryBg}>
                     <AntDesign
                       name={visible ? 'close' : 'plus'}
                       size={28}
-                      color={palette.paper}
+                      color={colors.actionPrimaryText}
                     />
                   </CircleBadge>
                 </Pressable>
@@ -260,11 +284,11 @@ const MotiIntegration = () => {
             centerComponent={
               <AnimView style={motiFabStyle}>
                 <Pressable onPress={toggleMenu}>
-                  <CircleBadge size={52} color={palette.ink}>
+                  <CircleBadge size={52} color={colors.actionPrimaryBg}>
                     <AntDesign
                       name={visible ? 'close' : 'plus'}
                       size={28}
-                      color={palette.paper}
+                      color={colors.actionPrimaryText}
                     />
                   </CircleBadge>
                 </Pressable>
@@ -299,32 +323,32 @@ const MotiIntegration = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  scrollContent: {
-    alignItems: 'center',
-    paddingVertical: 24,
-    gap: 32,
-  },
-  label: {
-    color: palette.ink,
-    fontSize: 13,
-    marginBottom: 8,
-    fontFamily: fonts.sansBold,
-  },
-  toast: {
-    position: 'absolute',
-    top: 0,
-    alignSelf: 'center',
-    backgroundColor: palette.ink,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-    zIndex: 10,
-  },
-  toastText: {
-    color: palette.paper,
-    fontFamily: fonts.sansBold,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    scrollContent: {
+      alignItems: 'center',
+      paddingVertical: 24,
+      gap: 32,
+    },
+    label: {
+      ...type.label,
+      color: colors.textPrimary,
+      marginBottom: 8,
+    },
+    toast: {
+      position: 'absolute',
+      top: 0,
+      alignSelf: 'center',
+      backgroundColor: colors.bgInverse,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderRadius: radii.m,
+      zIndex: 10,
+    },
+    toastText: {
+      ...type.label,
+      color: colors.textInverse,
+    },
+  });
 
 export default MotiIntegration;

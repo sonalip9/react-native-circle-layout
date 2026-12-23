@@ -3,11 +3,12 @@ import {
   color,
   createRestyleComponent,
   spacing,
+  useTheme,
   type ColorProps,
 } from '@shopify/restyle';
 import { TouchableOpacity, type ViewStyle } from 'react-native';
 
-import { palette, type Theme } from '../../style';
+import { CONTROL_MIN, radii, type, type Theme } from '../../style';
 import { Text } from '../../atoms/Text';
 import { View, type ViewProps } from '../../atoms/View';
 import { resolveStyles } from '../../../utils/resolveStyles';
@@ -49,6 +50,7 @@ const DropdownComponent = ({
   ...variantProps
 }: DropdownComponentProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const { colors } = useTheme<Theme>();
   const containerStyle = resolveStyles(style);
 
   const handleSelect = (optionValue: string) => {
@@ -116,32 +118,33 @@ const DropdownComponent = ({
           alignItems="center"
           justifyContent="space-between"
           padding="m"
-          backgroundColor={isDisabled ? 'gelato' : 'white'}
+          backgroundColor={isDisabled ? 'actionDisabledBg' : 'bgSurface'}
           flex={2}
           style={{
             borderWidth: 1,
-            borderColor: palette.hairline,
-            borderRadius: 8,
+            borderColor: colors.borderControl,
+            borderRadius: radii.m,
+            minHeight: CONTROL_MIN,
           }}
         >
           <Text
-            color={isDisabled ? 'muted' : 'ink'}
+            color={isDisabled ? 'actionDisabledText' : 'textPrimary'}
             style={{ flex: 1 }}
             numberOfLines={1}
           >
             {displayLabel()}
           </Text>
-          <Text color="muted">{isOpen ? '▲' : '▼'}</Text>
+          <Text color="textSecondary">{isOpen ? '▲' : '▼'}</Text>
         </View>
       </TouchableOpacity>
 
       {isOpen && (
         <View
-          backgroundColor="white"
+          backgroundColor="bgSurface"
           style={{
             borderWidth: 1,
-            borderColor: palette.hairline,
-            borderRadius: 8,
+            borderColor: colors.borderDefault,
+            borderRadius: radii.m,
             marginTop: 4,
           }}
         >
@@ -161,24 +164,26 @@ const DropdownComponent = ({
               >
                 <View
                   padding="m"
-                  backgroundColor={selected ? 'blue' : 'white'}
+                  backgroundColor={selected ? 'actionPrimaryBg' : 'bgSurface'}
                   flexDirection="row"
                   alignItems="center"
                   justifyContent="space-between"
                 >
-                  <Text color={selected ? 'paper' : 'ink'}>{option.label}</Text>
+                  <Text color={selected ? 'actionPrimaryText' : 'textPrimary'}>
+                    {option.label}
+                  </Text>
                   {selectionIndex !== null && (
                     <View
                       style={{
                         width: 20,
                         height: 20,
                         borderRadius: 10,
-                        backgroundColor: palette.plum,
+                        backgroundColor: colors.chart2,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
                     >
-                      <Text color="paper" style={{ fontSize: 11 }}>
+                      <Text color="onChart2" style={type.caption}>
                         {String(selectionIndex)}
                       </Text>
                     </View>

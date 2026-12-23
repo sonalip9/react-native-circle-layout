@@ -3,12 +3,13 @@ import {
   color,
   createRestyleComponent,
   spacing,
+  useTheme,
   type ColorProps,
   type SpacingProps,
 } from '@shopify/restyle';
 import { Platform, type ViewStyle } from 'react-native';
 
-import { palette, type Theme } from '../../style';
+import type { Theme } from '../../style';
 import { Text } from '../../atoms/Text';
 import { View, type ViewProps } from '../../atoms/View';
 import { resolveStyles } from '../../../utils/resolveStyles';
@@ -41,6 +42,7 @@ const SliderWithLabelComponent = ({
   style,
 }: SliderWithLabelComponentProps) => {
   const containerStyle = resolveStyles(style);
+  const { colors } = useTheme<Theme>();
 
   return (
     <View
@@ -64,11 +66,11 @@ const SliderWithLabelComponent = ({
         value={value}
         style={{ width: '50%', height: 40 }}
         disabled={isDisabled}
-        minimumTrackTintColor={containerStyle.color ?? palette.blue}
-        maximumTrackTintColor={palette.hairline}
+        minimumTrackTintColor={containerStyle.color ?? colors.actionPrimaryBg}
+        maximumTrackTintColor={colors.actionDisabledBg}
         thumbTintColor={Platform.select({
-          web: containerStyle.color ?? palette.blue,
-          android: containerStyle.color ?? palette.blue,
+          web: containerStyle.color ?? colors.actionPrimaryBg,
+          android: containerStyle.color ?? colors.actionPrimaryBg,
           default: undefined,
         })}
         tapToSeek={tapToSeek}

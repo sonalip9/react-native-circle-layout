@@ -1,6 +1,13 @@
 import * as React from 'react';
 import { Pressable, StyleSheet, Text, View as RNView } from 'react-native';
-import { fonts, palette } from './design_system/style';
+import {
+  CONTROL_MIN,
+  fonts,
+  radii,
+  type,
+  useThemedStyles,
+  type Colors,
+} from './design_system/style';
 
 const STRESS_MS = 300;
 
@@ -149,6 +156,7 @@ export function DriverMetricsFooter({
   /** When true, the stress button also reports the JS-thread FPS dip it causes. */
   trackStressDrop?: boolean;
 }) {
+  const styles = useThemedStyles(createStyles);
   const fps = useJsThreadFps();
   const { drop, runStress } = useStressDropMetric(fps);
 
@@ -191,52 +199,53 @@ export function DriverMetricsFooter({
   );
 }
 
-const styles = StyleSheet.create({
-  footer: {
-    padding: 16,
-    alignItems: 'center',
-    gap: 6,
-  },
-  columnsRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 24,
-    marginBottom: 4,
-  },
-  columnPanel: {
-    alignItems: 'center',
-    gap: 2,
-  },
-  columnLabel: {
-    fontSize: 11,
-    fontFamily: fonts.sansBold,
-    color: palette.ink,
-  },
-  footerText: {
-    fontSize: 13,
-    color: palette.ink,
-    fontFamily: fonts.mono,
-  },
-  stressBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: palette.ink,
-  },
-  stressBtnText: {
-    color: palette.ink,
-    fontSize: 12,
-    fontFamily: fonts.sansBold,
-  },
-  metricsPanel: {
-    marginTop: 4,
-    alignItems: 'center',
-    gap: 2,
-  },
-  metricsLine: {
-    fontSize: 11,
-    color: palette.muted,
-    fontFamily: fonts.sans,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    footer: {
+      padding: 16,
+      alignItems: 'center',
+      gap: 6,
+    },
+    columnsRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 24,
+      marginBottom: 4,
+    },
+    columnPanel: {
+      alignItems: 'center',
+      gap: 2,
+    },
+    columnLabel: {
+      ...type.caption,
+      fontFamily: fonts.sansBold,
+      color: colors.textPrimary,
+    },
+    footerText: {
+      ...type.caption,
+      fontFamily: fonts.mono,
+      color: colors.textPrimary,
+    },
+    stressBtn: {
+      justifyContent: 'center',
+      minHeight: CONTROL_MIN,
+      paddingHorizontal: 24,
+      borderRadius: radii.m,
+      borderWidth: 2,
+      borderColor: colors.actionSecondaryText,
+      backgroundColor: colors.actionSecondaryBg,
+    },
+    stressBtnText: {
+      ...type.button,
+      color: colors.actionSecondaryText,
+    },
+    metricsPanel: {
+      marginTop: 4,
+      alignItems: 'center',
+      gap: 2,
+    },
+    metricsLine: {
+      ...type.caption,
+      color: colors.textSecondary,
+    },
+  });

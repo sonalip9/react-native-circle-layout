@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 import { use } from 'react';
 
@@ -7,7 +8,7 @@ import { AppContext } from '../AppContext';
 
 import { Pressable, TouchableOpacity } from 'react-native';
 import { CircleBadge, View } from '../design_system/atoms';
-import { palette } from '../design_system/style';
+import type { Theme } from '../design_system/style';
 import { useToggle } from '../hooks/useToggle';
 import { parallelAnimation } from '../utils/animationPresets';
 
@@ -17,6 +18,7 @@ const RadialMenu = () => {
   const icons: Icon[] = ['edit', 'home', 'star', 'delete'];
   const [showCircleComponent, toggleShowCircleComponent] = useToggle();
   const { showPopUp } = use(AppContext);
+  const { colors } = useTheme<Theme>();
 
   return (
     <View flex={1}>
@@ -24,11 +26,11 @@ const RadialMenu = () => {
         visible={showCircleComponent}
         centerComponent={
           <TouchableOpacity onPress={toggleShowCircleComponent}>
-            <CircleBadge size={56} color={palette.ink}>
+            <CircleBadge size={56} color={colors.actionPrimaryBg}>
               <AntDesign
-                color={palette.paper}
+                color={colors.actionPrimaryText}
                 name={showCircleComponent ? 'close' : 'appstore'}
-                size={32}
+                size={24}
               />
             </CircleBadge>
           </TouchableOpacity>
@@ -40,8 +42,8 @@ const RadialMenu = () => {
               showPopUp({ message: `The ${icon} button was clicked.` })
             }
           >
-            <CircleBadge size={48} color={palette.gelato}>
-              <AntDesign color={palette.ink} name={icon} size={24} />
+            <CircleBadge size={48} color={colors.bgSubtle}>
+              <AntDesign color={colors.textPrimary} name={icon} size={24} />
             </CircleBadge>
           </Pressable>
         ))}

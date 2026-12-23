@@ -1,3 +1,4 @@
+import { useTheme } from '@shopify/restyle';
 import { AntDesign } from '@react-native-vector-icons/ant-design';
 import * as React from 'react';
 import {
@@ -24,7 +25,15 @@ import {
 } from 'react-native-circle-layout';
 
 import { AnimView } from '../AnimatedComponents';
-import { fonts, palette } from '../design_system/style';
+import {
+  CONTROL_MIN,
+  fonts,
+  radii,
+  type,
+  useThemedStyles,
+  type Colors,
+  type Theme,
+} from '../design_system/style';
 import { parallelAnimation } from '../utils/animationPresets';
 import { ScreenHeader } from '@/design_system/molecules';
 
@@ -71,7 +80,12 @@ const MONTHS = [
 ];
 
 // Neighbouring slots differ, so the slices read apart.
-const SECTOR_COLORS = [palette.blue, palette.plum, palette.muted, palette.ink];
+const SECTOR_COLORS = [
+  'chart1',
+  'chart2',
+  'textSecondary',
+  'textPrimary',
+] as const;
 
 const ALBUMS = TITLES.map((title, index) => ({
   title,
@@ -153,13 +167,14 @@ function nearestEquivalentAngle(target: number, reference: number): number {
  */
 const Ray = ({ focused }: { focused: boolean }) => {
   const { angle } = useCircleLayoutItem()!;
+  const { colors } = useTheme<Theme>();
 
   return (
     <RNView
       style={{
         width: RAY_W,
         height: 1,
-        backgroundColor: focused ? palette.muted : palette.hairline,
+        backgroundColor: focused ? colors.textSecondary : colors.borderDefault,
         // Half a turn past the item's angle points it away from the center.
         transform: [{ rotate: `${angle + Math.PI}rad` }],
       }}
@@ -184,6 +199,8 @@ const CalloutRow = ({
   row: number;
   rotation: SharedValue<number>;
 }) => {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme<Theme>();
   const style = useAnimatedStyle(() => {
     const period = COUNT * ROW_H;
     const offset = (((-rotation.value * RADIUS) % period) + period) % period;
@@ -200,15 +217,17 @@ const CalloutRow = ({
         {album.date} · {album.photos} photos
       </Text>
       <RNView style={styles.calloutActions}>
-        <AntDesign name="heart" size={14} color={palette.muted} />
-        <AntDesign name="info-circle" size={14} color={palette.muted} />
-        <AntDesign name="share-alt" size={14} color={palette.muted} />
+        <AntDesign name="heart" size={14} color={colors.textSecondary} />
+        <AntDesign name="info-circle" size={14} color={colors.textSecondary} />
+        <AntDesign name="share-alt" size={14} color={colors.textSecondary} />
       </RNView>
     </AnimView>
   );
 };
 
 const MediaReel = () => {
+  const styles = useThemedStyles(createStyles);
+  const { colors } = useTheme<Theme>();
   const { width: windowWidth } = useWindowDimensions();
   const compact = windowWidth < 500;
   const focusX = compact ? FOCUS_X_COMPACT : FOCUS_X;
@@ -344,9 +363,9 @@ const MediaReel = () => {
                   bgConfig={{
                     color: (index) =>
                       index === focusedIndex
-                        ? palette.ember
-                        : ALBUMS[index]!.color,
-                    strokeColor: palette.paper,
+                        ? colors.chart3
+                        : colors[ALBUMS[index]!.color],
+                    strokeColor: colors.bgPage,
                     strokeWidth: 3,
                     innerRadius: RADIUS - BAND / 2,
                     outerRadius: RADIUS + BAND / 2,
@@ -401,7 +420,7 @@ const MediaReel = () => {
             <AntDesign
               name="caret-right"
               size={compact ? 22 : 26}
-              color={palette.ink}
+              color={colors.onChart3}
             />
           </Pressable>
         </RNView>
@@ -410,99 +429,99 @@ const MediaReel = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: palette.paper,
-  },
-  body: {
-    flex: 1,
-  },
-  stage: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  wheel: {
-    width: WHEEL_SIZE,
-    height: WHEEL_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ring: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sun: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: palette.apricot,
-  },
-  callout: {
-    position: 'absolute',
-    right: 12,
-    maxWidth: 320,
-    top: '50%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  // A sliver of a circle struck from the wheel's own centre, so the highlight
-  // runs parallel to the sector edge beside it.
-  arcClip: {
-    height: '100%',
-    overflow: 'hidden',
-  },
-  arc: {
-    position: 'absolute',
-    right: 0,
-    borderWidth: ARC_STROKE,
-    borderColor: palette.ember,
-  },
-  textWindow: {
-    flex: 1,
-    height: '100%',
-    overflow: 'hidden',
-  },
-  row: {
-    height: ROW_H,
-    justifyContent: 'center',
-    gap: 1,
-  },
-  calloutTitle: {
-    color: palette.ink,
-    fontSize: 15,
-    fontFamily: fonts.serif,
-  },
-  calloutDate: {
-    color: palette.muted,
-    fontFamily: fonts.sans,
-    fontSize: 12,
-  },
-  calloutActions: {
-    flexDirection: 'row',
-    gap: 14,
-    marginTop: 4,
-  },
-  playCompact: {
-    width: 44,
-    height: 44,
-  },
-  play: {
-    width: 52,
-    height: 52,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: palette.ember,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: colors.bgPage,
+    },
+    body: {
+      flex: 1,
+    },
+    stage: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+    },
+    wheel: {
+      width: WHEEL_SIZE,
+      height: WHEEL_SIZE,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    ring: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    sun: {
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+      backgroundColor: colors.chart4,
+    },
+    callout: {
+      position: 'absolute',
+      right: 12,
+      maxWidth: 320,
+      top: '50%',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+    },
+    // A sliver of a circle struck from the wheel's own centre, so the highlight
+    // runs parallel to the sector edge beside it.
+    arcClip: {
+      height: '100%',
+      overflow: 'hidden',
+    },
+    arc: {
+      position: 'absolute',
+      right: 0,
+      borderWidth: ARC_STROKE,
+      borderColor: colors.chart3,
+    },
+    textWindow: {
+      flex: 1,
+      height: '100%',
+      overflow: 'hidden',
+    },
+    row: {
+      height: ROW_H,
+      justifyContent: 'center',
+      gap: 1,
+    },
+    calloutTitle: {
+      color: colors.textPrimary,
+      ...type.label,
+      fontFamily: fonts.serif,
+    },
+    calloutDate: {
+      color: colors.textSecondary,
+      ...type.caption,
+    },
+    calloutActions: {
+      flexDirection: 'row',
+      gap: 14,
+      marginTop: 4,
+    },
+    playCompact: {
+      width: CONTROL_MIN,
+      height: CONTROL_MIN,
+    },
+    play: {
+      width: 52,
+      height: 52,
+      borderRadius: radii.m,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.chart3,
+    },
+  });
 
 export default MediaReel;
