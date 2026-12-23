@@ -99,25 +99,25 @@ The full API reference, with every type, default and example, is generated from 
 
 Angles are in radians. Angle 0 is the leftmost point of the circle (9 o'clock) and angles increase clockwise.
 
-| Prop                            | Type                                                                                                           | Default            | What it does                                                                                            |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
-| `components`                    | `ReactNode[]`                                                                                                  | **required**       | The components to place on the circle.                                                                  |
-| `radius`                        | `number`                                                                                                       | **required**       | The radius of the circle.                                                                               |
-| `centerComponent`               | `ReactNode`                                                                                                    | none               | A component shown at the centre.                                                                        |
-| `startAngle`                    | `number`                                                                                                       | `0`                | Where the first component goes.                                                                         |
-| `sweepAngle`                    | `number`                                                                                                       | `2 * Math.PI`      | How much of the circle to cover, e.g. `Math.PI` for a semicircle.                                       |
-| `weights`                       | `number[]`                                                                                                     | equal spacing      | One positive weight per component, to space them in proportion.                                         |
-| `rotation`                      | `number` or animated value                                                                                     | none               | Turns the components and sectors round the centre. See [Rotation](#rotation).                           |
-| `rotateItems`                   | `boolean`                                                                                                      | `false`            | Whether components turn with `rotation` instead of staying upright.                                     |
-| `visible`                       | `boolean`                                                                                                      | none               | Shows or hides the components declaratively. While set, the ref methods do nothing.                     |
-| `onShowEnd`                     | `() => void`                                                                                                   | none               | Called once the last entry animation has finished.                                                      |
-| `onHideEnd`                     | `() => void`                                                                                                   | none               | Called once the last exit animation has finished.                                                       |
-| `containerStyle`                | `StyleProp<ViewStyle>`                                                                                         | none               | Style for the whole layout's container.                                                                 |
-| `centerComponentContainerStyle` | `StyleProp<ViewStyle>`                                                                                         | none               | Style for the centre component's container.                                                             |
-| `animationProps`                | [`AnimationProps`](https://sonalip9.github.io/react-native-circle-layout/api/types/AnimationProps.html)        | none               | Entry, exit and layout-change animations.                                                               |
-| `bgConfig`                      | [`BgConfig`](https://sonalip9.github.io/react-native-circle-layout/api/types/BgConfig.html)                    | none               | Background sectors behind the components. With no value, no background is drawn.                        |
-| `animationDriver`               | [`AnimationDriver`](https://sonalip9.github.io/react-native-circle-layout/api/interfaces/AnimationDriver.html) | `rnAnimatedDriver` | The animation engine. The default uses React Native's `Animated`; pass your own to use another library. |
-| `reduceMotion`                  | `'system' \| 'always' \| 'never'`                                                                              | `'system'`         | When to skip animations for people who turned on reduce motion. `'system'` follows the device setting.  |
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `components` | `ReactNode[]` | **required** | The components to place on the circle. |
+| `radius` | `number` | **required** | The radius of the circle. |
+| `centerComponent` | `ReactNode` | none | A component shown at the centre. |
+| `startAngle` | `number` | `0` | Where the first component goes. |
+| `sweepAngle` | `number` | `2 * Math.PI` | How much of the circle to cover, e.g. `Math.PI` for a semicircle. |
+| `weights` | `number[]` | equal spacing | One positive weight per component, to space them in proportion. |
+| `rotation` | `number` or animated value | none | Turns the components and sectors round the centre. See [Rotation](#rotation). |
+| `rotateItems` | `boolean` | `false` | Whether components turn with `rotation` instead of staying upright. |
+| `visible` | `boolean` | none | Shows or hides the components declaratively. While set, the ref methods do nothing. |
+| `onShowEnd` | `() => void` | none | Called once the last entry animation has finished. |
+| `onHideEnd` | `() => void` | none | Called once the last exit animation has finished. |
+| `containerStyle` | `StyleProp<ViewStyle>` | none | Style for the whole layout's container. |
+| `centerComponentContainerStyle` | `StyleProp<ViewStyle>` | none | Style for the centre component's container. |
+| `animationProps` | [`AnimationProps`](https://sonalip9.github.io/react-native-circle-layout/api/types/AnimationProps.html) | none | Entry, exit and layout-change animations. |
+| `bgConfig` | [`BgConfig`](https://sonalip9.github.io/react-native-circle-layout/api/types/BgConfig.html) | none | Background sectors behind the components. With no value, no background is drawn. |
+| `animationDriver` | [`AnimationDriver`](https://sonalip9.github.io/react-native-circle-layout/api/interfaces/AnimationDriver.html) | `rnAnimatedDriver` | The animation engine. The default uses React Native's `Animated`; pass your own to use another library. |
+| `reduceMotion` | `'system' \| 'always' \| 'never'` | `'system'` | When to skip animations for people who turned on reduce motion. `'system'` follows the device setting. |
 
 ### Animations
 
@@ -133,10 +133,7 @@ import {
   radius={100}
   animationProps={{
     animationConfigs: {
-      [AnimationType.OPACITY]: {
-        duration: 500,
-        easing: Easing.inOut(Easing.ease),
-      },
+      [AnimationType.OPACITY]: { duration: 500, easing: Easing.inOut(Easing.ease) },
       [AnimationType.LINEAR]: { duration: 500 },
     },
     animationCombinationType: AnimationCombinationType.PARALLEL,
@@ -158,7 +155,7 @@ To act when an animation is over, for example to remove a backdrop once a menu h
   animationProps={animationProps}
   visible={open}
   onHideEnd={() => setMounted(false)}
-/>
+/>;
 ```
 
 Each is called once per change, after the last component and background sector has finished, whether `visible` or the ref made the change. Without `animationProps`, or while reduce motion skips the animations, they are called at once. An interrupted animation doesn't call the callback for the direction it left. A layout that mounts with `visible={true}` calls `onShowEnd`; one that mounts hidden doesn't call `onHideEnd`.
@@ -211,7 +208,7 @@ These methods are available via the `ref` prop on `CircleLayout`. They do nothin
 
 ```tsx
 const ref = useRef<CircleLayoutRef>(null);
-<CircleLayout ref={ref} components={components} radius={100} />;
+<CircleLayout ref={ref} components={components} radius={100} />
 
 ref.current?.showComponents();
 ref.current?.hideComponents();
