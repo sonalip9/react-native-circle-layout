@@ -20,7 +20,11 @@ import { getItemTransform, toNode } from './utils/rotation';
  * @param props.radians The angle at which this component will be placed on the circle.
  * @param props.count The number of components in the layout.
  * @param props.sectorAngle The angle from this component to the next one.
- * @param props.onLayout Called with the component's index and size whenever its
+ * @param props.id Which item this is, across renders.
+ * @param props.exiting Whether it has been removed and is animating out.
+ * @param props.turn Its place among the components added or removed together.
+ * @param props.onExited Called once it has finished animating out.
+ * @param props.onLayout Called with the component's id and size whenever its
  * layout is measured.
  * @param props.centerComponentLayout The layout of the center component which is used to
  * calculate the position of the components on the circle.
@@ -32,6 +36,10 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
   radians,
   count,
   sectorAngle,
+  id,
+  exiting,
+  turn,
+  onExited,
   onLayout,
   centerComponentLayout,
 }: ComponentProps) {
@@ -56,7 +64,10 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
     opacityValue: opacity,
     radiansValue,
     radiusValue,
-  } = useVisibilityAnimation({ index, radians });
+  } = useVisibilityAnimation(
+    { index, radians },
+    { id, exiting, turn, onExited, inPlace: true }
+  );
 
   // Memoized so that components reading it only re-render when they move, not
   // whenever this wrapper re-renders.
@@ -156,7 +167,7 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
       onLayout={(event) => {
         const measured = event.nativeEvent.layout;
         setLayout((previous) => keepLayoutIfSame(previous, measured));
-        onLayout?.(index, measured);
+        onLayout?.(id ?? index, measured);
       }}
     >
       <CircleLayoutItemContext value={item}>

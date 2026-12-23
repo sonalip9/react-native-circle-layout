@@ -1,12 +1,15 @@
-import React, { useCallback, useEffect, use } from 'react';
+import React, { useCallback, useEffect, useMemo, use } from 'react';
 import { CircleLayoutComponent } from './CircleLayoutComponent';
 import { CircleLayoutContext } from './CircleLayoutContext';
+import { usePresence } from './hooks/usePresence';
 import type { Layout } from './types';
+import { VisibilityContext } from './VisibilityContext';
 import {
   getLargestLayout,
   isSameLayout,
   keepLayoutIfSame,
 } from './utils/layout';
+import { animatesItemExit, getItemIds } from './utils/presence';
 
 /**
  * A component that renders the components in the circle layout. This is used to
@@ -29,50 +32,68 @@ function CircleLayoutArray({
   setLargestComponentLayout: React.Dispatch<React.SetStateAction<Layout>>;
   centerComponentLayout: Layout;
 }) {
-  const [layouts, setLayouts] = React.useState<(Layout | undefined)[]>([]);
-  const count = components.length;
+  const [layouts, setLayouts] = React.useState<Record<string, Layout>>({});
+  const { componentAngles, sectorAngles, animationProps } =
+    use(CircleLayoutContext);
+  const visible = use(VisibilityContext);
+
+  // A removed component keeps the element and place it had.
+  const items = useMemo(() => {
+    const ids = getItemIds(components);
+    return components.map((component, index) => ({
+      id: ids[index]!,
+      value: {
+        component,
+        index,
+        radians: componentAngles[index]!,
+        count: components.length,
+        sectorAngle: sectorAngles[index]!,
+      },
+    }));
+  }, [components, componentAngles, sectorAngles]);
+  const { entries, remove } = usePresence(
+    items,
+    visible && animatesItemExit(animationProps)
+  );
 
   useEffect(() => {
-    // Entries past `count` belong to removed components, so they are left out
-    // here instead of being trimmed with another state update.
-    const largest = getLargestLayout(layouts.slice(0, count));
+    // Sizes of components that have gone are left out here instead of being
+    // trimmed with another state update.
+    const largest = getLargestLayout(entries.map(({ id }) => layouts[id]));
     setLargestComponentLayout((previous) =>
       keepLayoutIfSame(previous, largest)
     );
-  }, [layouts, count, setLargestComponentLayout]);
+  }, [layouts, entries, setLargestComponentLayout]);
 
   /**
    * One stable callback for every component, so a component whose props
    * haven't changed skips re-rendering when another one resizes.
    */
-  const handleComponentLayout = useCallback((index: number, layout: Layout) => {
-    setLayouts((previous) => {
-      if (isSameLayout(previous[index], layout)) return previous;
-      // Sizes can arrive out of order, leaving `undefined` in earlier slots.
-      const next = [...previous];
-      next[index] = { width: layout.width, height: layout.height };
-      return next;
-    });
-  }, []);
+  const handleComponentLayout = useCallback(
+    (id: string | number, layout: Layout) => {
+      setLayouts((previous) => {
+        if (isSameLayout(previous[id], layout)) return previous;
+        return {
+          ...previous,
+          [id]: { width: layout.width, height: layout.height },
+        };
+      });
+    },
+    []
+  );
 
-  const { componentAngles, sectorAngles } = use(CircleLayoutContext);
-
-  return components.map((component, index) => {
-    const angle = componentAngles[index]!;
-    return (
-      <CircleLayoutComponent
-        component={component}
-        index={index}
-        // eslint-disable-next-line @eslint-react/no-array-index-key -- This is a stable index as the order of the components will not change.
-        key={`Component-${index}`}
-        radians={angle}
-        count={count}
-        sectorAngle={sectorAngles[index]!}
-        onLayout={handleComponentLayout}
-        centerComponentLayout={centerComponentLayout}
-      />
-    );
-  });
+  return entries.map(({ id, value, exiting, turn }) => (
+    <CircleLayoutComponent
+      key={id}
+      {...value}
+      id={id}
+      exiting={exiting}
+      turn={turn}
+      onExited={remove}
+      onLayout={handleComponentLayout}
+      centerComponentLayout={centerComponentLayout}
+    />
+  ));
 }
 
 export default CircleLayoutArray;

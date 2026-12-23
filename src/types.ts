@@ -230,6 +230,11 @@ export type CircleLayoutProps<
 > = {
   /**
    * The list of components that needs to be placed in the circle.
+   *
+   * Each one is followed by its element's `key`, or by its index without
+   * one, so give each a key if the list can change. A component with a key
+   * keeps its state when the list is reordered, and one that is added or
+   * removed runs the entry or exit animation on its own.
    */
   components: React.ReactNode[];
   /**
@@ -435,11 +440,27 @@ export type ComponentProps = {
    */
   sectorAngle: number;
   /**
-   * Called with the component's index and size whenever its layout is
-   * measured. One callback serves every component, so it can stay stable
-   * across renders.
+   * Which item this is, across renders.
    */
-  onLayout?: (index: number, layout: Layout) => void;
+  id?: string;
+  /**
+   * Whether the component has been removed and is animating out.
+   */
+  exiting?: boolean;
+  /**
+   * Its place among the components added or removed together.
+   */
+  turn?: number | undefined;
+  /**
+   * Called with the id once a removed component has finished animating out.
+   */
+  onExited?: (id: string) => void;
+  /**
+   * Called with the component's id, or its index without one, and its size
+   * whenever its layout is measured. One callback serves every component, so
+   * it can stay stable across renders.
+   */
+  onLayout?: (id: string | number, layout: Layout) => void;
   /**
    * The layout values of the component which can be used to calculate
    * the position of the component on the circle. This is calculated

@@ -13,6 +13,8 @@
 | polar-to-Cartesian | Coordinate transform `x = -r·cosθ, y = -r·sinθ` (screen coordinates, so angle 0 is leftward) used to position each component. Implemented in `src/utils/circle.ts` |
 | entry animation | Transition played when components are shown, by `visible={true}` or `showComponents()` on the ref |
 | exit animation | Transition played when components are hidden, by `visible={false}` or `hideComponents()` on the ref |
+| item id | What identifies a component and its sector across renders: the element's `key`, or its index without one. See ADR-0003 |
+| exiting item | A component removed from `components` that stays rendered until its exit animation ends |
 | layout animation | Transition played when `radius`, `startAngle`, `sweepAngle` or `weights` change. Opt-in with `animationProps.layoutAnimationConfig` |
 | rotation | Offset in radians, clockwise, that turns the components and sectors after they are placed. Components stay upright unless `rotateItems`. May be an animated node. Prop: `rotation` |
 | animation gap | Millisecond delay between consecutive component animations (`animationProps.animationGap`) |

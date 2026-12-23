@@ -34,7 +34,7 @@ const renderComponent = (
     index: number;
     radians: number;
     centerComponentLayout: Layout;
-    onLayout: (index: number, layout: Layout) => void;
+    onLayout: (id: string | number, layout: Layout) => void;
     ctx: CircleLayoutContextType;
     visible: boolean;
   }> = {}
