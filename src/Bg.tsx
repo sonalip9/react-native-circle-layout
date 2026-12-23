@@ -1,4 +1,8 @@
-import type { ResolvedBgConfig, Layout } from './types';
+import type {
+  CircleLayoutContextType,
+  Layout,
+  ResolvedBgConfig,
+} from './types';
 import type { SvgComponents } from './svg';
 import { memo, use, useEffect, useMemo, useRef, useState } from 'react';
 import { asAnimatedProp } from './animation/animatedProp';
@@ -28,23 +32,36 @@ export const Bg = memo(function BgSector({
   selectedIndex,
   expandedOuterRadius,
   onSectorPress,
+  id,
+  exiting,
+  turn,
+  onExited,
+  placement,
   svg: { Svg, Path },
 }: {
+  id?: string;
+  exiting?: boolean;
+  turn?: number | undefined;
+  onExited?: (id: string) => void;
+  /** Where the sector sits, if not where the layout now puts it. */
+  placement?: Pick<
+    CircleLayoutContextType,
+    'componentAngles' | 'sectorAngles' | 'totalParts'
+  >;
   svg: SvgComponents;
   index: number;
   radius: number;
   largestComponentLayout: Layout;
   centerComponentLayout: Layout;
 } & ResolvedBgConfig) {
+  const context = use(CircleLayoutContext);
   const {
-    sectorAngles,
-    componentAngles,
-    totalParts,
     animationDriver: driver,
     animationProps,
     reduceMotion = false,
     rotation,
-  } = use(CircleLayoutContext);
+  } = context;
+  const { sectorAngles, componentAngles, totalParts } = placement ?? context;
   const layoutAnimationConfig = animationProps?.layoutAnimationConfig;
 
   /* eslint-disable @eslint-react/static-components -- AnimatedSvg/AnimatedPath are memoized on `driver` (a dynamic, pluggable prop), not module-level constants, so they're necessarily defined inside the component; their identity stays stable across renders as long as `driver` doesn't change. */
@@ -116,13 +133,16 @@ export const Bg = memo(function BgSector({
   );
 
   const { isVisible, opacityValue, radiansValue, radiusValue } =
-    useVisibilityAnimation({
-      index,
-      radians: endAngleInRadians,
-      startAngle: startAngleInRadians,
-      radius: targetOuterRadius,
-      useNativeDriver: false,
-    });
+    useVisibilityAnimation(
+      {
+        index,
+        radians: endAngleInRadians,
+        startAngle: startAngleInRadians,
+        radius: targetOuterRadius,
+        useNativeDriver: false,
+      },
+      { id, exiting, turn, onExited }
+    );
 
   // A dedicated animated value that smoothly retargets the outer radius on
   // selection change. `radiusValue` (from useCombinedAnimation) only snaps
@@ -282,10 +302,10 @@ export const Bg = memo(function BgSector({
       // touch falls through to whichever sector's `AnimatedPath` really
       // contains it.
       {...hiddenElementProps(isVisible, 'box-none')}
-      testID={`circle-layout-bg-svg-${index}`}
+      testID={exiting ? undefined : `circle-layout-bg-svg-${index}`}
     >
       <AnimatedPath
-        testID={`circle-layout-bg-path-${index}`}
+        testID={exiting ? undefined : `circle-layout-bg-path-${index}`}
         d={asAnimatedProp(path)}
         fill={color}
         stroke={strokeColor ?? color}

@@ -9,6 +9,7 @@ import {
   normalizeProps,
   validateProps,
 } from './utils';
+import { getDuplicateKeys } from './utils/presence';
 
 /**
  * A component that places a list of components in a circular layout.
@@ -45,6 +46,16 @@ export const CircleLayout = <D extends AnimationDriver>({
   useEffect(() => {
     if (warning) console.warn(`react-native-circle-layout: ${warning}`);
   }, [warning]);
+  const duplicateKeys = __DEV__
+    ? getDuplicateKeys(circleLayoutProps.components).join(', ')
+    : '';
+  useEffect(() => {
+    if (duplicateKeys) {
+      console.warn(
+        `react-native-circle-layout: more than one of the components has the key ${duplicateKeys}. Give each one its own, so it can be followed when they change`
+      );
+    }
+  }, [duplicateKeys]);
   const {
     components,
     radius,

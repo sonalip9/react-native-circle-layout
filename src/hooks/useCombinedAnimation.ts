@@ -34,6 +34,16 @@ type UseCombinedAnimation = {
 };
 
 /**
+ * How an element added to or removed from the layout on its own moves.
+ */
+export type OwnMove = {
+  /** Its place among the elements added or removed together. */
+  turn: number;
+  /** Whether it stays at its angle, without the CIRCULAR animation. */
+  inPlace: boolean;
+};
+
+/**
  * A hook to perform entry and exit animation of each of the config
  * passed.
  * @param props The props passed to the hook.
@@ -73,9 +83,18 @@ export const useCombinedAnimation = ({
   // The visibility last asked for, and the `onEnd` of an entry or exit that
   // is still running.
   const shownRef = React.useRef(true);
-  const movingRef = React.useRef<{ onEnd: (() => void) | undefined }>(null);
+  const movingRef = React.useRef<{
+    onEnd: (() => void) | undefined;
+    own: OwnMove | undefined;
+  }>(null);
   const isShown = React.useCallback(() => shownRef.current, []);
   const isMoving = React.useCallback(() => movingRef.current !== null, []);
+  // An in-place entry or exit leaves the angle alone, so a change to it can
+  // still be animated.
+  const isSweeping = React.useCallback(
+    () => movingRef.current !== null && !movingRef.current.own?.inPlace,
+    []
+  );
 
   /**
    * A flag to determine the visibility state of the component.
@@ -161,7 +180,7 @@ export const useCombinedAnimation = ({
     useNativeDriver,
     transitionConfig: layoutAnimationConfig,
     isShown,
-    isMoving: circularAnimationConfig ? isMoving : undefined,
+    isMoving: circularAnimationConfig ? isSweeping : undefined,
   });
   // The value of radians depending on the props of the component. An angle of
   // 0 is falsy, so this can't fall back with `||`.
@@ -180,9 +199,14 @@ export const useCombinedAnimation = ({
    * numbers, or nothing when there are no animationProps.
    * @param entering Whether to build the entry or the exit.
    * @param staggered Whether to wait this component's turn, per `animationGap`.
+   * @param own Set for an element added or removed on its own.
    * @returns The composite, or undefined.
    */
-  const buildAnimation = (entering: boolean, staggered: boolean) => {
+  const buildAnimation = (
+    entering: boolean,
+    staggered: boolean,
+    own: OwnMove | undefined
+  ) => {
     if (animationProps === undefined) return undefined;
 
     const animations: Composite[] = [];
@@ -203,6 +227,14 @@ export const useCombinedAnimation = ({
           );
           break;
         case AnimationType.CIRCULAR:
+          if (own?.inPlace) {
+            // Only as it starts: a restart must not cut a layout animation
+            // short.
+            if (entering && staggered) {
+              driver.setValue(animatedRadians, radians);
+            }
+            break;
+          }
           animations.push(
             entering ? circularEntryAnimation() : circularExitAnimation()
           );
@@ -214,7 +246,7 @@ export const useCombinedAnimation = ({
     // Exits run in the reverse order of entries.
     if (!entering) animations.reverse();
 
-    const turn = entering ? index : totalParts - index - 1;
+    const turn = own?.turn ?? (entering ? index : totalParts - index - 1);
     animations.unshift(
       driver.delay(staggered ? turn * (animationProps.animationGap ?? 0) : 0)
     );
@@ -242,7 +274,8 @@ export const useCombinedAnimation = ({
     (
       entering: boolean,
       onEnd: (() => void) | undefined,
-      staggered: boolean
+      staggered: boolean,
+      own: OwnMove | undefined
     ) => {
       const request = ++visibilityRequestRef.current;
       shownRef.current = entering;
@@ -253,12 +286,12 @@ export const useCombinedAnimation = ({
         onEnd?.();
       };
 
-      const animation = buildAnimationRef.current(entering, staggered);
+      const animation = buildAnimationRef.current(entering, staggered, own);
       if (animation === undefined) {
         finish();
         return;
       }
-      movingRef.current = { onEnd };
+      movingRef.current = { onEnd, own };
       driver.start(animation, finish);
     },
     [driver]
@@ -272,7 +305,7 @@ export const useCombinedAnimation = ({
    * this one.
    */
   const hideComponent = React.useCallback(
-    (onEnd?: () => void) => move(false, onEnd, true),
+    (onEnd?: () => void, own?: OwnMove) => move(false, onEnd, true, own),
     // A new identity when animations are switched on or off, so that a
     // running one is replaced.
     // eslint-disable-next-line react-hooks/exhaustive-deps, @eslint-react/exhaustive-deps -- a new identity when animations are switched on or off.
@@ -290,9 +323,9 @@ export const useCombinedAnimation = ({
    * replaced this one.
    */
   const showComponent = React.useCallback(
-    (onEnd?: () => void) => {
+    (onEnd?: () => void, own?: OwnMove) => {
       setComponentVisible(true);
-      move(true, onEnd, true);
+      move(true, onEnd, true, own);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps, @eslint-react/exhaustive-deps -- a new identity when animations are switched on or off.
     [move, animates]
@@ -311,7 +344,8 @@ export const useCombinedAnimation = ({
       builtRadians !== radians ||
       builtFrom !== fromAngle;
     if (!changed || movingRef.current === null) return;
-    move(shownRef.current, movingRef.current.onEnd, false);
+    const { onEnd, own } = movingRef.current;
+    move(shownRef.current, onEnd, false, own);
   }, [move, targetRadius, radians, fromAngle]);
 
   return {

@@ -4,11 +4,10 @@ import CircleLayoutArray from './CircleLayoutArray';
 import { CircleLayoutItemContext } from './CircleLayoutItemContext';
 import type { BgConfig, CircleLayoutRef, Layout } from './types';
 import React from 'react';
-import { Bg } from './Bg';
+import { BgSectors } from './BgSectors';
 import { CircleLayoutContext } from './CircleLayoutContext';
 import { useImperativeVisibility } from './hooks';
 import { useHeldMax } from './hooks/useHeldMax';
-import { resolveBgConfig } from './utils/bgConfig';
 import { getContainerLayout, keepLayoutIfSame } from './utils/layout';
 import { createTransitionTracker } from './utils/transitionTracker';
 import { TransitionContext } from './TransitionContext';
@@ -119,19 +118,16 @@ export function CircleLayoutContent({
       <VisibilityContext value={componentVisible}>
         <TransitionContext value={tracker}>
           <View>
-            {svg &&
-              bgConfig &&
-              components.map((_, index) => (
-                <Bg
-                  key={index}
-                  svg={svg}
-                  index={index}
-                  largestComponentLayout={largestComponentLayout}
-                  centerComponentLayout={centerComponentLayout}
-                  radius={radius}
-                  {...resolveBgConfig(bgConfig, index)}
-                />
-              ))}
+            {svg && bgConfig && (
+              <BgSectors
+                svg={svg}
+                components={components}
+                bgConfig={bgConfig}
+                radius={radius}
+                largestComponentLayout={largestComponentLayout}
+                centerComponentLayout={centerComponentLayout}
+              />
+            )}
             {/* The list of components to be shown in the circle. */}
             <CircleLayoutArray
               components={components}

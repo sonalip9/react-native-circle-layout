@@ -198,6 +198,24 @@ Animated.spring(rotation, { toValue: slot, useNativeDriver: true }).start();
 - While `rotation` is set, the container is sized for the whole circle, whatever the `sweepAngle`.
 - The `angle` from `useCircleLayoutItem` doesn't include the rotation.
 
+### Adding, removing and reordering components
+
+Give each element in `components` a `key`. The layout follows components and their background sectors by it, falling back to the index:
+
+```jsx
+<CircleLayout
+  components={people.map((person) => <Avatar key={person.id} person={person} />)}
+  radius={100}
+  visible
+/>
+```
+
+- A component keeps its state when the list is reordered or another one is removed.
+- With `animationProps`, an added component runs the entry animation and a removed one stays until its exit animation ends, without taking touches. Both use the `OPACITY` and `LINEAR` configs only, since `CIRCULAR` would sweep them across the others.
+- A removed background sector is animated out only when `layoutAnimationConfig` is set, because the remaining sectors would otherwise cover it at once.
+- Adding or removing a component doesn't call `onShowEnd` or `onHideEnd`.
+- `weights`, the arrays and functions in `bgConfig`, `selectedIndex` and `onSectorPress` go by position, so reorder them along with `components`.
+
 ### Background
 
 `bgConfig` takes `color`, `strokeColor`, `strokeWidth`, `innerRadius` and `outerRadius`. Each is a single value, an array with one value per component, or a function of the component index. A non-zero `innerRadius` draws a donut. `selectedIndex` with `expandedOuterRadius` grows one sector (a smaller `expandedOuterRadius` than a sector's resting outer radius shrinks it instead, and logs a warning in development), and `onSectorPress` is called with the index of a pressed sector.
