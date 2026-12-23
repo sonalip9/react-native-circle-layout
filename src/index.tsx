@@ -6,13 +6,18 @@ export type {
   RNAnimationConfig,
 } from './animation';
 export { CircleLayout } from './CircleLayout';
-export { useCirclePosition, useCirclePositions } from './hooks';
+export {
+  useCircleLayoutItem,
+  useCirclePosition,
+  useCirclePositions,
+} from './hooks';
 export type { CirclePosition, CirclePositionsConfig } from './hooks';
 export { AnimationCombinationType, AnimationType } from './types';
 export type {
   AnimationConfig,
   AnimationProps,
   BgConfig,
+  CircleLayoutItem,
   CircleLayoutProps,
   CircleLayoutRef,
   ReduceMotion,

@@ -19,7 +19,11 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { AnimationType, CircleLayout } from 'react-native-circle-layout';
+import {
+  AnimationType,
+  CircleLayout,
+  useCircleLayoutItem,
+} from 'react-native-circle-layout';
 
 import { AnimView } from '../AnimatedComponents';
 import { parallelAnimation } from '../utils/animationPresets';
@@ -144,17 +148,18 @@ function nearestEquivalentAngle(target: number, reference: number): number {
 /**
  * One hairline of the fan, fading out as it runs away from the reel.
  * @param props The properties passed to the component.
- * @param props.index The slot boundary this hairline sits on.
  * @param props.focused Whether it borders the focused slot.
  * @returns A radial hairline that fades towards the screen edge.
  */
-const Ray = ({ index, focused }: { index: number; focused: boolean }) => {
+const Ray = ({ focused }: { focused: boolean }) => {
+  const { index, angle } = useCircleLayoutItem()!;
   const color = focused ? '#6E8091' : '#3F4C59';
   const gradientId = `ray${index}`;
 
   return (
     <RNView
-      style={{ transform: [{ rotate: `${STEP / 2 + index * STEP}rad` }] }}
+      // Half a turn past the item's angle points it away from the center.
+      style={{ transform: [{ rotate: `${angle + Math.PI}rad` }] }}
     >
       <Svg width={RAY_W} height={1}>
         <Defs>
@@ -332,7 +337,6 @@ const MediaReel = () => {
                   components={ALBUMS.map((album, index) => (
                     <Ray
                       key={album.title}
-                      index={index}
                       focused={
                         index === focusedIndex ||
                         index === (focusedIndex + COUNT - 1) % COUNT

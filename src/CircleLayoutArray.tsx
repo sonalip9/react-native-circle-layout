@@ -55,7 +55,7 @@ function CircleLayoutArray({
     });
   }, []);
 
-  const { componentAngles } = use(CircleLayoutContext);
+  const { componentAngles, sectorAngles } = use(CircleLayoutContext);
 
   return components.map((component, index) => {
     const angle = componentAngles[index]!;
@@ -66,6 +66,8 @@ function CircleLayoutArray({
         // eslint-disable-next-line @eslint-react/no-array-index-key -- This is a stable index as the order of the components will not change.
         key={`Component-${index}`}
         radians={angle}
+        count={count}
+        sectorAngle={sectorAngles[index]!}
         onLayout={handleComponentLayout}
         centerComponentLayout={centerComponentLayout}
       />

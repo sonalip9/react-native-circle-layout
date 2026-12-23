@@ -156,6 +156,23 @@ ref.current?.hideComponents();
 
 ## Helpers
 
+A component inside one of `components` can ask where it was placed:
+
+```tsx
+import { Text } from 'react-native';
+import { useCircleLayoutItem } from 'react-native-circle-layout';
+
+const Label = () => {
+  const item = useCircleLayoutItem();
+  if (!item) return null;
+  // Turn the label so that its top faces away from the centre.
+  const rotate = `${item.angle - Math.PI / 2}rad`;
+  return <Text style={{ transform: [{ rotate }] }}>{item.index + 1}</Text>;
+};
+```
+
+`useCircleLayoutItem` returns the item's `index`, the `count` of items, its `angle` and its `sectorAngle`, or `null` outside a layout's `components`.
+
 The library also exports the geometry it uses, for your own layouts:
 
 - `pointOnCircle`, `pointOnCircleX`, `pointOnCircleY` work out a point on a circle from a radius and an angle.
