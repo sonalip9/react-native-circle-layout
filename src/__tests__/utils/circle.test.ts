@@ -31,31 +31,31 @@ const parsePathTokens = (path: string): (string | number)[] =>
   });
 
 describe('pointOnCircle', () => {
-  it('returns (radius, 0) when radians is 0', () => {
+  it('returns (-radius, 0) when radians is 0', () => {
     const result = pointOnCircle({ radius: 5, radians: 0 });
 
-    expect(result.x).toBeCloseTo(5);
+    expect(result.x).toBeCloseTo(-5);
     expect(result.y).toBeCloseTo(0);
   });
 
-  it('returns (0, radius) when radians is π/2', () => {
+  it('returns (0, -radius) when radians is π/2', () => {
     const result = pointOnCircle({ radius: 1, radians: Math.PI / 2 });
 
     expect(result.x).toBeCloseTo(0);
-    expect(result.y).toBeCloseTo(1);
+    expect(result.y).toBeCloseTo(-1);
   });
 
-  it('returns (-radius, 0) when radians is π', () => {
+  it('returns (radius, 0) when radians is π', () => {
     const result = pointOnCircle({ radius: 3, radians: Math.PI });
 
-    expect(result.x).toBeCloseTo(-3);
+    expect(result.x).toBeCloseTo(3);
     expect(result.y).toBeCloseTo(0);
   });
 
   describe('edge cases', () => {
-    it('returns (radius, 0) when radians is exactly 2π (full rotation)', () => {
+    it('returns (-radius, 0) when radians is exactly 2π (full rotation)', () => {
       const result = pointOnCircle({ radius: 5, radians: 2 * Math.PI });
-      expect(result.x).toBeCloseTo(5);
+      expect(result.x).toBeCloseTo(-5);
       expect(result.y).toBeCloseTo(0);
     });
 
@@ -66,10 +66,10 @@ describe('pointOnCircle', () => {
       expect(full.y).toBeCloseTo(wrapped.y as number);
     });
 
-    it('returns (0, −radius) when radians is negative (−π/2)', () => {
+    it('returns (0, radius) when radians is negative (−π/2)', () => {
       const result = pointOnCircle({ radius: 1, radians: -Math.PI / 2 });
       expect(result.x).toBeCloseTo(0);
-      expect(result.y).toBeCloseTo(-1);
+      expect(result.y).toBeCloseTo(1);
     });
 
     it('returns (0, 0) for any angle when radius is 0', () => {
@@ -80,13 +80,13 @@ describe('pointOnCircle', () => {
 
     it('handles fractional radius', () => {
       const result = pointOnCircle({ radius: 0.5, radians: 0 });
-      expect(result.x).toBeCloseTo(0.5);
+      expect(result.x).toBeCloseTo(-0.5);
       expect(result.y).toBeCloseTo(0);
     });
 
     it('handles negative radius — flips coordinate sign', () => {
       const result = pointOnCircle({ radius: -3, radians: 0 });
-      expect(result.x).toBeCloseTo(-3);
+      expect(result.x).toBeCloseTo(3);
       expect(result.y).toBeCloseTo(0);
     });
   });
@@ -100,8 +100,8 @@ describe('pointOnCircleAnimated', () => {
       radians: Math.PI / 4,
     });
 
-    expect(readNode(result.x)).toBeCloseTo(Math.SQRT2, 2);
-    expect(readNode(result.y)).toBeCloseTo(Math.SQRT2, 2);
+    expect(readNode(result.x)).toBeCloseTo(-Math.SQRT2, 2);
+    expect(readNode(result.y)).toBeCloseTo(-Math.SQRT2, 2);
   });
 
   it('interpolates x and y when radians is Animated.Value', () => {
@@ -111,8 +111,8 @@ describe('pointOnCircleAnimated', () => {
       radians: new Animated.Value(Math.PI / 3),
     });
 
-    expect(readNode(result.x)).toBeCloseTo(2, 1);
-    expect(readNode(result.y)).toBeCloseTo(2 * Math.sqrt(3), 1);
+    expect(readNode(result.x)).toBeCloseTo(-2, 1);
+    expect(readNode(result.y)).toBeCloseTo(-2 * Math.sqrt(3), 1);
   });
 
   it.each([
@@ -124,8 +124,8 @@ describe('pointOnCircleAnimated', () => {
       radius: 10,
       radians: new Animated.Value(radians),
     });
-    expect(readNode(result.x)).toBeCloseTo(10 * Math.cos(radians), 1);
-    expect(readNode(result.y)).toBeCloseTo(10 * Math.sin(radians), 1);
+    expect(readNode(result.x)).toBeCloseTo(-10 * Math.cos(radians), 1);
+    expect(readNode(result.y)).toBeCloseTo(-10 * Math.sin(radians), 1);
   });
 
   it('interpolates x and y when both radius and radians are Animated.Value', () => {
@@ -135,8 +135,8 @@ describe('pointOnCircleAnimated', () => {
       radians: new Animated.Value(Math.PI / 6),
     });
 
-    expect(readNode(result.x)).toBeCloseTo(Math.sqrt(3), 2);
-    expect(readNode(result.y)).toBeCloseTo(1, 2);
+    expect(readNode(result.x)).toBeCloseTo(-Math.sqrt(3), 2);
+    expect(readNode(result.y)).toBeCloseTo(-1, 2);
   });
 
   it('follows the animated values as they change', () => {
@@ -152,7 +152,7 @@ describe('pointOnCircleAnimated', () => {
     radians.setValue(Math.PI / 2);
 
     expect(readNode(result.x)).toBeCloseTo(0, 1);
-    expect(readNode(result.y)).toBeCloseTo(4, 1);
+    expect(readNode(result.y)).toBeCloseTo(-4, 1);
   });
 
   it('places an animated radius of 0 at the center', () => {
@@ -185,8 +185,8 @@ describe('getSectorPath', () => {
     expect(tokens[9]).toBe(0); // x-axis-rotation
     expect(tokens[10]).toBe(0); // large-arc-flag (sweep < π)
     expect(tokens[11]).toBe(1); // sweep-flag (clockwise)
-    expect(tokens[12]).toBeCloseTo(0); // -endPoint.x + cx
-    expect(tokens[13]).toBeCloseTo(-1); // -endPoint.y + cy
+    expect(tokens[12]).toBeCloseTo(0); // endPoint.x + cx
+    expect(tokens[13]).toBeCloseTo(-1); // endPoint.y + cy
   });
 
   it('sets sweep-flag to 0 when isClockwise is false', () => {
@@ -232,8 +232,8 @@ describe('getSectorPath', () => {
     expect(tokens[2]).toBeCloseTo(-3); // cy
     expect(tokens[4]).toBeCloseTo(-2 + 5); // startPoint.x (offset by center)
     expect(tokens[5]).toBeCloseTo(0 + -3); // startPoint.y (offset by center)
-    expect(tokens[12]).toBeCloseTo(-0 + 5); // -endPoint.x + cx
-    expect(tokens[13]).toBeCloseTo(-2 + -3); // -endPoint.y + cy
+    expect(tokens[12]).toBeCloseTo(-0 + 5); // endPoint.x + cx
+    expect(tokens[13]).toBeCloseTo(-2 + -3); // endPoint.y + cy
   });
 });
 

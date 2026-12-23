@@ -2,6 +2,11 @@ import { useMemo } from 'react';
 import { pointOnCircle } from '../utils';
 import { computeComponentAngles, normalizeSweepAngle } from '../utils/circle';
 
+/**
+ * A point on the circle. `x` and `y` are offsets from the center in screen
+ * co-ordinates, and `angle` is in radians, measured as `CircleLayout` does:
+ * 0 is the leftmost point and angles increase clockwise.
+ */
 export type CirclePosition = {
   x: number;
   y: number;

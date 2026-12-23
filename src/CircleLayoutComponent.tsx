@@ -74,12 +74,9 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
   const translateX = useMemo(
     () =>
       asAnimatedProp<number>(
-        driver.multiply(
-          driver.subtract(
-            position.x,
-            (layout.width - centerComponentLayout.width) / 2
-          ),
-          -1
+        driver.subtract(
+          position.x,
+          (centerComponentLayout.width - layout.width) / 2
         )
       ),
     [driver, position.x, layout.width, centerComponentLayout.width]
@@ -87,12 +84,9 @@ export const CircleLayoutComponent = memo(function PositionedComponent({
   const translateY = useMemo(
     () =>
       asAnimatedProp<number>(
-        driver.multiply(
-          driver.subtract(
-            position.y,
-            (layout.height - centerComponentLayout.height) / 2
-          ),
-          -1
+        driver.subtract(
+          position.y,
+          (centerComponentLayout.height - layout.height) / 2
         )
       ),
     [driver, position.y, layout.height, centerComponentLayout.height]

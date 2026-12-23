@@ -237,7 +237,8 @@ export type CircleLayoutProps<
   sweepAngle?: number;
   /**
    * The angle at which the first component will be placed. The
-   * value needs to be in radians.
+   * value needs to be in radians. Angle 0 is the leftmost point of the circle
+   * (9 o'clock) and angles increase clockwise.
    * @default 0
    */
   startAngle?: number;

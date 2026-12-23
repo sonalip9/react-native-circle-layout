@@ -168,7 +168,7 @@ describe('CircleLayoutComponent', () => {
 
       // The wrapper moves by (center size - component size) / 2 on top of
       // the point on the circle; the component's own size is still 0 here.
-      expectPlacedAt(getByText('Node'), { x: 100 + 40, y: 30 });
+      expectPlacedAt(getByText('Node'), { x: -100 - 40, y: -30 });
     });
 
     it('renders a null component as an empty wrapper', async () => {

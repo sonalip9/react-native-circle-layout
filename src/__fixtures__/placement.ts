@@ -7,9 +7,9 @@ type RenderedElement = { parent: { props: { style?: unknown } } | null };
 
 /**
  * Reads where a placed component sits from the host view that wraps it.
- * The wrapper is translated by minus the point on the circle (offset by half
- * the difference between the component's and the center's sizes), so the
- * point is the negated translation when both sizes are zero.
+ * The wrapper is translated to the point on the circle (offset by half the
+ * difference between the component's and the center's sizes), so the point is
+ * the translation when both sizes are zero.
  * @param child An element rendered inside a placed component.
  * @returns The point the component sits on and its opacity.
  */
@@ -25,17 +25,19 @@ export function readPlacement(child: RenderedElement): Placement {
     ?.translateX as number;
   const translateY = style.transform?.find((t) => 'translateY' in t)
     ?.translateY as number;
-  return { x: -translateX, y: -translateY, opacity: style.opacity };
+  return { x: translateX, y: translateY, opacity: style.opacity };
 }
 
 /**
  * The point at `radians` on a circle of `radius`, in screen coordinates.
+ * Worked out here, not with `pointOnCircle`, so tests check the library
+ * against an independent definition: 0 is left, angles increase clockwise.
  * @param radius The circle's radius.
  * @param radians The angle, in radians.
  * @returns The x and y of the point.
  */
 export function pointAt(radius: number, radians: number) {
-  return { x: radius * Math.cos(radians), y: radius * Math.sin(radians) };
+  return { x: -radius * Math.cos(radians), y: -radius * Math.sin(radians) };
 }
 
 /**
