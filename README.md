@@ -71,6 +71,8 @@ npm install react-native-svg
 
 Without it, `bgConfig` logs one warning and the components are placed without a background.
 
+Upgrading from 1.x? The [upgrade guide](docs/upgrading-to-v2.md) lists what to check.
+
 ## Usage
 
 ```tsx
