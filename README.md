@@ -43,6 +43,14 @@ Every image here is `CircleLayout` with plain views as children.
 
 **Weighted sectors.** `weights` sizes each share, `bgConfig` draws the sectors and `selectedIndex` expands one. Needs `react-native-svg`.
 
+<img src="docs/media/rotation.gif" width="402" alt="Two wheels of tiles turning clockwise: on the left the tiles stay upright, on the right they turn with the wheel">
+
+**Rotation.** `rotation` turns the layout round its centre. Components stay upright (left) unless `rotateItems` is set (right).
+
+<img src="docs/media/gradient.png" width="402" alt="Two rings: on the left one gradient runs across the whole ring, on the right eight separate rounded sectors each fade towards the centre">
+
+**Gradient sectors.** `gradient` in `bgConfig` fills the sectors. `linear` runs across the whole circle (left) and `radial` from the inner to the outer radius (right). The right ring also sets `gapAngle` and `cornerRadius`. Needs `react-native-svg`.
+
 <!-- markdownlint-enable MD033 -->
 
 ## Installation
