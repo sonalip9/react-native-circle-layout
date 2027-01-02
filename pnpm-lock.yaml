@@ -171,8 +171,8 @@ importers:
         specifier: 5.2.1
         version: 5.2.1
       '@react-native-vector-icons/ant-design':
-        specifier: ^14.0.2
-        version: 14.0.2(@react-native/assets-registry@0.86.3)(expo-font@58.0.12(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0))(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0)
+        specifier: ^14.0.3
+        version: 14.0.3(@react-native/assets-registry@0.86.3)(expo-font@58.0.12(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0))(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0)
       '@shopify/restyle':
         specifier: ^2.4.5
         version: 2.4.5(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0)
@@ -2206,8 +2206,8 @@ packages:
       react: '>=16'
       react-native: '>=0.57'
 
-  '@react-native-vector-icons/ant-design@14.0.2':
-    resolution: {integrity: sha512-hAC8Y8t2sEQVgQle43xOnutZjj54WqM2dM4iVDwtQILXZyoqYyheEO7151HqcRCSsZRV5imwOtPA3/0Hvy0YvA==}
+  '@react-native-vector-icons/ant-design@14.0.3':
+    resolution: {integrity: sha512-+JibFMXdqBClmTLvemJYn9Vq80V3BT4mYR517XeMmj6euRqaZV26Sf7dnyg57uk3iRQ4u9T9CHujCB8xfg0G/g==}
     engines: {node: '>= 18.0.0'}
     peerDependencies:
       expo: '*'
@@ -8926,7 +8926,7 @@ snapshots:
       react-native: 0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0)
     optional: true
 
-  '@react-native-vector-icons/ant-design@14.0.2(@react-native/assets-registry@0.86.3)(expo-font@58.0.12(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0))(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0)':
+  '@react-native-vector-icons/ant-design@14.0.3(@react-native/assets-registry@0.86.3)(expo-font@58.0.12(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0))(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@react-native-vector-icons/common': 14.0.2(@react-native/assets-registry@0.86.3)(expo-font@58.0.12(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.7)(@react-native/metro-config@0.88.2(@babel/core@7.29.7))(@types/react@19.2.15)(react@19.3.0))(react@19.3.0)
       react: 19.3.0
