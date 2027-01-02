@@ -18,7 +18,7 @@
     "@expo/dom-webview": "~58.0.2",
     "@expo/metro-runtime": "~58.0.19",
     "@react-native-community/slider": "5.2.1",
-    "@react-native-vector-icons/ant-design": "^14.0.2",
+    "@react-native-vector-icons/ant-design": "^14.0.3",
     "@shopify/restyle": "^2.4.5",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
